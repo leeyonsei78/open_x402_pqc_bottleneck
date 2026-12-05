@@ -12,12 +12,14 @@
     },
     {
       "id": "H2",
-      "verdict": "insufficient",
+      "verdict": "rejected",
       "observed": {
-        "proxy_workload_ratio_v1_ml_dsa_65_to_v0_verify": 3.3278998258807837,
-        "v1_verification_mode": "proxy_workload"
+        "real_ml_dsa_44_gas": 8330519,
+        "real_ml_dsa_44_to_v0_verify_ratio": 308.6177527507131,
+        "real_verification_mode": "ZKNOX_full_KAT_verifier",
+        "v0_verify_gas": 26993
       },
-      "note": "V1 is proxy_workload, not an ML-DSA verifier; this result cannot confirm or reject an actual PQC gas claim."
+      "note": "The KAT verifier is a real cryptographic measurement. The stated 10^3 ratio criterion is evaluated against the measured V0 verifier call, not the proxy workload."
     },
     {
       "id": "H3",
@@ -52,6 +54,7 @@
     "paper/artifacts/size_table.csv",
     "paper/artifacts/gas_table.csv",
     "paper/artifacts/http402.csv",
-    "paper/artifacts/microbench.csv"
+    "paper/artifacts/microbench.csv",
+    "paper/artifacts/pqc_gas_real.csv"
   ]
 }

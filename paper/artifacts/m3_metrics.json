@@ -1,6 +1,6 @@
 {
   "generated_by": "simulator/runner.py",
-  "git_commit": "0f41be08fbc68854ab727ae5c73682e63dab48be",
+  "git_commit": "324b33881c1b72b0586bfdf4172c0cc520bdd4f0",
   "dirty_before": false,
   "params": {
     "seed": 42,
@@ -35,7 +35,8 @@
     "paper/artifacts/gas_table.csv",
     "paper/artifacts/size_table.csv",
     "paper/artifacts/microbench.csv",
-    "paper/artifacts/http402.csv"
+    "paper/artifacts/http402.csv",
+    "paper/artifacts/pqc_gas_real.csv"
   ],
   "row_counts": {
     "economics": 288,

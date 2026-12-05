@@ -1,0 +1,13 @@
+backend,scheme,op,n,mean_us,sd_us,p50_us,p95_us,host,status,error,verify_ok,sig_bytes,pk_bytes,implementation
+native-c,ecdsa-secp256k1,keygen,1000,670.096761,637.244976,542.649500,1379.668400,Paulee,ok,,0,0,33,openssl-3.0-c-api
+native-c,ecdsa-secp256k1,sign,1000,441.631010,211.517585,398.669500,648.759400,Paulee,ok,,0,65,33,openssl-3.0-c-api
+native-c,ecdsa-secp256k1,verify,1000,352.118194,112.721839,283.481500,546.563800,Paulee,ok,,1000,65,33,openssl-3.0-c-api
+native-c,ml-dsa-44,keygen,1000,23.311719,2.507680,23.485000,25.676800,Paulee,ok,,0,0,1312,liboqs-0.14.0-c-api
+native-c,ml-dsa-44,sign,1000,69.050921,58.662112,53.469500,157.941650,Paulee,ok,,0,2420,1312,liboqs-0.14.0-c-api
+native-c,ml-dsa-44,verify,1000,22.761897,5.631892,20.372500,38.570700,Paulee,ok,,1000,2420,1312,liboqs-0.14.0-c-api
+native-c,ml-dsa-65,keygen,1000,39.475961,15.092236,38.871500,46.945450,Paulee,ok,,0,0,1952,liboqs-0.14.0-c-api
+native-c,ml-dsa-65,sign,1000,143.603926,105.356531,114.263000,334.202700,Paulee,ok,,0,3309,1952,liboqs-0.14.0-c-api
+native-c,ml-dsa-65,verify,1000,45.396309,20.820481,38.465500,70.765700,Paulee,ok,,1000,3309,1952,liboqs-0.14.0-c-api
+native-c,falcon-512,keygen,1000,6431.831889,2504.387461,5746.677000,10886.518850,Paulee,ok,,0,0,897,liboqs-0.14.0-c-api
+native-c,falcon-512,sign,1000,202.314322,62.815238,175.331500,307.558650,Paulee,ok,,0,652,897,liboqs-0.14.0-c-api
+native-c,falcon-512,verify,1000,45.073392,26.131724,35.170500,66.215350,Paulee,ok,,1000,651,897,liboqs-0.14.0-c-api
