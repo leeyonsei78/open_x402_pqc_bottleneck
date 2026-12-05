@@ -2,6 +2,13 @@
   "generated_by": "benchmarks/pqc_gas_real.py",
   "audited": false,
   "implementation_scope": "Concrete vendored Solidity ports; not a universal standardized verifier gas claim",
+  "measurement_config": {
+    "foundry_config": "contracts/foundry.toml",
+    "solc_version": "0.8.24",
+    "optimizer": true,
+    "optimizer_runs": 200,
+    "via_ir": false
+  },
   "verifiers": [
     {
       "scheme": "ml-dsa-44",
@@ -16,7 +23,26 @@
       ],
       "negative_tests": 3,
       "negative_test_status": "passed",
-      "gas_scope": "gasleft_delta_inside_verify_call"
+      "gas_scope": "gasleft_delta_inside_verify_call",
+      "source_repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+      "upstream_status": "not_assessed"
+    },
+    {
+      "scheme": "ml-dsa-65",
+      "source_test": "test/VeriPQ_MLDSA65_KAT.t.sol",
+      "upstream_commit": "453ffd627435f5bf5a47d77319d6fc6b39a44897",
+      "license": "MIT",
+      "valid_kat_vectors": 3,
+      "valid_kat_vector_indices": [
+        0,
+        4,
+        6
+      ],
+      "negative_tests": 3,
+      "negative_test_status": "passed",
+      "gas_scope": "gasleft_delta_inside_verify_call",
+      "source_repository": "https://github.com/itzmeanjan/veripq",
+      "upstream_status": "experimental_unaudited"
     },
     {
       "scheme": "falcon-512",
@@ -31,7 +57,9 @@
       ],
       "negative_tests": 3,
       "negative_test_status": "passed",
-      "gas_scope": "gasleft_delta_inside_verify_call"
+      "gas_scope": "gasleft_delta_inside_verify_call",
+      "source_repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+      "upstream_status": "not_assessed"
     }
   ]
 }

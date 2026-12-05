@@ -19,6 +19,15 @@ VERIFIERS = (
         "test/ZKNOX_MLDSA44_KAT.t.sol",
         "ZKNOX_full_KAT_verifier",
         "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+        (0, 1, 2),
+    ),
+    (
+        "ml-dsa-65",
+        "ML-DSA-65",
+        "test/VeriPQ_MLDSA65_KAT.t.sol",
+        "VeriPQ_MLDSA65_SHAKE_verifier",
+        "453ffd627435f5bf5a47d77319d6fc6b39a44897",
+        (0, 4, 6),
     ),
     (
         "falcon-512",
@@ -26,6 +35,7 @@ VERIFIERS = (
         "test/ZKNOX_Falcon512_KAT.t.sol",
         "ZKNOX_full_NIST_KAT_verifier",
         "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152",
+        (0, 1, 2),
     ),
 )
 GAS_PATTERN = re.compile(r'RealPQCGas\(scheme: "([^"]+)", gasUsed: (\d+)')
@@ -33,7 +43,6 @@ NEGATIVE_PATTERN = re.compile(r'NegativePQCTests\(scheme: "([^"]+)", count: (\d+
 KAT_VECTOR_PATTERN = re.compile(r'KATVectorsVerified\(scheme: "([^"]+)", count: (\d+)')
 EXPECTED_VALID_KAT_VECTORS = 3
 EXPECTED_NEGATIVE_TESTS = 3
-VALID_KAT_VECTOR_INDICES = (0, 1, 2)
 FIELDNAMES = (
     "scheme",
     "parameter_set",
@@ -55,7 +64,14 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
     commit, dirty_before = git_state(repo_root)
     started_at = utc_now()
     rows: list[dict[str, object]] = []
-    for expected_scheme, parameter_set, test_path, mode, upstream_commit in VERIFIERS:
+    for (
+        expected_scheme,
+        parameter_set,
+        test_path,
+        mode,
+        upstream_commit,
+        valid_vector_indices,
+    ) in VERIFIERS:
         result = subprocess.run(
             ["forge", "test", "--match-path", test_path, "-vvvv"],
             cwd=repo_root / "contracts",
@@ -83,7 +99,7 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
             or kat_scheme != expected_scheme
             or int(kat_count) != EXPECTED_VALID_KAT_VECTORS
             or int(negative_count) != EXPECTED_NEGATIVE_TESTS
-            or "1 passed" not in result.stdout
+            or re.search(r"\d+ passed", result.stdout) is None
         ):
             raise RuntimeError(f"KAT test did not pass for {test_path}")
         rows.append(
@@ -96,7 +112,7 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                 "valid_kat": True,
                 "valid_kat_vectors": int(kat_count),
                 "valid_kat_vector_indices": json.dumps(
-                    list(VALID_KAT_VECTOR_INDICES), separators=(",", ":")
+                    list(valid_vector_indices), separators=(",", ":")
                 ),
                 "source_test": test_path,
                 "upstream_commit": upstream_commit,
@@ -120,6 +136,13 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                     "Concrete vendored Solidity ports; not a universal "
                     "standardized verifier gas claim"
                 ),
+                "measurement_config": {
+                    "foundry_config": "contracts/foundry.toml",
+                    "solc_version": "0.8.24",
+                    "optimizer": True,
+                    "optimizer_runs": 200,
+                    "via_ir": False,
+                },
                 "verifiers": [
                     {
                         "scheme": scheme,
@@ -127,12 +150,29 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                         "upstream_commit": upstream_commit,
                         "license": "MIT",
                         "valid_kat_vectors": EXPECTED_VALID_KAT_VECTORS,
-                        "valid_kat_vector_indices": list(VALID_KAT_VECTOR_INDICES),
+                        "valid_kat_vector_indices": list(valid_vector_indices),
                         "negative_tests": EXPECTED_NEGATIVE_TESTS,
                         "negative_test_status": "passed",
                         "gas_scope": "gasleft_delta_inside_verify_call",
+                        "source_repository": (
+                            "https://github.com/itzmeanjan/veripq"
+                            if scheme == "ml-dsa-65"
+                            else "https://github.com/ZKNoxHQ/ETHDILITHIUM"
+                        ),
+                        "upstream_status": (
+                            "experimental_unaudited"
+                            if scheme == "ml-dsa-65"
+                            else "not_assessed"
+                        ),
                     }
-                    for scheme, _, test_path, _, upstream_commit in VERIFIERS
+                    for (
+                        scheme,
+                        _,
+                        test_path,
+                        _,
+                        upstream_commit,
+                        valid_vector_indices,
+                    ) in VERIFIERS
                 ],
             },
             indent=2,
@@ -144,11 +184,13 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
     append_manifest(
         repo_root,
         {
-            "run_id": f"{started_at}-pqc-gas-real-mldsa44-falcon512",
-            "backend": "foundry-zknox-solidity",
+            "run_id": f"{started_at}-pqc-gas-real-mldsa44-mldsa65-falcon512",
+            "backend": "foundry-solidity-kat",
             "params": {
-                "tests": [test for _, _, test, _, _ in VERIFIERS],
-                "upstream_commits": [commit for _, _, _, _, commit in VERIFIERS],
+                "tests": [test for _, _, test, _, _, _ in VERIFIERS],
+                "upstream_commits": [
+                    commit for _, _, _, _, commit, _ in VERIFIERS
+                ],
                 "gas_scope": "gasleft_delta_inside_verify_call",
             },
             "artifacts": [

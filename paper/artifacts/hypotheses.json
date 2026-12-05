@@ -12,11 +12,12 @@
     },
     {
       "id": "H2",
-      "verdict": "rejected",
+      "verdict": "supported",
       "observed": {
-        "real_ml_dsa_44_gas": 8330558,
-        "real_ml_dsa_44_to_v0_verify_ratio": 308.6191975697403,
-        "real_verification_mode": "ZKNOX_full_KAT_verifier",
+        "real_ml_dsa_scheme": "ml-dsa-65",
+        "real_ml_dsa_gas": 31050059,
+        "real_ml_dsa_to_v0_verify_ratio": 1150.3004112177232,
+        "real_verification_mode": "VeriPQ_MLDSA65_SHAKE_verifier",
         "v0_verify_gas": 26993
       },
       "note": "The KAT verifier is a real cryptographic measurement. The stated 10^3 ratio criterion is evaluated against the measured V0 verifier call, not the proxy workload."

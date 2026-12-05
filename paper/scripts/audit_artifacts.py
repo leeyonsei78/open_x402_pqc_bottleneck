@@ -17,8 +17,19 @@ from typing import Any
 from paper.scripts.build_artifact_provenance import PROVENANCE_ARTIFACT_PATHS
 
 
-EXPECTED_KAT_SCHEMES = {"ml-dsa-44", "falcon-512"}
-EXPECTED_VECTOR_INDICES = [0, 1, 2]
+EXPECTED_KAT_SCHEMES = {"ml-dsa-44", "ml-dsa-65", "falcon-512"}
+EXPECTED_VECTOR_INDICES = {
+    "ml-dsa-44": [0, 1, 2],
+    "ml-dsa-65": [0, 4, 6],
+    "falcon-512": [0, 1, 2],
+}
+EXPECTED_MEASUREMENT_CONFIG = {
+    "foundry_config": "contracts/foundry.toml",
+    "solc_version": "0.8.24",
+    "optimizer": True,
+    "optimizer_runs": 200,
+    "via_ir": False,
+}
 EXPECTED_REFERENCE_NUMBERS = set(range(1, 41))
 EXPECTED_GAS_SCENARIOS = {"low", "base", "high"}
 EXPECTED_GAS_PRICES = {"0.001", "0.01", "0.1"}
@@ -112,7 +123,7 @@ def audit_repository(repo_root: Path) -> list[str]:
             indices = None
         if row["valid_kat"] != "True" or row["valid_kat_vectors"] != "3":
             errors.append(f"{row['scheme']}: valid KAT count is not exactly three")
-        if indices != EXPECTED_VECTOR_INDICES:
+        if indices != EXPECTED_VECTOR_INDICES.get(row["scheme"]):
             errors.append(f"{row['scheme']}: valid KAT indices are {indices!r}")
         if row["negative_test_count"] != "3":
             errors.append(f"{row['scheme']}: negative test count is not three")
@@ -127,6 +138,8 @@ def audit_repository(repo_root: Path) -> list[str]:
         "implementation_scope", ""
     ):
         errors.append("provenance scope does not limit the verifier claim")
+    if provenance.get("measurement_config") != EXPECTED_MEASUREMENT_CONFIG:
+        errors.append("provenance measurement config drifted")
     provenance_schemes = {
         verifier["scheme"] for verifier in provenance.get("verifiers", [])
     }
@@ -135,12 +148,19 @@ def audit_repository(repo_root: Path) -> list[str]:
     for verifier in provenance.get("verifiers", []):
         if verifier.get("valid_kat_vectors") != 3:
             errors.append(f"{verifier['scheme']}: provenance KAT count drifted")
-        if verifier.get("valid_kat_vector_indices") != EXPECTED_VECTOR_INDICES:
+        if verifier.get("valid_kat_vector_indices") != EXPECTED_VECTOR_INDICES.get(
+            verifier["scheme"]
+        ):
             errors.append(f"{verifier['scheme']}: provenance indices drifted")
         if verifier.get("negative_tests") != 3:
             errors.append(f"{verifier['scheme']}: provenance negative count drifted")
         if verifier.get("negative_test_status") != "passed":
             errors.append(f"{verifier['scheme']}: provenance negatives did not pass")
+        if verifier["scheme"] == "ml-dsa-65":
+            if verifier.get("source_repository") != "https://github.com/itzmeanjan/veripq":
+                errors.append("ml-dsa-65 provenance source repository drifted")
+            if verifier.get("upstream_status") != "experimental_unaudited":
+                errors.append("ml-dsa-65 provenance status drifted")
 
     for filename, label in (
         ("microbench.csv", "microbench"),
@@ -283,7 +303,7 @@ def audit_repository(repo_root: Path) -> list[str]:
                 errors.append(failure)
 
     economics_rows = _load_csv(artifacts / "economics.csv")
-    for scheme in ("ml-dsa-44", "falcon-512"):
+    for scheme in ("ml-dsa-44", "ml-dsa-65", "falcon-512"):
         direct_row = next(
             row
             for row in economics_rows

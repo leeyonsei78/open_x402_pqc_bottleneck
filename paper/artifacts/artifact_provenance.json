@@ -112,38 +112,38 @@
     },
     {
       "path": "paper/artifacts/pqc_gas_real.csv",
-      "sha256": "b28c145626771303e0104a7e0c5815a3ab334b023482a9b138ea19c2d6dc7f86",
+      "sha256": "c6d0de74cbc43aeeb991ed0168f79fec351b303888a60ac4e3ea93cc2fcdbe20",
       "clean_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
       "clean_run_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
       "clean_run_artifact_path": true,
-      "clean_snapshot_matches_current_bytes": true,
+      "clean_snapshot_matches_current_bytes": false,
       "clean_run_dirty": false
     },
     {
       "path": "paper/artifacts/pqc_verifier_provenance.json",
-      "sha256": "ab674cdcb65196033e6113d9fe990f35881d7b7a686a768169b42aba4b2a694a",
+      "sha256": "4552c013b87ff2a9246a7e5bc6679e036c2431dee0e9faa2af4cf02f2f1274e8",
       "clean_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
       "clean_run_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
       "clean_run_artifact_path": true,
-      "clean_snapshot_matches_current_bytes": true,
+      "clean_snapshot_matches_current_bytes": false,
       "clean_run_dirty": false
     },
     {
       "path": "paper/artifacts/economics.csv",
-      "sha256": "bcf010ecb92a4681157c4ae1f5d5469d9e398a5205e4a64307b0d60ed2c4ba6f",
+      "sha256": "0a1c7a75d8f29565f94cec06fe45277556d3fe1d2ccdc777f519fc455095470e",
       "clean_run_id": "2026-12-05T09:41:08.618726Z-m3-n1000-s42",
       "clean_run_git_commit": "f1fcccdd46491c0137b11263039a2b1f126ff2aa",
       "clean_run_artifact_path": true,
-      "clean_snapshot_matches_current_bytes": true,
+      "clean_snapshot_matches_current_bytes": false,
       "clean_run_dirty": false
     },
     {
       "path": "paper/artifacts/break_even.csv",
-      "sha256": "fccca1617df1c848b1b85df23b86ee573c8f94251452fa1237265ec1fb9f137f",
+      "sha256": "081fc02229fa351b91abde1365afcdd57b7162c129d217353485cecc8d738f93",
       "clean_run_id": "2026-12-05T09:41:08.618726Z-m3-n1000-s42",
       "clean_run_git_commit": "f1fcccdd46491c0137b11263039a2b1f126ff2aa",
       "clean_run_artifact_path": true,
-      "clean_snapshot_matches_current_bytes": true,
+      "clean_snapshot_matches_current_bytes": false,
       "clean_run_dirty": false
     },
     {
@@ -157,11 +157,11 @@
     },
     {
       "path": "paper/artifacts/hypotheses.json",
-      "sha256": "6b569e09b66e7034318b78861956c7563040dd1272c1873ad7cfeefeed7f2ce3",
+      "sha256": "8c0b2886fbd3b441162b8db3db378433abbc1630ae2fff42ba7bf3bb0a266e11",
       "clean_run_id": "2026-12-05T09:41:08.618726Z-m3-n1000-s42",
       "clean_run_git_commit": "f1fcccdd46491c0137b11263039a2b1f126ff2aa",
       "clean_run_artifact_path": true,
-      "clean_snapshot_matches_current_bytes": true,
+      "clean_snapshot_matches_current_bytes": false,
       "clean_run_dirty": false
     },
     {
@@ -175,11 +175,11 @@
     },
     {
       "path": "paper/artifacts/fig_fee_to_value.svg",
-      "sha256": "fc6c773d983d5361059bcac5331d638c4065e8e53bbfcbb69341f5cc0cefb96f",
+      "sha256": "b4f1724429d3d8a46d8316c56ed5d31139e6053027be54e757e5fbba946ada73",
       "clean_run_id": "2026-12-05T09:41:08.618726Z-m3-n1000-s42",
       "clean_run_git_commit": "f1fcccdd46491c0137b11263039a2b1f126ff2aa",
       "clean_run_artifact_path": true,
-      "clean_snapshot_matches_current_bytes": true,
+      "clean_snapshot_matches_current_bytes": false,
       "clean_run_dirty": false
     },
     {

@@ -640,15 +640,17 @@ def _hypotheses(
         == mldsa_bench.get(op, {}).get("backend")
         for op in ("sign", "verify")
     )
-    real_mldsa44 = next(
+    real_mldsa = next(
         (
             row
+            for preferred_scheme in ("ml-dsa-65", "ml-dsa-44")
             for row in real_pqc_rows
-            if row.get("scheme") == "ml-dsa-44" and row.get("status") == "measured"
+            if row.get("scheme") == preferred_scheme
+            and row.get("status") == "measured"
         ),
         None,
     )
-    if real_mldsa44 is None:
+    if real_mldsa is None:
         h2_verdict = "insufficient"
         h2_observed = {
             "proxy_workload_ratio_v1_ml_dsa_65_to_v0_verify": direct_ratio,
@@ -659,13 +661,14 @@ def _hypotheses(
             "confirm or reject an actual PQC gas claim."
         )
     else:
-        real_gas = _float(real_mldsa44, "gas_used")
+        real_gas = _float(real_mldsa, "gas_used")
         real_ratio = real_gas / _float(v0, "g_verify")
         h2_verdict = "supported" if real_ratio >= 1_000 else "rejected"
         h2_observed = {
-            "real_ml_dsa_44_gas": int(real_gas),
-            "real_ml_dsa_44_to_v0_verify_ratio": real_ratio,
-            "real_verification_mode": real_mldsa44.get("verification_mode"),
+            "real_ml_dsa_scheme": real_mldsa.get("scheme"),
+            "real_ml_dsa_gas": int(real_gas),
+            "real_ml_dsa_to_v0_verify_ratio": real_ratio,
+            "real_verification_mode": real_mldsa.get("verification_mode"),
             "v0_verify_gas": int(_float(v0, "g_verify")),
         }
         h2_note = (

@@ -3,7 +3,7 @@
 **Quantum-Resistant Signatures in x402 Micropayments: Signature, Gas, and Latency Bottlenecks**
 x402 초소액 결제의 PQC(양자내성) 서명·가스·지연 병목 실측 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-M10--reviewer-risk-blue)](#-현재-상태)
+[![status](https://img.shields.io/badge/status-M11--ML--DSA--65-cross--validation-blue)](#-현재-상태)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#-0원-로컬-테스트베드)
 [![report](https://img.shields.io/badge/report-leeyonsei78%2Fopen__x402__insurance__guard-informational)](https://github.com/leeyonsei78/open_x402_insurance_guard)
 
@@ -114,7 +114,7 @@ python -m venv .venv
 python -m pip install -U pip
 pip install -r requirements.txt
 
-# 3) Foundry 확인 (M10 기준)
+# 3) Foundry 확인 (M11 기준)
 forge --version
 Set-Location contracts
 forge build
@@ -147,7 +147,7 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 | --- | --- | --- | --- | --- |
 | **V0** | ECDSA | 헤더 | 온체인 `ecrecover` | 기준선 (선행편과 동일 경로) |
 | **V1** | ML-DSA-44 / -65 / Falcon-512 / Hybrid | 헤더 → 본문 | hash-loop `proxy_workload` | 병목 경계 (R1–R3) |
-| **V1-direct** | ML-DSA-44 / Falcon-512 | 별도 KAT 입력 | 구체적 vendored Solidity 직접 verifier | 구현별 직접 검증 gas |
+| **V1-direct** | ML-DSA-44 / ML-DSA-65 / Falcon-512 | 별도 KAT 입력 | 구체적 vendored Solidity 직접 verifier | 구현별 직접 검증 gas |
 | **V2** | 동일 | 해시만 헤더 | 오프체인 PQC 검증 + 온체인 Merkle leaf | 완화 1단계 |
 | **V3** | 동일 | 해시만 헤더 | 오프체인 PQC 검증 + 배치 root (N=10/50/100) | 완화 2단계 (R4) |
 | **V4** | (반사실) | — | 프리컴파일 가정 비용 c | "프리컴파일이 있다면" 민감도 분석 — **측정이 아닌 가정**으로만 보고 |
@@ -169,6 +169,7 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 - [x] **M8** 주장-원자료·투고 package gate — 핵심 수치 대조, `CITATION.cff`, 데이터·윤리 범위 선언
 - [x] **M9** clean-run provenance — 측정 artifact SHA-256과 `dirty=false` 실행 manifest 연결
 - [x] **M10** 심사 위험 반복실험 — 독립 seed 3회, 동일 native C 2회, Nginx 경계 3회 자동 대조
+- [x] **M11** ML-DSA-65 직접 verifier 교차검증 — 독립 VeriPQ 포트, 다중 KAT·변조 음성 테스트, direct-gas provenance
 
 M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하지 않은 수치는 어느 문서에도 기입하지 않습니다.**
 
@@ -185,7 +186,7 @@ python -m paper.scripts.reviewer_risk_analysis
 This repository hosts a reproducible, zero-cost testbed that quantifies the cost of migrating x402
 micropayment authorization from ECDSA to post-quantum signatures. Replacing a 65-byte secp256k1
 signature with `ML-DSA` (2,420 B for ML-DSA-44, 3,309 B for ML-DSA-65) or Falcon-512 (observed p50 655 B, variable length) inflates
-the base64-encoded `X-PAYMENT` header toward common 8 KB header limits. In the two
+the base64-encoded `X-PAYMENT` header toward common 8 KB header limits. In the three
 measured experimental Solidity ports, direct verification is orders of magnitude
 more expensive than the measured ECDSA baseline; this is not a universal PQC
 verifier claim. We measure, on a local Anvil chain

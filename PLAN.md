@@ -7,8 +7,8 @@ x402 초소액 결제의 양자내성 서명·가스·지연 병목
 | --- | --- |
 | 저자 | 이종재 (연세대 정보대학원 AI 핀테크 계약학과 박사과정) |
 | 저장소 | `leeyonsei78/open_x402_pqc_bottleneck` (private) |
-| 버전 | v0.7 (M10 reviewer-risk repetitions, 2026-12-05) |
-| 상태 | **M0–M10 완료** · 재현 가능한 artifact와 심사 방어용 범위 한정 반영 |
+| 버전 | v0.8 (M11 ML-DSA-65 verifier cross-validation, 2026-12-05) |
+| 상태 | **M0–M11 완료** · 재현 가능한 artifact와 심사 방어용 범위 한정 반영 |
 | 선행편 | `leeyonsei78/open_x402_insurance_guard` (commit `549f927`) — 보험 업무 상태 기반 x402 결제 보안 |
 | 시리즈 | ① 순환담보 → ② 보험 업무 상태 기반 x402 → ③ **x402·블록체인 PQC 서명·가스 병목(본 저장소)** |
 | 작업 도구 | OpenCode (`GPT-5.6 Luna`) + 집 PC Windows 11 + Foundry + Python 3.13.3 |
@@ -221,7 +221,7 @@ class Signer(Protocol):
 | Arm | 서명 | 전송 | 검증 | 아키텍처 | 목적 |
 | --- | --- | --- | --- | --- | --- |
 | **V0** | ECDSA | 헤더 | 온체인 `ecrecover` | 현행 `EIP-3009` | 기준선 |
-| **V1a–d / V1-direct** | ML-DSA-44 / ML-DSA-65 / Falcon-512 / Hybrid | 헤더(성공 시) → 본문 | V1은 proxy workload; V1-direct는 두 구체적 KAT 포트 | D1 | 병목 크기(RQ1–RQ3) |
+| **V1a–d / V1-direct** | ML-DSA-44 / ML-DSA-65 / Falcon-512 / Hybrid | 헤더(성공 시) → 본문 | V1은 proxy workload; V1-direct는 세 구체적 KAT 포트 | D1 | 병목 크기(RQ1–RQ3) |
 | **V2** | V1과 동일 4종 | 해시만 헤더 | 오프체인 PQC + leaf 커밋 | D3 | 완화 1단계 |
 | **V3** | V1과 동일 4종 | 해시만 헤더 | 오프체인 PQC + 배치 root (N=10/50/100) | D3 | 완화 2단계(RQ4) |
 | **V4** | (가정) | — | 프리컴파일 비용 `c` | D4 | 민감도 분석(실측 아님) |
@@ -314,6 +314,7 @@ class Signer(Protocol):
 | **M8** | 주장-원자료·투고 package 연결 | `paper/scripts/audit_artifacts.py`, `CITATION.cff`, 데이터·윤리 선언 | ① 원고 headline 수치의 CSV 파생 여부 ② 영문·국문 요약 동시 대조 ③ direct gas·V2/V3·경제성 연결 ④ citation metadata·윤리 범위 명시 |
 | **M9** | clean-run provenance | `paper/artifacts/artifact_provenance.json` | ① 측정 artifact SHA-256 기록 ② `dirty=false` 실행 manifest 연결 ③ 실행 후 커밋된 결과와 source commit의 관계를 과장하지 않음 |
 | **M10** | 심사 위험 반복실험 | `reviewer_risk_analysis.py`, 반복 CSV/JSON | ① Python seed 42/7/123 반복 ② 동일 native C 계층 2회 ③ Nginx 4,096/8,192/16,384 B 경계의 seed 반복 ④ 판정 안정성 자동 검사 |
+| **M11** | ML-DSA-65 직접 verifier 교차검증 | `contracts/lib/veripq/`, `VeriPQ_MLDSA65_KAT.t.sol`, direct-gas artifact 확장 | ① 고정 upstream commit·MIT provenance ② valid KAT 3개 ③ message/signature/public-key 변조 음성 테스트 ④ 동일 `gasleft` 경계의 로컬 Foundry gas 측정 ⑤ 원고·artifact·audit 정합성 |
 
 ### 6.1 권장 순서 (OpenCode 세션 단위, 각 세션은 하나의 커밋)
 

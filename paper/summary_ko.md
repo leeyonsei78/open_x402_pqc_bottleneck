@@ -18,11 +18,12 @@ Hybrid도 헤더는 0/1,000, 본문은 1,000/1,000이었다.
 바뀌었으므로 [31], 아래 결과를 v2 상호운용성 실측으로 확대 해석하지
 않는다. `402 Payment Required`와 HTTP 필드 의미의 일반 근거는 [9]다.
 
-직접 검증 경계도 별도로 측정했다. 유효한 NIST KAT 3개와 message·signature·
-public-key 변조 음성 테스트 3개를 통과한 외부 ZKNOX 구현 포트에서
-ML-DSA-44 검증 호출은 8,330,558 gas, Falcon-512는 3,896,364 gas였다.
-이는 구체적인 Solidity 구현의 `gasleft` 차이이며 감사 완료·표준화·운영
-준비가 된 검증기의 보편적 수치는 아니다. 경제성 표의 V1은 여전히
+직접 검증 경계도 별도로 측정했다. 유효 KAT 3개와 message·signature·
+public-key 변조 음성 테스트 3개를 통과한 외부 구현 포트에서
+ML-DSA-44 검증 호출은 8,330,558 gas, 독립 VeriPQ ML-DSA-65 포트는
+31,050,059 gas, Falcon-512는 3,896,364 gas였다. 이는 구체적인 Solidity
+구현의 `gasleft` 차이이며 감사 완료·표준화·운영 준비가 된 검증기의
+보편적 수치는 아니다. 경제성 표의 V1은 여전히
 `proxy_workload`이고, 직접 검증의 경제성은 `V1-direct` 별도 행으로
 V0의 비검증 정산 꼬리를 더해 모델링했다. V2와 V3는 오프체인 검증 이후의
 leaf·Merkle commitment 경계를 실측한 것이다.
@@ -100,18 +101,20 @@ Sie [26]는 x402가 아닌 IoT 데이터 인증·Merkle root 앵커링을 측정
 구현·인코딩·해시 선택에 따라 값이 달라짐을 보여 주므로, 가스 수치는
 검증기와 calldata 경계를 함께 적어야 한다.
 
-본 저장소의 직접 KAT 측정은 다음과 같다. ML-DSA-44는
-`ZKNOX_full_KAT_verifier`, Falcon-512는 `ZKNOX_full_NIST_KAT_verifier`이며,
-둘 다 검증 호출 내부의 `gasleft` 차이다.
+본 저장소의 직접 KAT 측정은 다음과 같다. ML-DSA-44와 Falcon-512는
+ZKNOX 포트, ML-DSA-65는 독립 VeriPQ 포트이며, 모두 검증 호출 내부의
+`gasleft` 차이다.
 
 | 체계 | 유효 KAT | 검증 gas | 성격 |
 |---|---|---:|---|
 | ML-DSA-44 | true (3 vectors) | 8,330,558 | 본 저장소 측정, 외부 구현 포트 |
+| ML-DSA-65 | true (3 vectors) | 31,050,059 | 본 저장소 측정, 독립 외부 구현 포트 |
 | Falcon-512 | true (3 vectors) | 3,896,364 | 본 저장소 측정, 외부 구현 포트 |
 
-따라서 ML-DSA-44 직접 검증 gas는 본 저장소 V0 `ecrecover` 호출
-26,993 gas의 308.62배다(소수 둘째 자리 반올림). 두 검증기는 각각 message·signature·
-public-key 변조 음성 테스트 3개도 통과했다. 이 수치는 V1
+따라서 ML-DSA-44와 ML-DSA-65 직접 검증 gas는 본 저장소 V0
+`ecrecover` 호출 26,993 gas의 각각 308.62배와 1,150.30배다(소수 둘째
+자리 반올림). 세 검증기는 각각 message·signature·public-key 변조 음성
+테스트 3개도 통과했다. 이 수치는 V1
 `proxy_workload`와 분리된 별도 artifact이며, 구현·KAT·gas 범위를
 명시하지 않은 보편적 “PQC gas” 상수로 해석하지 않는다.
 
@@ -281,6 +284,7 @@ V1은 실제 ML-DSA/Falcon 검증기가 아니므로 위 V1 값을 PQC 검증 ga
 | 체계 | 검증 모드 | 내부 검증 gas | KAT |
 |---|---|---:|---|
 | ML-DSA-44 | ZKNOX full KAT verifier | 8,330,558 | true (3 vectors) |
+| ML-DSA-65 | VeriPQ ML-DSA-65 SHAKE verifier | 31,050,059 | true (3 vectors) |
 | Falcon-512 | ZKNOX full NIST KAT verifier | 3,896,364 | true (3 vectors) |
 
 이는 감사·표준화된 운영 검증기의 보편적 gas가 아니라 해당 외부 구현
@@ -311,8 +315,9 @@ V1 행은 proxy workload이므로 이 표의 V1을 실제 PQC verifier 비용으
 직접 검증의 별도 `V1-direct` 모델은 KAT verifier에 V0의 비검증 정산
 꼬리를 더한다. 같은 base 조건과 `$0.10` 결제에서 ML-DSA-44는 유효 gas
 8,410,759, 비용 0.25232277 USD, SVR 2.5232277, `phi=0.01` 손익분기
-25.232277 USD다. Falcon-512는 유효 gas 3,976,565, 비용 0.11929695 USD,
-SVR 1.1929695, 손익분기 11.929695 USD다. 이 값은
+25.232277 USD다. ML-DSA-65는 유효 gas 31,130,260, 비용 0.9339078 USD,
+SVR 9.339078, 손익분기 93.39078 USD다. Falcon-512는 유효 gas 3,976,565,
+비용 0.11929695 USD, SVR 1.1929695, 손익분기 11.929695 USD다. 이 값은
 `economics.csv`의 `modeled_from_measured_verifier` 행이며, 완전한 직접
 검증 트랜잭션 실측이 아니다. `break_even.csv`에도 직접 검증 비용·SVR·
 손익분기 열을 별도로 보존했다.
@@ -341,14 +346,14 @@ SVR 1.1929695, 손익분기 11.929695 USD다. 이 값은
 | 가설 | 판정 | 핵심 근거 |
 |---|---|---|
 | H1 헤더 병목 | supported | ML-DSA-65 헤더 9,745 B, 한계 8,192 B |
-| H2 실제 PQC 검증 gas가 매우 큼 | rejected | ML-DSA-44 직접 KAT 8,330,558 gas, V0 대비 308.62배(소수 둘째 자리 반올림); 저장 기준 1,000배에는 미달 |
+| H2 실제 PQC 검증 gas가 매우 큼 | supported | ML-DSA-65 직접 KAT 31,050,059 gas, V0 대비 1,150.30배(소수 둘째 자리 반올림); 저장 기준 1,000배 초과 |
 | H3 N=100 배치 완화 | supported | V3/V1 ratio 0.009126461093175999; ML-DSA-65 V3 N=100의 `$0.10` SVR 0.000245949 |
 | H4 Falcon이 지연·크기 모두 유리 | `supported_bytes_insufficient_latency` | Falcon 서명 655 B, ML-DSA-65 3,309 B; 백엔드가 다름 |
 | H5 헤더 실패·본문 우회 성공 | supported | ML-DSA-65 헤더 초과 1,000회, 본문 성공 1,000회 |
 
-H2는 실제 KAT 검증기를 측정했지만, 사전에 정한 1,000배 기준에는
-미달했기 때문에 `rejected`다. 이는 직접 PQC 검증이 싸다는 뜻이 아니며,
-V1 proxy와 직접 KAT 결과를 분리한 판정이다. H4의 지연 부분도 백엔드가
+H2는 실제 ML-DSA-65 KAT 검증기를 측정했고, 사전에 정한 1,000배 기준을
+초과했기 때문에 `supported`다. 이는 특정 구현에서의 관측이며 보편적 gas
+상수가 아니다. V1 proxy와 직접 KAT 결과는 분리한 판정이다. H4의 지연 부분도 백엔드가
 다르므로 알고리즘 우열로 해석하지 않았다.
 
 ## V4 프리컴파일 가정

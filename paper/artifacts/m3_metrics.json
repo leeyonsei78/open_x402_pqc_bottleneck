@@ -1,7 +1,7 @@
 {
   "generated_by": "simulator/runner.py",
-  "git_commit": "f1fcccdd46491c0137b11263039a2b1f126ff2aa",
-  "dirty_before": false,
+  "git_commit": "e5ef15575a2d354e96d5462b9c793a42be929048",
+  "dirty_before": true,
   "params": {
     "seed": 42,
     "n": 1000,
@@ -40,7 +40,7 @@
     "paper/artifacts/pqc_verifier_provenance.json"
   ],
   "row_counts": {
-    "economics": 312,
+    "economics": 324,
     "break_even": 180,
     "latency": 30
   },
