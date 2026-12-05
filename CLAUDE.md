@@ -41,3 +41,4 @@ python -m simulator.runner --variant V3 --scheme ml-dsa-65 --n-batch 100 --seed 
 | M4 | 원고 | 모든 수치가 산출물과 1:1, H1–H5 판정 |
 | M5 | 심사 방어 보강 | 다중 KAT, Nginx status provenance, V1-direct 범위 분리 |
 | M6 | 문헌·artifact 정합성 | 40개 검증 문헌, related-work matrix, 자동 audit 회귀 검사 |
+| M7 | 통계·상태 evidence gate | 표본 수, Wilson 구간, HTTP status 보존, gas scenario, V4 assumption 자동 검사 |

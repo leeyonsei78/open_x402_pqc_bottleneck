@@ -7,8 +7,8 @@ x402 초소액 결제의 양자내성 서명·가스·지연 병목
 | --- | --- |
 | 저자 | 이종재 (연세대 정보대학원 AI 핀테크 계약학과 박사과정) |
 | 저장소 | `leeyonsei78/open_x402_pqc_bottleneck` (private) |
-| 버전 | v0.3 (M6 literature refresh, 2026-12-05) |
-| 상태 | **M0–M6 완료** · 재현 가능한 artifact와 심사 방어용 범위 한정 반영 |
+| 버전 | v0.4 (M7 statistical evidence gate, 2026-12-05) |
+| 상태 | **M0–M7 완료** · 재현 가능한 artifact와 심사 방어용 범위 한정 반영 |
 | 선행편 | `leeyonsei78/open_x402_insurance_guard` (commit `549f927`) — 보험 업무 상태 기반 x402 결제 보안 |
 | 시리즈 | ① 순환담보 → ② 보험 업무 상태 기반 x402 → ③ **x402·블록체인 PQC 서명·가스 병목(본 저장소)** |
 | 작업 도구 | OpenCode (`GPT-5.6 Luna`) + 집 PC Windows 11 + Foundry + Python 3.13.3 |
@@ -310,6 +310,7 @@ class Signer(Protocol):
 | **M4** | 원고 | `paper/draft_en.md`, `paper/summary_ko.md` | ① 모든 수치가 `paper/artifacts/`의 스크립트 산출물과 1:1 대응 ② H1–H5 판정표 완비(기각 포함) ③ `TO-VERIFY` 0건(또는 남은 항목 명시) ④ 심사위원 예상 지적 10개에 대한 답변 절 |
 | **M5** | 심사 방어·범위 감사 | 다중 KAT, Nginx status provenance, `V1-direct`, 선행연구 matrix | ① valid KAT 3-vector + 변조 음성 테스트 ② Nginx 400/431을 분리 기록 ③ direct gas를 구현별 수치로 한정 ④ 원고·artifact·README/PLAN 정합성 |
 | **M6** | 문헌·artifact 정합성 | 40개 검증 문헌, related-work matrix, 자동 audit | ① bibliography 번호·matrix 정합성 ② KAT/provenance 핵심 필드 검사 ③ README/PLAN/원고 상태 동기화 |
+| **M7** | 통계·상태 evidence gate | `paper/scripts/audit_artifacts.py` 확장 | ① N≥1000·Wilson 구간 검사 ② HTTP status-count 보존 ③ low/base/high gas 및 V4 assumption flag 검사 |
 
 ### 6.1 권장 순서 (OpenCode 세션 단위, 각 세션은 하나의 커밋)
 
@@ -400,8 +401,8 @@ paper/artifacts/
 - [x] §5.5 규격값 ↔ 실측 바이트 대조 완료, 불일치 사유 기록
 - [x] 모든 인용 DOI/arXiv/규격 번호 **원문 대조 완료** (40개 항목)
 - [x] 2026-10 이후 `x402 + post-quantum` 신규 문헌 재검색 (2026-12-05; [39], [40] 추가)
-- [ ] V4(프리컴파일) 수치가 표·그림에서 **가정**으로 명확히 라벨링됨
-- [ ] gas price·ETH/USD 파라미터와 민감도 3수준 병기
+- [x] V4(프리컴파일) 수치가 표·그림에서 **가정**으로 명확히 라벨링됨
+- [x] gas price·ETH/USD 파라미터와 민감도 3수준 병기
 - [ ] 저자·소속·ORCID·CRediT·funding·competing interests 기입
 - [ ] 실데이터·실자금·개인정보 미사용 확인(윤리·IRB 불필요 사유)
 - [ ] 저장소 공개 여부 결정(private → public 전환 시점)

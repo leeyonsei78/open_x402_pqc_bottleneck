@@ -2,7 +2,7 @@
 
 **Author:** Jongjae Lee  
 **Affiliation:** Yonsei University, AI FinTech doctoral program  
-**Status:** M6 literature-refreshed draft; repository measurements are copied
+**Status:** M7 evidence-gated draft; repository measurements are copied
 from `paper/artifacts/`, model values are labelled as assumptions, and the
 40-item bibliography was checked against `paper/references_verified.md` on
 2026-12-05.
@@ -221,6 +221,9 @@ combination. The M1 benchmark uses the required warm-up protocol before
 retaining samples. Timing is reported as mean, standard deviation, p50, and
 p95 in the CSV artifacts. HTTP success and header-exceedance intervals are
 Wilson intervals, not normal-approximation intervals.
+The dependency-free `paper/scripts/audit_artifacts.py` gate checks retained
+sample counts, interval bounds, HTTP status-count conservation, gas-scenario
+coverage, KAT provenance, and the explicit non-measurement label for V4.
 
 The principal runs use seed `42`, 50 warm-up observations, and 1,000 retained
 observations per combination. The clean provenance records Windows 11

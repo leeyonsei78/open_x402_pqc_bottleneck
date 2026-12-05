@@ -1,8 +1,8 @@
 """Audit high-risk evidence links used by the manuscript.
 
 This check is intentionally dependency-free and does not regenerate measurements.
-It catches accidental drift between the committed KAT/provenance artifacts,
-the related-work matrix, and the numbered bibliographies.
+It catches accidental drift between the committed measurements, KAT/provenance
+artifacts, the related-work matrix, and the numbered bibliographies.
 """
 
 from __future__ import annotations
@@ -17,6 +17,8 @@ from typing import Any
 EXPECTED_KAT_SCHEMES = {"ml-dsa-44", "falcon-512"}
 EXPECTED_VECTOR_INDICES = [0, 1, 2]
 EXPECTED_REFERENCE_NUMBERS = set(range(1, 41))
+EXPECTED_GAS_SCENARIOS = {"low", "base", "high"}
+EXPECTED_GAS_PRICES = {"0.001", "0.01", "0.1"}
 
 
 def _load_csv(path: Path) -> list[dict[str, str]]:
@@ -27,6 +29,53 @@ def _load_csv(path: Path) -> list[dict[str, str]]:
 def _reference_numbers(path: Path, pattern: str) -> set[int]:
     text = path.read_text(encoding="utf-8")
     return {int(match) for match in re.findall(pattern, text, flags=re.MULTILINE)}
+
+
+def _check_n(
+    rows: list[dict[str, str]],
+    *,
+    label: str,
+    minimum: int = 1000,
+) -> list[str]:
+    """Validate the retained observation count in a tabular artifact."""
+
+    failures: list[str] = []
+    for row in rows:
+        try:
+            observed = int(row["n"])
+        except (KeyError, ValueError):
+            failures.append(f"{label}: invalid n value in row {row!r}")
+            continue
+        if observed < minimum:
+            failures.append(f"{label}: n={observed} is below {minimum}")
+    return failures
+
+
+def _check_ci(
+    rows: list[dict[str, str]],
+    *,
+    label: str,
+    pairs: tuple[tuple[str, str], ...],
+) -> list[str]:
+    """Validate that stored interval endpoints are probabilities."""
+
+    failures: list[str] = []
+    for row in rows:
+        for low_field, high_field in pairs:
+            try:
+                low = float(row[low_field])
+                high = float(row[high_field])
+            except (KeyError, ValueError):
+                failures.append(
+                    f"{label}: invalid {low_field}/{high_field} in row {row!r}"
+                )
+                continue
+            if not 0.0 <= low <= high <= 1.0:
+                failures.append(
+                    f"{label}: {low_field}={low}, {high_field}={high} "
+                    "is outside [0, 1] or reversed"
+                )
+    return failures
 
 
 def audit_repository(repo_root: Path) -> list[str]:
@@ -75,6 +124,100 @@ def audit_repository(repo_root: Path) -> list[str]:
             errors.append(f"{verifier['scheme']}: provenance negative count drifted")
         if verifier.get("negative_test_status") != "passed":
             errors.append(f"{verifier['scheme']}: provenance negatives did not pass")
+
+    for filename, label in (
+        ("microbench.csv", "microbench"),
+        ("microbench_native.csv", "microbench native"),
+    ):
+        microbench_rows = _load_csv(artifacts / filename)
+        errors.extend(_check_n(microbench_rows, label=label))
+        if any(row.get("status") != "ok" for row in microbench_rows):
+            errors.append(f"{label} contains a non-ok row")
+
+    latency_rows = _load_csv(artifacts / "latency.csv")
+    errors.extend(_check_n(latency_rows, label="latency"))
+    if any(row.get("status") != "measured" for row in latency_rows):
+        errors.append("latency contains a non-measured row")
+
+    http_rows = _load_csv(artifacts / "http402.csv")
+    errors.extend(_check_n(http_rows, label="http402"))
+    errors.extend(
+        _check_ci(
+            http_rows,
+            label="http402",
+            pairs=(
+                ("success_ci_low", "success_ci_high"),
+                ("header_ci_low", "header_ci_high"),
+            ),
+        )
+    )
+    for row in http_rows:
+        n = int(row["n"])
+        for field in ("success_count", "header_exceed_count"):
+            if not 0 <= int(row[field]) <= n:
+                errors.append(f"http402: {field} is outside [0, n] in {row!r}")
+        if row.get("status") != "measured":
+            errors.append("http402 contains a non-measured row")
+
+    proxy_rows = _load_csv(artifacts / "http402_proxy_sensitivity.csv")
+    errors.extend(_check_n(proxy_rows, label="http402 proxy"))
+    errors.extend(
+        _check_ci(
+            proxy_rows,
+            label="http402 proxy",
+            pairs=(("t2_success_ci_low", "t2_success_ci_high"),),
+        )
+    )
+    limits = {row.get("header_limit_bytes") for row in proxy_rows}
+    if limits != {"4096", "8192", "16384"}:
+        errors.append(f"http402 proxy limits drifted: {sorted(limits)}")
+    for row in proxy_rows:
+        n = int(row["n"])
+        status_total = sum(
+            int(row[field])
+            for field in (
+                "t2_status_200",
+                "t2_status_402",
+                "t2_status_400",
+                "t2_status_431",
+            )
+        )
+        if status_total != n:
+            errors.append(f"http402 proxy: status counts do not sum to n in {row!r}")
+        if int(row["header_431_count"]) != int(row["t2_status_431"]):
+            errors.append(f"http402 proxy: 431 count is not preserved in {row!r}")
+        if int(row["header_reject_count"]) != int(row["t2_status_400"]) + int(
+            row["t2_status_431"]
+        ):
+            errors.append(f"http402 proxy: rejection count is not preserved in {row!r}")
+        if int(row["header_exceed_count"]) != int(row["header_reject_count"]):
+            errors.append(
+                f"http402 proxy: exceedance count is not preserved in {row!r}"
+            )
+        if row.get("status") != "measured":
+            errors.append("http402 proxy contains a non-measured row")
+
+    gas_rows = _load_csv(artifacts / "gas_table.csv")
+    if any(row.get("status") != "measured" for row in gas_rows):
+        errors.append("gas_table contains a non-measured row")
+
+    economics_rows = _load_csv(artifacts / "economics.csv")
+    economics_scenarios = {row.get("gas_scenario") for row in economics_rows}
+    economics_prices = {row.get("p_gas_gwei") for row in economics_rows}
+    if economics_scenarios != EXPECTED_GAS_SCENARIOS:
+        errors.append(f"economics scenarios drifted: {sorted(economics_scenarios)}")
+    if economics_prices != EXPECTED_GAS_PRICES:
+        errors.append(f"economics gas prices drifted: {sorted(economics_prices)}")
+
+    v4_path = artifacts / "v4_assumptions.json"
+    v4: dict[str, Any] = json.loads(v4_path.read_text(encoding="utf-8"))
+    if v4.get("status") != "assumption_not_measurement":
+        errors.append("V4 is not labelled assumption_not_measurement")
+    if any(
+        scenario.get("measured") is not False
+        for scenario in v4.get("assumption_scenarios", [])
+    ):
+        errors.append("V4 contains a scenario marked measured")
 
     matrix_rows = _load_csv(artifacts / "related_work_matrix.csv")
     matrix_references = {row["reference"] for row in matrix_rows}
