@@ -77,8 +77,12 @@ static void print_row(
     if (host == NULL) {
         host = "docker-linux";
     }
+    const char *implementation =
+        strcmp(scheme, "ecdsa-secp256k1") == 0
+            ? "openssl-3.0-c-api"
+            : "liboqs-0.14.0-c-api";
     printf(
-        "native-c,%s,%s,%zu,%.6f,%.6f,%.6f,%.6f,%s,ok,,%zu,%zu,%zu,liboqs-or-openssl\n",
+        "native-c,%s,%s,%zu,%.6f,%.6f,%.6f,%.6f,%s,ok,,%zu,%zu,%zu,%s\n",
         scheme,
         op,
         n,
@@ -89,7 +93,8 @@ static void print_row(
         host,
         verify_ok,
         signature_bytes,
-        public_key_bytes
+        public_key_bytes,
+        implementation
     );
     free(ordered);
 }
@@ -182,7 +187,7 @@ static void measure_ecdsa(size_t n, size_t warmup) {
     }
     size_t keygen_public_key_bytes = 33;
     print_row(
-        "ecdsa-secp256k1", "keygen", samples, n, 65, keygen_public_key_bytes, 0
+        "ecdsa-secp256k1", "keygen", samples, n, 0, keygen_public_key_bytes, 0
     );
     EC_KEY *fixture = NULL;
     if (!ecdsa_keypair(&fixture)) {
@@ -276,7 +281,7 @@ static void measure_oqs(
         "keygen",
         samples,
         n,
-        signature_scheme->length_signature,
+        0,
         signature_scheme->length_public_key,
         0
     );
