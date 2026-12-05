@@ -32,7 +32,7 @@ from simulator.signing import SCHEMES
 VALUES_USD: tuple[float, ...] = (0.01, 0.10, 1.0, 10.0)
 BATCHES: tuple[int, ...] = (1, 10, 50, 100)
 PHI_SENSITIVITY: tuple[float, ...] = (0.001, 0.01, 0.05)
-VARIANTS: tuple[str, ...] = ("V0", "V1", "V2", "V3")
+VARIANTS: tuple[str, ...] = ("V0", "V1", "V1-direct", "V2", "V3")
 V4_GAS_ASSUMPTIONS: tuple[int, ...] = (3_000, 10_000, 100_000, 1_000_000)
 GAS_SCENARIO_ORDER: tuple[str, ...] = ("low", "base", "high")
 VARIANT_ORDER = {variant: index for index, variant in enumerate(VARIANTS)}
@@ -127,6 +127,7 @@ def _gas_sources(
     gas_rows: Sequence[Mapping[str, str]],
     schemes: Sequence[str],
     variants: Sequence[str],
+    real_pqc_rows: Sequence[Mapping[str, str]] = (),
 ) -> list[dict[str, Any]]:
     """Create measured architecture choices plus explicit extrapolations.
 
@@ -209,6 +210,28 @@ def _gas_sources(
                 "status": "measured",
             }
         )
+    if "V1-direct" in variants and v0 is not None:
+        non_verifier_settlement = _float(v0, "g_settle") - _float(v0, "g_verify")
+        for row in real_pqc_rows:
+            scheme = row.get("scheme", "")
+            if row.get("status") != "measured" or scheme not in schemes:
+                continue
+            verifier_gas = _float(row, "gas_used")
+            settlement_gas = verifier_gas + non_verifier_settlement
+            sources.append(
+                {
+                    "variant": "V1-direct",
+                    "scheme": scheme,
+                    "n_batch": 1,
+                    "g_verify": verifier_gas,
+                    "g_settle": settlement_gas,
+                    "gas_basis_gas": settlement_gas,
+                    "effective_gas": settlement_gas,
+                    "extrapolated": True,
+                    "verification_mode": "direct_kat_plus_v0_settlement",
+                    "status": "modeled_from_measured_verifier",
+                }
+            )
     sources.sort(
         key=lambda row: (
             SCHEME_ORDER[str(row["scheme"])],
@@ -905,7 +928,12 @@ def run(
     microbench_rows = _read_csv(source_dir / "microbench.csv")
     http_rows = _read_csv(source_dir / "http402.csv")
     real_pqc_rows = _read_csv(source_dir / "pqc_gas_real.csv")
-    sources = _gas_sources(gas_rows, selected_schemes, selected_variants)
+    sources = _gas_sources(
+        gas_rows,
+        selected_schemes,
+        selected_variants,
+        real_pqc_rows,
+    )
     economics_rows = _economics_rows(
         sources,
         p_gas_gwei,
@@ -985,6 +1013,7 @@ def run(
                     "paper/artifacts/microbench.csv",
                     "paper/artifacts/http402.csv",
                     "paper/artifacts/pqc_gas_real.csv",
+                    "paper/artifacts/pqc_verifier_provenance.json",
                 ],
                 "row_counts": {
                     "economics": len(economics_rows),

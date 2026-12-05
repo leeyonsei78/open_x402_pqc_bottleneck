@@ -6,6 +6,7 @@ import "../lib/zknox-ethfalcon/src/ZKNOX_falcon.sol";
 
 contract ZKNOXFalconKATTest is TestBase {
     event RealPQCGas(string scheme, uint256 gasUsed);
+    event NegativePQCTests(string scheme, uint256 count);
     ZKNOX_falcon falcon = new ZKNOX_falcon();
 
     //kat vector 0 from NIST round3 submission
@@ -57,5 +58,18 @@ contract ZKNOXFalconKATTest is TestBase {
         emit RealPQCGas("falcon-512", gasUsed);
 
         assertTrue(result);
+
+        bytes memory alteredMessage = message;
+        alteredMessage[0] = bytes1(uint8(alteredMessage[0]) ^ 1);
+        assertFalse(falcon.verify(alteredMessage, salt, cs2, ntth));
+
+        uint256[] memory alteredSignature = cs2;
+        alteredSignature[0] += 1;
+        assertFalse(falcon.verify(message, salt, alteredSignature, ntth));
+
+        uint256[] memory alteredPublicKey = ntth;
+        alteredPublicKey[0] += 1;
+        assertFalse(falcon.verify(message, salt, cs2, alteredPublicKey));
+        emit NegativePQCTests("falcon-512", 3);
     }
 }

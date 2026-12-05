@@ -50,12 +50,15 @@ FIELDNAMES = (
     "t2_p95_us",
     "t2_status_200",
     "t2_status_402",
+    "t2_status_400",
     "t2_status_431",
     "header_bytes",
     "body_bytes",
     "header_431_count",
     "header_exceed_count",
     "header_exceed_rate",
+    "header_reject_count",
+    "header_reject_rate",
     "fallback_count",
     "verification_mode",
     "status",
@@ -220,6 +223,7 @@ def _measure(
     success_count = sum(status == 200 for status in t2_statuses)
     ci_low, ci_high = wilson_interval(success_count, n)
     header_431_count = sum(status == 431 for status in header_attempt_statuses)
+    header_reject_count = sum(status != 200 for status in header_attempt_statuses)
     return {
         "server": server,
         "framework": framework,
@@ -242,12 +246,15 @@ def _measure(
         "t2_p95_us": f"{t2['p95_us']:.6f}",
         "t2_status_200": sum(status == 200 for status in t2_statuses),
         "t2_status_402": sum(status == 402 for status in t2_statuses),
+        "t2_status_400": sum(status == 400 for status in t2_statuses),
         "t2_status_431": sum(status == 431 for status in t2_statuses),
         "header_bytes": header_bytes,
         "body_bytes": body_bytes,
         "header_431_count": header_431_count,
         "header_exceed_count": header_431_count,
         "header_exceed_rate": f"{header_431_count / n:.6f}",
+        "header_reject_count": header_reject_count,
+        "header_reject_rate": f"{header_reject_count / n:.6f}",
         "fallback_count": fallback_count,
         "verification_mode": verification_mode,
         "status": "measured",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -28,6 +29,7 @@ VERIFIERS = (
     ),
 )
 GAS_PATTERN = re.compile(r'RealPQCGas\(scheme: "([^"]+)", gasUsed: (\d+)')
+NEGATIVE_PATTERN = re.compile(r'NegativePQCTests\(scheme: "([^"]+)", count: (\d+)')
 FIELDNAMES = (
     "scheme",
     "parameter_set",
@@ -37,6 +39,8 @@ FIELDNAMES = (
     "valid_kat",
     "source_test",
     "upstream_commit",
+    "negative_test_count",
+    "negative_test_status",
     "status",
 )
 
@@ -59,7 +63,16 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
         if match is None:
             raise RuntimeError(f"RealPQCGas event was not found for {test_path}")
         scheme, gas_used = match.groups()
-        if scheme != expected_scheme or "1 passed" not in result.stdout:
+        negative_match = NEGATIVE_PATTERN.search(result.stdout)
+        if negative_match is None:
+            raise RuntimeError(f"Negative KAT tests were not found for {test_path}")
+        negative_scheme, negative_count = negative_match.groups()
+        if (
+            scheme != expected_scheme
+            or negative_scheme != expected_scheme
+            or int(negative_count) < 3
+            or "1 passed" not in result.stdout
+        ):
             raise RuntimeError(f"KAT test did not pass for {test_path}")
         rows.append(
             {
@@ -71,6 +84,8 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                 "valid_kat": True,
                 "source_test": test_path,
                 "upstream_commit": upstream_commit,
+                "negative_test_count": int(negative_count),
+                "negative_test_status": "passed",
                 "status": "measured",
             }
         )
@@ -79,6 +94,36 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
         writer = csv.DictWriter(handle, fieldnames=FIELDNAMES, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+    provenance_path = output.with_name("pqc_verifier_provenance.json")
+    provenance_path.write_text(
+        json.dumps(
+            {
+                "generated_by": "benchmarks/pqc_gas_real.py",
+                "audited": False,
+                "implementation_scope": (
+                    "Concrete vendored Solidity ports; not a universal "
+                    "standardized verifier gas claim"
+                ),
+                "verifiers": [
+                    {
+                        "scheme": scheme,
+                        "source_test": test_path,
+                        "upstream_commit": upstream_commit,
+                        "license": "MIT",
+                        "valid_kat_vectors": 1,
+                        "negative_tests": 3,
+                        "negative_test_status": "passed",
+                        "gas_scope": "gasleft_delta_inside_verify_call",
+                    }
+                    for scheme, _, test_path, _, upstream_commit in VERIFIERS
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     append_manifest(
         repo_root,
         {
@@ -89,7 +134,10 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                 "upstream_commits": [commit for _, _, _, _, commit in VERIFIERS],
                 "gas_scope": "gasleft_delta_inside_verify_call",
             },
-            "artifact": str(output.relative_to(repo_root)),
+            "artifacts": [
+                str(output.relative_to(repo_root)),
+                str(provenance_path.relative_to(repo_root)),
+            ],
             "started_at": started_at,
         },
         dirty_before,
