@@ -23,6 +23,7 @@ GENERATED_ARTIFACT_NAMES = {
     "microbench_native_replication2.csv",
     "size_table.csv",
     "run_manifest.json",
+    "artifact_provenance.json",
     "gas_table.csv",
     "pqc_gas_real.csv",
     "pqc_verifier_provenance.json",
