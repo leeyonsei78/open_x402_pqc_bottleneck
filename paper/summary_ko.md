@@ -375,6 +375,14 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
     미확인 표기는 해소되었지만, 감사된 운영용 verifier·동일 백엔드
     Python 지연·public chain/L2 fee라는 **실험 TODO**는 남아 있다.
 
+## 데이터 이용 가능성·윤리
+
+수치 결과는 생성 스크립트와 실행 manifest가 함께 커밋된
+CSV/JSON/SVG artifact에서 재현할 수 있다. 실험은 합성 결제 요청, 로컬
+Anvil, 로컬 mock token만 사용하며 운영 키·실자금·고객 기록·사람 대상
+자료를 사용하지 않았다. 투고 시 기관의 연구윤리 선언 문구는 저자가
+최종 확인한다.
+
 ## 검증 문헌 색인
 
 영문 원고의 References와 `paper/references_verified.md`가 정식 서지와

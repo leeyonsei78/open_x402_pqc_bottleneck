@@ -3,7 +3,7 @@
 **Quantum-Resistant Signatures in x402 Micropayments: Signature, Gas, and Latency Bottlenecks**
 x402 초소액 결제의 PQC(양자내성) 서명·가스·지연 병목 실측 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-M7--evidence-gate-blue)](#-현재-상태)
+[![status](https://img.shields.io/badge/status-M8--submission-package-blue)](#-현재-상태)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#-0원-로컬-테스트베드)
 [![report](https://img.shields.io/badge/report-leeyonsei78%2Fopen__x402__insurance__guard-informational)](https://github.com/leeyonsei78/open_x402_insurance_guard)
 
@@ -166,6 +166,7 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 - [x] **M5** 심사 방어 보강 — direct KAT 다중 vector, Nginx 400/431 구분, provenance·선행연구 artifact
 - [x] **M6** 문헌·artifact 정합성 보강 — 40개 검증 문헌, related-work matrix, 자동 audit 회귀 검사
 - [x] **M7** 통계·상태 evidence gate — 표본 수, Wilson 구간, HTTP status 보존, gas scenario, V4 assumption 자동 검사
+- [x] **M8** 주장-원자료·투고 package gate — 핵심 수치 대조, `CITATION.cff`, 데이터·윤리 범위 선언
 
 M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하지 않은 수치는 어느 문서에도 기입하지 않습니다.**
 
@@ -194,7 +195,8 @@ recorded in `paper/artifacts/run_manifest.json`.
 ## 9. 인용·라이선스 (Citation & License)
 
 - 라이선스: 미정 (논문 투고 전까지 비공개 저장소로 운영, 공개 전 확정)
-- 인용 정보는 투고 후 `CITATION.cff`로 추가 예정.
+- 인용 메타데이터는 [`CITATION.cff`](CITATION.cff)에 기록했다. ORCID·funding·
+  competing interests는 투고 시스템에서 저자가 최종 확인한다.
 
 ## 10. 주의 (Safety)
 

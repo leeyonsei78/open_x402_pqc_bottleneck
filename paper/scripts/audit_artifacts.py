@@ -78,6 +78,20 @@ def _check_ci(
     return failures
 
 
+def _claim_text(value: str, *, decimals: bool = False) -> str:
+    """Format a committed CSV value in the style used by the manuscript."""
+
+    if decimals:
+        return value
+    return f"{int(float(value)):,}"
+
+
+def _check_claim(text: str, claim: str, *, label: str) -> str | None:
+    if claim not in text:
+        return f"{label}: missing claim {claim!r}"
+    return None
+
+
 def audit_repository(repo_root: Path) -> list[str]:
     """Return evidence-audit failures; an empty list means the audit passed."""
 
@@ -197,8 +211,8 @@ def audit_repository(repo_root: Path) -> list[str]:
         if row.get("status") != "measured":
             errors.append("http402 proxy contains a non-measured row")
 
-    gas_rows = _load_csv(artifacts / "gas_table.csv")
-    if any(row.get("status") != "measured" for row in gas_rows):
+    gas_table_rows = _load_csv(artifacts / "gas_table.csv")
+    if any(row.get("status") != "measured" for row in gas_table_rows):
         errors.append("gas_table contains a non-measured row")
 
     economics_rows = _load_csv(artifacts / "economics.csv")
@@ -219,6 +233,72 @@ def audit_repository(repo_root: Path) -> list[str]:
     ):
         errors.append("V4 contains a scenario marked measured")
 
+    draft_text = (repo_root / "paper" / "draft_en.md").read_text(encoding="utf-8")
+    summary_text = (repo_root / "paper" / "summary_ko.md").read_text(encoding="utf-8")
+    claim_documents = (("draft", draft_text), ("summary", summary_text))
+    size_rows = _load_csv(artifacts / "size_table.csv")
+    for row in size_rows:
+        claim = f"{_claim_text(row['header_bytes'])} B"
+        for document, text in claim_documents:
+            failure = _check_claim(
+                text,
+                claim,
+                label=f"{document}: {row['scheme']} header size",
+            )
+            if failure:
+                errors.append(failure)
+    for row in gas_rows:
+        claim = f"{_claim_text(row['gas_used'])} gas"
+        for document, text in claim_documents:
+            failure = _check_claim(
+                text,
+                claim,
+                label=f"{document}: {row['scheme']} direct gas",
+            )
+            if failure:
+                errors.append(failure)
+
+    v2_row = next(
+        row
+        for row in gas_table_rows
+        if row["variant"] == "V2" and row["scheme"] == "ml-dsa-65"
+    )
+    v3_row = next(
+        row
+        for row in gas_table_rows
+        if row["variant"] == "V3"
+        and row["scheme"] == "ml-dsa-65"
+        and row["n_batch"] == "100"
+    )
+    for claim, label in (
+        (f"{_claim_text(v2_row['g_settle'])} gas", "V2 leaf gas"),
+        (f"{_claim_text(v3_row['g_total'])} gas", "V3 batch gas"),
+    ):
+        for document, text in claim_documents:
+            failure = _check_claim(text, claim, label=f"{document}: {label}")
+            if failure:
+                errors.append(failure)
+
+    economics_rows = _load_csv(artifacts / "economics.csv")
+    for scheme in ("ml-dsa-44", "falcon-512"):
+        direct_row = next(
+            row
+            for row in economics_rows
+            if row["gas_scenario"] == "base"
+            and row["variant"] == "V1-direct"
+            and row["scheme"] == scheme
+            and row["value_usd"] == "0.1"
+        )
+        claim = _claim_text(direct_row["effective_gas"])
+        for document, text in claim_documents:
+            failure = _check_claim(
+                text,
+                claim,
+                label=f"{document}: {scheme} direct economics gas",
+            )
+            if failure:
+                errors.append(failure)
+
     matrix_rows = _load_csv(artifacts / "related_work_matrix.csv")
     matrix_references = {row["reference"] for row in matrix_rows}
     for reference in ("[39]", "[40]"):
@@ -236,6 +316,18 @@ def audit_repository(repo_root: Path) -> list[str]:
             "verified bibliography is not numbered consecutively from 1 to 40"
         )
 
+    citation = repo_root / "CITATION.cff"
+    citation_text = citation.read_text(encoding="utf-8")
+    for field in (
+        "cff-version:",
+        "title:",
+        "authors:",
+        "repository-code:",
+        "date-released:",
+    ):
+        if field not in citation_text:
+            errors.append(f"CITATION.cff is missing {field}")
+
     return errors
 
 
@@ -248,7 +340,10 @@ def main() -> int:
         for error in errors:
             print(f"FAIL: {error}")
         return 1
-    print("PASS: KAT, verifier provenance, related-work matrix, and 40 references")
+    print(
+        "PASS: measurements, manuscript claims, KAT, verifier provenance, "
+        "related-work matrix, 40 references, and citation metadata"
+    )
     return 0
 
 
