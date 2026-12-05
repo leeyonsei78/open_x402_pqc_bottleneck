@@ -1,0 +1,99 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ---------- Secrets / local config ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.mcp.json
+
+# ---------- Foundry / Solidity ----------
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/cache_hardhat/
+contracts/artifacts/
+!paper/artifacts/
+!paper/artifacts/**
+out/
+cache/
+broadcast/
+typechain-types/
+node_modules/
+coverage/
+lcov.info
+*.dbg.json
+anvil.log
+anvil.pid
+
+# ---------- Experiment artifacts ----------
+# paper/artifacts/ (표·그림 원천)는 커밋한다. 원시 덤프는 로컬에만 둔다.
+results/raw/
+results/tmp/
+benchmarks/runs/
+simulator/runs/
+tests/_artifacts/
+*.sqlite
+*.sqlite3
+*.parquet
+*.pcap
+*.bin
+*.npy
+
+# ---------- Keystores / PQC key material ----------
+# PQC 키는 실행 시 생성한다. 절대 커밋하지 않는다.
+keys/
+keypairs/
+
+# ---------- macOS ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ---------- Windows ----------
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ---------- IDE / editors ----------
+.idea/
+.vscode/
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+.claude/settings.local.json
+
+# ---------- Misc ----------
+*.log
+!paper/**/*.log
+tmp/
+scratch/

@@ -1,0 +1,16 @@
+# Python dependencies for open_x402_pqc_bottleneck
+#
+# 정책:
+#  - 모든 의존성은 버전을 고정한다(재현성).
+#  - PQC 백엔드는 M1에서 **실제 설치·임포트를 확인한 뒤** 이 파일에 추가한다.
+#    (패키지명·버전·Windows 휠 제공 여부는 PLAN.md 부록 A TV-9로 원문 확인)
+#  - C 확장 빌드가 불가능한 Windows 환경에서도 `python`(순수 파이썬) 백엔드로
+#    전체 벤치마크가 돌아가야 한다. 따라서 아래 기본 의존성은 순수 파이썬만 둔다.
+
+# --- tooling (선행편 open_x402_insurance_guard에서 검증된 버전) ---
+pytest==8.3.5
+ruff==0.9.10
+black==25.1.0
+
+# --- EVM 서명 기준선 (V0) ---
+eth-account==0.13.4
