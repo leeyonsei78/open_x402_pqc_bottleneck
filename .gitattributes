@@ -1,0 +1,14 @@
+# Normalize all text files to LF in the repository and on checkout.
+#
+# The clean-run provenance index (paper/artifacts/artifact_provenance.json)
+# stores SHA-256 hashes computed over LF bytes. Without this, a fresh checkout
+# on Windows with git's default core.autocrlf=true materializes CRLF working
+# files, so paper/scripts/audit_artifacts.py (and its pytest gate) reports a
+# provenance-hash drift for every artifact even though the content is identical.
+# Forcing eol=lf keeps the audit stable on every platform, Windows included.
+* text=auto eol=lf
+
+# Measurement artifacts are LF-exact; never let a tool rewrite their endings.
+*.csv  text eol=lf
+*.json text eol=lf
+*.svg  text eol=lf

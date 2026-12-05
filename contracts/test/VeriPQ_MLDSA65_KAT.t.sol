@@ -10,6 +10,8 @@ interface JsonVm {
 
     function parseJsonBytes(string calldata json, string calldata key) external returns (bytes memory);
 
+    function parseJsonBool(string calldata json, string calldata key) external returns (bool);
+
     function toString(uint256 value) external pure returns (string memory);
 }
 
@@ -91,5 +93,65 @@ contract VeriPQMLDSA65KATTest is TestBase {
 
     function test_gas_vector_6() public {
         _measureGas(6);
+    }
+
+    /// @notice Drive every vector in the file against its `expected` flag.
+    /// @dev The file ships 3 valid (expected=true) and 12 curated adversarial
+    ///      (expected=false) vectors whose `reason` targets the hint, z-norm,
+    ///      commitment, and message rejection paths. This asserts the verifier
+    ///      accepts exactly the valid ones and rejects every adversarial one,
+    ///      so the structured rejection branches are covered by known answers.
+    uint256 internal constant VECTOR_COUNT = 15;
+
+    function test_all_expected_vectors() public {
+        uint256 accepted = 0;
+        uint256 rejected = 0;
+
+        // Read the (large) vector file once per index only; EVM memory is not
+        // reclaimed within a call, so a second read per iteration would expand
+        // memory quadratically and run the test out of gas.
+        for (uint256 i = 0; i < VECTOR_COUNT; i++) {
+            string memory json = jsonVm.readFile(VECTOR_FILE);
+            string memory at = string.concat("[", jsonVm.toString(i), "]");
+            bytes memory pk = jsonVm.parseJsonBytes(json, string.concat(at, ".pkey"));
+            bytes memory message = jsonVm.parseJsonBytes(json, string.concat(at, ".msg"));
+            bytes memory ctx = jsonVm.parseJsonBytes(json, string.concat(at, ".ctx"));
+            bytes memory sig = jsonVm.parseJsonBytes(json, string.concat(at, ".sig"));
+            bool expected = jsonVm.parseJsonBool(json, string.concat(at, ".expected"));
+
+            bool got = MLDSA65.verify(pk, message, sig, ctx);
+            assertTrue(got == expected);
+            if (expected) {
+                accepted++;
+            } else {
+                rejected++;
+            }
+        }
+
+        assertEq(accepted, 3);
+        assertEq(rejected, 12);
+        emit KATVectorsVerified("ml-dsa-65", accepted);
+        emit NegativePQCTests("ml-dsa-65", rejected);
+    }
+
+    /// @notice Malformed-input and boundary rejections return false, not revert.
+    function test_boundary_rejections() public {
+        (bytes memory pk, bytes memory message, bytes memory ctx, bytes memory sig) = _vector(0);
+
+        // Baseline: the unmodified vector still verifies.
+        assertTrue(MLDSA65.verify(pk, message, sig, ctx));
+
+        // Wrong public-key length.
+        assertFalse(MLDSA65.verify(new bytes(10), message, sig, ctx));
+
+        // Wrong signature length (truncated by one byte).
+        bytes memory shortSig = new bytes(sig.length - 1);
+        for (uint256 i = 0; i < shortSig.length; i++) {
+            shortSig[i] = sig[i];
+        }
+        assertFalse(MLDSA65.verify(pk, message, shortSig, ctx));
+
+        // Context longer than the 255-byte maximum is rejected before hashing.
+        assertFalse(MLDSA65.verify(pk, message, sig, new bytes(256)));
     }
 }
