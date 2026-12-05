@@ -3,13 +3,13 @@
 **Quantum-Resistant Signatures in x402 Micropayments: Signature, Gas, and Latency Bottlenecks**
 x402 초소액 결제의 PQC(양자내성) 서명·가스·지연 병목 실측 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-M0--scaffold-blue)](#-현재-상태)
+[![status](https://img.shields.io/badge/status-M5--evidence-blue)](#-현재-상태)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#-0원-로컬-테스트베드)
 [![report](https://img.shields.io/badge/report-leeyonsei78%2Fopen__x402__insurance__guard-informational)](https://github.com/leeyonsei78/open_x402_insurance_guard)
 
 > **한 줄 요지** — x402 초소액 결제의 승인 서명을 ECDSA(65 B)에서 PQC(`ML-DSA`/Falcon, 0.7–3.3 KB)로 바꾸면
-> ① HTTP 결제 헤더가 기본 헤더 한계에 부딪히고, ② EVM에는 검증 프리컴파일이 없어 온체인 검증 가스가
-> 주소 하나 검증하는 비용을 수백~수천 배 넘길 수 있다. 본 연구는 이 **서명·전송·검증·경제성 4개 병목**을
+> ① HTTP 결제 헤더가 설정된 인프라 한계에 부딪히고, ② 구체적인 실험용 Solidity 포트에서는 온체인 검증 가스가
+> `ecrecover` 기준보다 수백 배 커질 수 있다. 본 연구는 이 **서명·전송·검증·경제성 4개 병목**을
 > 로컬 테스트베드에서 실측하고, **오프체인 PQC 검증 + 온체인 배치 커밋**이 어느 결제 금액과 배치 크기에서
 > 경제성을 회복하는지를 손익분기로 계산한다.
 
@@ -34,7 +34,7 @@ AI 에이전트는 `AGENTS.md` → `PLAN.md` → 이 문서 순으로 읽습니�
 
 1. **(R1) 크기** — 서명 체계별로 x402 결제 왕복의 헤더·calldata·저장 바이트가 실제로 몇 바이트가 되며, 어느 지점에서 기본 인프라 한계(헤더 8 KB 등)를 넘는가?
 2. **(R2) 지연** — ECDSA 대비 `ML-DSA-44`/`ML-DSA-65`/`Falcon-512`/하이브리드의 키생성·서명·검증 지연은 몇 배인가? 초소액 결제의 허용 지연 안에 들어오는가?
-3. **(R3) 가스** — 온체인에서 PQC 서명을 **직접 검증**할 때의 gas는 얼마이며, `ecrecover`(3,000 gas) 대비 몇 배인가?
+3. **(R3) 가스** — 구체적인 vendored Solidity 포트에서 PQC 서명을 **직접 검증**할 때의 gas는 얼마이며, `ecrecover` 대비 몇 배인가?
 4. **(R4) 경제성** — $0.01/$0.10/$1/$10 결제에서 건당 정산 비용은 결제 금액의 몇 %이며, 오프체인 검증 + 배치 커밋(N=1/10/50/100)이 손익분기를 어디까지 내리는가?
 5. **(R5) 설계 함의** — x402의 EVM 정산(`EIP-3009` → `ecrecover`)이 **ECDSA 전용**이라는 제약 때문에 PQC 승인은 어떤 아키텍처(커스텀 토큰 / EIP-1271 스마트 계정 / 커밋먼트 위탁)를 요구하는가?
 
@@ -114,9 +114,12 @@ python -m venv .venv
 python -m pip install -U pip
 pip install -r requirements.txt
 
-# 3) Foundry 확인 (M0 완료 후)
+# 3) Foundry 확인 (M5 기준)
 forge --version
-cd contracts; forge build; forge test; cd ..
+Set-Location contracts
+forge build
+forge test
+Set-Location ..
 
 # 4) 에이전트 세션
 opencode
@@ -143,7 +146,7 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 | Arm | 서명 | 전송 | 검증 | 확인하려는 것 |
 | --- | --- | --- | --- | --- |
 | **V0** | ECDSA | 헤더 | 온체인 `ecrecover` | 기준선 (선행편과 동일 경로) |
-| **V1** | ML-DSA-44 / -65 / Falcon-512 / Hybrid | 헤더 → 본문 | 온체인 직접 검증 | 병목의 크기 (R1–R3) |
+| **V1 / V1-direct** | ML-DSA-44 / -65 / Falcon-512 / Hybrid | 헤더 → 본문 | V1은 proxy workload; V1-direct는 두 구체적 KAT 포트 | 병목의 크기 (R1–R3) |
 | **V2** | 동일 | 해시만 헤더 | 오프체인 PQC 검증 + 온체인 Merkle leaf | 완화 1단계 |
 | **V3** | 동일 | 해시만 헤더 | 오프체인 PQC 검증 + 배치 root (N=10/50/100) | 완화 2단계 (R4) |
 | **V4** | (반사실) | — | 프리컴파일 가정 비용 c | "프리컴파일이 있다면" 민감도 분석 — **측정이 아닌 가정**으로만 보고 |
@@ -156,9 +159,10 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 - [x] **M0-a** 저장소 뼈대 — `README`, `PLAN`, `AGENTS`, `CLAUDE`, `.gitignore`, 5개 디렉터리
 - [x] **M0** 환경·테스트베드 이식 — 선행편 컨트랙트 이식, Windows 11 + Foundry `forge test` 통과
 - [x] **M1** PQC 마이크로벤치 — `dilithium-py` 순수 Python 기본 경로, Falcon 선택적 사전 빌드 wheel, 지연·바이트 표
-- [ ] **M2** x402 402 왕복 + 가스 실측 — V0/V1/V2/V3, Foundry trace 기반 gas
-- [ ] **M3** 경제성·지연 민감도 — 금액 4수준 × 배치 4수준, Wilson CI, `paper/artifacts/` 산출
-- [ ] **M4** 원고 — `paper/draft_en.md`, `paper/summary_ko.md`
+- [x] **M2** x402 402 왕복 + 가스 실측 — V0/V1 proxy/V1-direct/V2/V3, Foundry 기반 gas
+- [x] **M3** 경제성·지연 민감도 — 금액 4수준 × 배치 4수준, Wilson CI, `paper/artifacts/` 산출
+- [x] **M4** 원고 — `paper/draft_en.md`, `paper/summary_ko.md`
+- [x] **M5** 심사 방어 보강 — direct KAT 다중 vector, Nginx 400/431 구분, provenance·선행연구 artifact
 
 M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하지 않은 수치는 어느 문서에도 기입하지 않습니다.**
 
@@ -166,7 +170,7 @@ M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하�
 
 This repository hosts a reproducible, zero-cost testbed that quantifies the cost of migrating x402
 micropayment authorization from ECDSA to post-quantum signatures. Replacing a 65-byte secp256k1
-signature with `ML-DSA` (2,420 B for ML-DSA-44, 3,309 B for ML-DSA-65) or Falcon-512 (666 B) inflates
+signature with `ML-DSA` (2,420 B for ML-DSA-44, 3,309 B for ML-DSA-65) or Falcon-512 (observed p50 655 B, variable length) inflates
 the base64-encoded `X-PAYMENT` header toward common 8 KB header limits, and because Ethereum has no PQC
 verification precompile, verifying such a signature on-chain is orders of magnitude more expensive than
 the 3,000-gas `ecrecover` call that EIP-3009 settlement depends on. We measure, on a local Anvil chain

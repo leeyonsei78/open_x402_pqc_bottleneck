@@ -1431,5 +1431,67 @@
       ]
     },
     "artifact": "paper\\artifacts\\http402_live.csv"
+  },
+  {
+    "run_id": "2026-12-05T10:07:33.772340Z-pqc-gas-real-mldsa44-falcon512",
+    "git_commit": "69f7a8504a83c24a303a80309fbc842391fb3099",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T10:07:33.772340Z",
+    "finished_at": "2026-12-05T10:07:37.252510Z",
+    "backend": "foundry-zknox-solidity",
+    "params": {
+      "tests": [
+        "test/ZKNOX_MLDSA44_KAT.t.sol",
+        "test/ZKNOX_Falcon512_KAT.t.sol"
+      ],
+      "upstream_commits": [
+        "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+        "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152"
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifacts": [
+      "paper\\artifacts\\pqc_gas_real.csv",
+      "paper\\artifacts\\pqc_verifier_provenance.json"
+    ]
+  },
+  {
+    "run_id": "2026-12-05T10:10:29.403490Z-pqc-gas-real-mldsa44-falcon512",
+    "git_commit": "69f7a8504a83c24a303a80309fbc842391fb3099",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T10:10:29.403490Z",
+    "finished_at": "2026-12-05T10:10:32.593783Z",
+    "backend": "foundry-zknox-solidity",
+    "params": {
+      "tests": [
+        "test/ZKNOX_MLDSA44_KAT.t.sol",
+        "test/ZKNOX_Falcon512_KAT.t.sol"
+      ],
+      "upstream_commits": [
+        "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+        "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152"
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifacts": [
+      "paper\\artifacts\\pqc_gas_real.csv",
+      "paper\\artifacts\\pqc_verifier_provenance.json"
+    ]
   }
 ]

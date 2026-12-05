@@ -31,8 +31,9 @@ VERIFIERS = (
 GAS_PATTERN = re.compile(r'RealPQCGas\(scheme: "([^"]+)", gasUsed: (\d+)')
 NEGATIVE_PATTERN = re.compile(r'NegativePQCTests\(scheme: "([^"]+)", count: (\d+)')
 KAT_VECTOR_PATTERN = re.compile(r'KATVectorsVerified\(scheme: "([^"]+)", count: (\d+)')
-EXPECTED_VALID_KAT_VECTORS = 2
+EXPECTED_VALID_KAT_VECTORS = 3
 EXPECTED_NEGATIVE_TESTS = 3
+VALID_KAT_VECTOR_INDICES = (0, 1, 2)
 FIELDNAMES = (
     "scheme",
     "parameter_set",
@@ -41,6 +42,7 @@ FIELDNAMES = (
     "gas_scope",
     "valid_kat",
     "valid_kat_vectors",
+    "valid_kat_vector_indices",
     "source_test",
     "upstream_commit",
     "negative_test_count",
@@ -93,6 +95,9 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                 "gas_scope": "gasleft_delta_inside_verify_call",
                 "valid_kat": True,
                 "valid_kat_vectors": int(kat_count),
+                "valid_kat_vector_indices": json.dumps(
+                    list(VALID_KAT_VECTOR_INDICES), separators=(",", ":")
+                ),
                 "source_test": test_path,
                 "upstream_commit": upstream_commit,
                 "negative_test_count": int(negative_count),
@@ -122,6 +127,7 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                         "upstream_commit": upstream_commit,
                         "license": "MIT",
                         "valid_kat_vectors": EXPECTED_VALID_KAT_VECTORS,
+                        "valid_kat_vector_indices": list(VALID_KAT_VECTOR_INDICES),
                         "negative_tests": EXPECTED_NEGATIVE_TESTS,
                         "negative_test_status": "passed",
                         "gas_scope": "gasleft_delta_inside_verify_call",

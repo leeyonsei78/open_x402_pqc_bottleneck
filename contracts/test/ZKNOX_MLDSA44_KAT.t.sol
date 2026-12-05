@@ -6,6 +6,7 @@ import {TestBase} from "./TestBase.sol";
 import {ZKNOX_dilithium} from "../lib/zknox-ethdilithium/src/ZKNOX_dilithium.sol";
 import {SSTORE2} from "sstore2/SSTORE2.sol";
 import {MLDSA44KATVector1} from "./MLDSA44KATVector1.sol";
+import {MLDSA44KATVector2} from "./MLDSA44KATVector2.sol";
 
 contract ZKNOXMLDSA44KATTest is TestBase {
     event RealPQCGas(string scheme, uint256 gasUsed);
@@ -684,7 +685,8 @@ contract ZKNOXMLDSA44KATTest is TestBase {
         emit RealPQCGas("ml-dsa-44", gasUsed);
         assertTrue(ver);
         assertTrue(MLDSA44KATVector1.verify(dilithium));
-        emit KATVectorsVerified("ml-dsa-44", 2);
+        assertTrue(MLDSA44KATVector2.verify(dilithium));
+        emit KATVectorsVerified("ml-dsa-44", 3);
 
         bytes memory alteredMessage = msgs;
         alteredMessage[0] = bytes1(uint8(alteredMessage[0]) ^ 1);

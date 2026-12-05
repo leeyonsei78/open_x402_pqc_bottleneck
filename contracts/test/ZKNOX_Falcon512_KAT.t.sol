@@ -4,6 +4,7 @@ import {TestBase} from "./TestBase.sol";
 import "../lib/zknox-ethfalcon/src/ZKNOX_falcon_encodings.sol";
 import "../lib/zknox-ethfalcon/src/ZKNOX_falcon.sol";
 import {Falcon512KATVector1} from "./Falcon512KATVector1.sol";
+import {Falcon512KATVector2} from "./Falcon512KATVector2.sol";
 
 contract ZKNOXFalconKATTest is TestBase {
     event RealPQCGas(string scheme, uint256 gasUsed);
@@ -58,7 +59,8 @@ contract ZKNOXFalconKATTest is TestBase {
 
         assertTrue(result);
         assertTrue(Falcon512KATVector1.verify(falcon));
-        emit KATVectorsVerified("falcon-512", 2);
+        assertTrue(Falcon512KATVector2.verify(falcon));
+        emit KATVectorsVerified("falcon-512", 3);
 
         bytes memory alteredMessage = message;
         alteredMessage[0] = bytes1(uint8(alteredMessage[0]) ^ 1);

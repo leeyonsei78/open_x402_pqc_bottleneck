@@ -8,7 +8,12 @@
       "source_test": "test/ZKNOX_MLDSA44_KAT.t.sol",
       "upstream_commit": "f9f4fe1d84e68304b425e054c273c276fe44ba11",
       "license": "MIT",
-      "valid_kat_vectors": 2,
+      "valid_kat_vectors": 3,
+      "valid_kat_vector_indices": [
+        0,
+        1,
+        2
+      ],
       "negative_tests": 3,
       "negative_test_status": "passed",
       "gas_scope": "gasleft_delta_inside_verify_call"
@@ -18,7 +23,12 @@
       "source_test": "test/ZKNOX_Falcon512_KAT.t.sol",
       "upstream_commit": "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152",
       "license": "MIT",
-      "valid_kat_vectors": 2,
+      "valid_kat_vectors": 3,
+      "valid_kat_vector_indices": [
+        0,
+        1,
+        2
+      ],
       "negative_tests": 3,
       "negative_test_status": "passed",
       "gas_scope": "gasleft_delta_inside_verify_call"

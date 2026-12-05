@@ -18,7 +18,7 @@ Hybrid도 헤더는 0/1,000, 본문은 1,000/1,000이었다.
 바뀌었으므로 [31], 아래 결과를 v2 상호운용성 실측으로 확대 해석하지
 않는다. `402 Payment Required`와 HTTP 필드 의미의 일반 근거는 [9]다.
 
-직접 검증 경계도 별도로 측정했다. 유효한 NIST KAT 2개와 message·signature·
+직접 검증 경계도 별도로 측정했다. 유효한 NIST KAT 3개와 message·signature·
 public-key 변조 음성 테스트 3개를 통과한 외부 ZKNOX 구현 포트에서
 ML-DSA-44 검증 호출은 8,330,558 gas, Falcon-512는 3,896,364 gas였다.
 이는 구체적인 Solidity 구현의 `gasleft` 차이이며 감사 완료·표준화·운영
@@ -100,8 +100,8 @@ Sie [26]는 x402가 아닌 IoT 데이터 인증·Merkle root 앵커링을 측정
 
 | 체계 | 유효 KAT | 검증 gas | 성격 |
 |---|---|---:|---|
-| ML-DSA-44 | true (2 vectors) | 8,330,558 | 본 저장소 측정, 외부 구현 포트 |
-| Falcon-512 | true (2 vectors) | 3,896,364 | 본 저장소 측정, 외부 구현 포트 |
+| ML-DSA-44 | true (3 vectors) | 8,330,558 | 본 저장소 측정, 외부 구현 포트 |
+| Falcon-512 | true (3 vectors) | 3,896,364 | 본 저장소 측정, 외부 구현 포트 |
 
 따라서 ML-DSA-44 직접 검증 gas는 본 저장소 V0 `ecrecover` 호출
 26,993 gas의 308.6191975697403배다. 두 검증기는 각각 message·signature·
@@ -250,8 +250,8 @@ V1은 실제 ML-DSA/Falcon 검증기가 아니므로 위 V1 값을 PQC 검증 ga
 
 | 체계 | 검증 모드 | 내부 검증 gas | KAT |
 |---|---|---:|---|
-| ML-DSA-44 | ZKNOX full KAT verifier | 8,330,558 | true (2 vectors) |
-| Falcon-512 | ZKNOX full NIST KAT verifier | 3,896,364 | true (2 vectors) |
+| ML-DSA-44 | ZKNOX full KAT verifier | 8,330,558 | true (3 vectors) |
+| Falcon-512 | ZKNOX full NIST KAT verifier | 3,896,364 | true (3 vectors) |
 
 이는 감사·표준화된 운영 검증기의 보편적 gas가 아니라 해당 외부 구현
 포트의 측정값이다. V1 경제성 모델은 계속 `proxy_workload`를 사용한다.
@@ -353,7 +353,7 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
 
 ## 한계와 미실행 항목
 
-1. 직접 KAT gas는 valid 2-vector와 변조 음성 테스트를 통과한
+1. 직접 KAT gas는 valid 3-vector와 변조 음성 테스트를 통과한
    vendored·experimental·unaudited Solidity 포트의 측정이며, V1은 실제
    verifier가 아닌 proxy workload다.
 2. ML-DSA-65와 Hybrid의 직접 Solidity verifier gas는 아직 측정하지 않았다.

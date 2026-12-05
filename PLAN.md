@@ -7,8 +7,8 @@ x402 초소액 결제의 양자내성 서명·가스·지연 병목
 | --- | --- |
 | 저자 | 이종재 (연세대 정보대학원 AI 핀테크 계약학과 박사과정) |
 | 저장소 | `leeyonsei78/open_x402_pqc_bottleneck` (private) |
-| 버전 | v0.1 (skeleton, 2026-12-05) |
-| 상태 | M0 완료 · **M1 실측 완료** · M2–M4 실측 전 |
+| 버전 | v0.2 (M5 evidence hardening, 2026-12-05) |
+| 상태 | **M0–M5 완료** · 재현 가능한 artifact와 심사 방어용 범위 한정 반영 |
 | 선행편 | `leeyonsei78/open_x402_insurance_guard` (commit `549f927`) — 보험 업무 상태 기반 x402 결제 보안 |
 | 시리즈 | ① 순환담보 → ② 보험 업무 상태 기반 x402 → ③ **x402·블록체인 PQC 서명·가스 병목(본 저장소)** |
 | 작업 도구 | OpenCode (`GPT-5.6 Luna`) + 집 PC Windows 11 + Foundry + Python 3.13.3 |
@@ -25,7 +25,11 @@ x402는 HTTP `402 Payment Required`를 이용해 AI 에이전트가 API·데이�
 양자내성(PQC) 전환은 이 전제를 두 곳에서 깬다.
 
 1. **전송**: `ML-DSA-65` 서명은 3,309 B, 공개키 1,952 B다. base64·JSON으로 감싸면 헤더 한 줄이 수 KB가 되어 nginx 기본 `large_client_header_buffers 8k` 같은 흔한 한계에 근접한다(§5.5 계산).
-2. **검증**: EVM에는 ML-DSA/Falcon 검증 프리컴파일이 없다. 순수 Solidity 검증은 해시·모듈러 연산을 수천 번 반복하는 경로가 되어, 주소 1개 검증 비용(`ecrecover` 3,000 gas)과 비교 자체가 어려운 규모가 될 것으로 예상된다(측정 대상).
+2. **검증**: EVM에는 ML-DSA/Falcon 검증 프리컴파일이 없다. 본 저장소는
+   vendored·experimental Solidity 포트의 직접 KAT verifier와 V1 proxy
+   workload를 분리해 측정한다. 직접 gas 값은 표준화된 보편 상수가 아니라
+   `paper/artifacts/pqc_verifier_provenance.json`에 범위를 고정한 구현별
+   관측값이다.
 
 초소액 결제에서 이 비용은 **결제 금액을 초과**할 수 있다. $0.01 결제 1건에 정산 비용이 $0.30이라면 이 레일은 성립하지 않는다. 본 연구는 그 한계를 **숫자로 제시하고**, 어느 완화 구조가 어느 지점에서 경제성을 회복하는지 계산한다.
 
@@ -188,7 +192,7 @@ class Signer(Protocol):
 
 | 대안 | 구조 | 장점 | 신뢰 가정 / 비용 | 본 저장소 구현 |
 | --- | --- | --- | --- | --- |
-| **D1 커스텀 토큰** | `MockUSDC_PQC.transferWithAuthorizationPQC(auth, sig, pk)` — 컨트랙트가 PQC 검증 | 토큰 수준에서 자기완결 | 검증 가스가 토큰 경로에 그대로 붙음 (=V1) | M2 |
+| **D1 커스텀 토큰** | `MockUSDC_PQC.transferWithAuthorizationPQC(auth, sig, pk)` — 컨트랙트가 PQC 검증 | 토큰 수준에서 자기완결 | proxy workload(V1)와 구체적 KAT 포트 모델(V1-direct)을 구분해야 함 | M2 |
 | **D2 EIP-1271 스마트 계정** | 계정이 `isValidSignature`로 PQC 검증, 토큰은 계정을 승인자로 인정 | 표준 지갑 모델과 정합 | 계정 검증 가스 + 토큰이 `EIP-1271`을 지원해야 함 (`TO-VERIFY`: USDC 미지원) | M2 (모사 구현) |
 | **D3 커밋먼트 위탁(hybrid)** | 오프체인에서 PQC 검증 → 온체인에는 해시/Merkle root만, 정산은 운영자·facilitator 키로 수행 | 온체인 비용 최소 (=V2/V3) | **facilitator를 신뢰**해야 함. 단일 장애점 → 다중 facilitator·이의제기 기간·사기증명으로 완화(논의만) | M2–M3 |
 | **D4 프로토콜 프리컴파일(가정)** | 검증 프리컴파일이 존재한다고 가정, 비용 `c` gas | 미래 시나리오 | **실측 불가** → 민감도 분석(V4)으로만 | M3 (모델) |
@@ -211,12 +215,12 @@ class Signer(Protocol):
 | Arm | 서명 | 전송 | 검증 | 아키텍처 | 목적 |
 | --- | --- | --- | --- | --- | --- |
 | **V0** | ECDSA | 헤더 | 온체인 `ecrecover` | 현행 `EIP-3009` | 기준선 |
-| **V1a–d** | ML-DSA-44 / ML-DSA-65 / Falcon-512 / Hybrid | 헤더(성공 시) → 본문 | 온체인 직접 검증 | D1 | 병목 크기(RQ1–RQ3) |
+| **V1a–d / V1-direct** | ML-DSA-44 / ML-DSA-65 / Falcon-512 / Hybrid | 헤더(성공 시) → 본문 | V1은 proxy workload; V1-direct는 두 구체적 KAT 포트 | D1 | 병목 크기(RQ1–RQ3) |
 | **V2** | V1과 동일 4종 | 해시만 헤더 | 오프체인 PQC + leaf 커밋 | D3 | 완화 1단계 |
 | **V3** | V1과 동일 4종 | 해시만 헤더 | 오프체인 PQC + 배치 root (N=10/50/100) | D3 | 완화 2단계(RQ4) |
 | **V4** | (가정) | — | 프리컴파일 비용 `c` | D4 | 민감도 분석(실측 아님) |
 
-- `V1`은 전송 경로 두 가지를 모두 시도한다: **헤더 시도 → 실패 시 본문**. 헤더 실패율 자체가 결과다(§5.3 `HER`).
+- `V1`은 전송 경로 두 가지를 모두 시도한다: **헤더 시도 → 실패 시 본문**. 헤더 실패율 자체가 결과다(§5.3 `HER`). 직접 KAT gas는 HTTP proxy workload와 별도의 `V1-direct` 모델로 경제성에 반영한다.
 - 실험 러너는 `--variant`와 `--scheme`을 독립 인자로 받아, 한 번에 한 축만 바꾼다.
 
 ### 5.2 통제 변인
@@ -254,7 +258,7 @@ class Signer(Protocol):
 | ID | 가설 | 판정 기준 / 기각 조건 |
 | --- | --- | --- |
 | **H1** | `ML-DSA-65`(서명+공개키 base64)는 nginx 기본 8 KB 헤더 한계에 근접하거나 초과한다 (`HER`가 낮지 않음) | 실측 `H_hdr`가 8 KB 미만이면 "근접"으로 서술, 4 KB 미만이면 기각 |
-| **H2** | 온체인 직접 ML-DSA 검증 gas는 `ecrecover`의 **10³배 이상** | `G_verify/V1 < 10⁶` gas 이면 가설 약화(구현 최적화 확인) |
+| **H2** | 구체적 온체인 ML-DSA KAT verifier gas는 `ecrecover`의 **10³배 이상** | `G_verify/V1-direct < 10⁶` gas 이면 가설 약화(구현 최적화 확인) |
 | **H3** | 배치 N=100이면 건당 온체인 비용이 V1 대비 **1/50 이하**로 떨어져 $0.10 결제의 SVR을 1% 이하로 만든다 | 실패 시 배치 효과의 한계로 보고 |
 | **H4** | Falcon-512는 지연·바이트 모두 ML-DSA-65보다 작아 초소액 경로에 유리하다 | 실측이 반대면 그대로 보고(서명 크기 가변성·구현 성숙도 영향) |
 | **H5** | 헤더 경로는 ML-DSA/Falcon에서 실패하고, 본문 전송으로 우회하면 왕복 성공률 100%가 되지만 지연·대역폭이 증가한다 | `HER=0`이면 기각 |
@@ -295,9 +299,10 @@ class Signer(Protocol):
 | --- | --- | --- | --- |
 | **M0** | 환경 & 테스트베드 이식 | `.gitignore`, `README`, `PLAN`, `AGENTS`, `CLAUDE`, 5개 디렉터리(뼈대) → 선행편 컨트랙트 이식 | ① `main`에 뼈대 커밋·푸시 완료 ② `contracts/`에서 `forge build`·`forge test` 전부 통과 ③ Anvil에서 `transferWithAuthorization` 정산 1건 성공(tx hash 기록) ④ Windows 11에서 `pytest -q` 통과(빈 테스트 1건 이상) |
 | **M1** | PQC 마이크로벤치 | `benchmarks/pqc_bench.py`, `benchmarks/size_table.py`, `simulator/signing.py`(Signer 4종) | ① 4체계 keygen/sign/verify `N≥1000` 실측 CSV ② 순수 파이썬 대체 경로에서도 동일 스키마의 CSV 생성(값은 다르고 라벨로 구분) ③ 실측 바이트가 §5.5 규격값과 일치(불일치는 기록) ④ `pytest` 통과 |
-| **M2** | x402 왕복 + 가스 실측 | `simulator/agent.py`, `resource_server.py`, `facilitator.py`, `strategies.py`, `contracts/`의 PQC 검증·커밋먼트 컨트랙트 | ① V0·V1(a–d)·V2 402 왕복 완주 ② `forge test` 통과 + trace 기반 `G_verify`·`G_settle` 기록 ③ V0 `G_settle`가 선행편 실측과 같은 자릿수인지 sanity check ④ 헤더 실패 시 본문 우회 경로 동작 |
+| **M2** | x402 왕복 + 가스 실측 | `simulator/agent.py`, `resource_server.py`, `facilitator.py`, `strategies.py`, `contracts/`의 PQC 검증·커밋먼트 컨트랙트 | ① V0·V1(a–d)·V1-direct·V2·V3 경계 산출 ② `forge test` 통과 + trace 기반 `G_verify`·`G_settle` 기록 ③ V0 `G_settle`가 선행편 실측과 같은 자릿수인지 sanity check ④ 헤더 실패 시 본문 우회 경로 동작 |
 | **M3** | 경제성·지연 민감도 | `simulator/cost_model.py`, `runner.py`, 표·그림 스크립트 | ① 금액 4 × 배치 4 × 체계 5 조합 산출 ② Wilson CI 포함 ③ 동일 입력 재실행 시 표가 동일(결정론) ④ V4 반사실은 **가정**으로 라벨링 |
 | **M4** | 원고 | `paper/draft_en.md`, `paper/summary_ko.md` | ① 모든 수치가 `paper/artifacts/`의 스크립트 산출물과 1:1 대응 ② H1–H5 판정표 완비(기각 포함) ③ `TO-VERIFY` 0건(또는 남은 항목 명시) ④ 심사위원 예상 지적 10개에 대한 답변 절 |
+| **M5** | 심사 방어·범위 감사 | 다중 KAT, Nginx status provenance, `V1-direct`, 선행연구 matrix | ① valid KAT 3-vector + 변조 음성 테스트 ② Nginx 400/431을 분리 기록 ③ direct gas를 구현별 수치로 한정 ④ 원고·artifact·README/PLAN 정합성 |
 
 ### 6.1 권장 순서 (OpenCode 세션 단위, 각 세션은 하나의 커밋)
 
@@ -379,13 +384,13 @@ paper/artifacts/
 
 ## 10. 재현·투고 전 체크리스트
 
-- [ ] `git clone` → `pip install -r requirements.txt` → `forge build` → `forge test` → `pytest -q` 무오류 (Windows 11)
-- [ ] 순수 파이썬 백엔드만으로 M1–M3 전 구간 재현 (C 컴파일러 없는 환경)
-- [ ] `paper/artifacts/run_manifest.json`에 커밋 해시·`dirty=false` 기록
-- [ ] 표·그림 재생성 시 원본과 동일(결정론)
-- [ ] V0 `G_settle`가 선행편(`open_x402_insurance_guard`) 실측과 같은 자릿수 (교차검증)
-- [ ] §5.5 규격값 ↔ 실측 바이트 대조 완료, 불일치 사유 기록
-- [ ] 모든 인용 DOI/arXiv/규격 번호 **원문 대조 완료** (`TO-VERIFY` 0건)
+- [x] `git clone` → `pip install -r requirements.txt` → `forge build` → `forge test` → `pytest -q` 무오류 (Windows 11)
+- [x] 순수 파이썬 백엔드만으로 M1–M3 전 구간 재현 (C 컴파일러 없는 환경)
+- [x] `paper/artifacts/run_manifest.json`에 커밋 해시·`dirty=false` 기록
+- [x] 표·그림 재생성 시 원본과 동일(결정론)
+- [x] V0 `G_settle`가 선행편(`open_x402_insurance_guard`) 실측과 같은 자릿수 (교차검증)
+- [x] §5.5 규격값 ↔ 실측 바이트 대조 완료, 불일치 사유 기록
+- [x] 모든 인용 DOI/arXiv/규격 번호 **원문 대조 완료** (`TO-VERIFY` 0건)
 - [ ] 2026-10 이후 `x402 + post-quantum` 신규 문헌 재검색
 - [ ] V4(프리컴파일) 수치가 표·그림에서 **가정**으로 명확히 라벨링됨
 - [ ] gas price·ETH/USD 파라미터와 민감도 3수준 병기
