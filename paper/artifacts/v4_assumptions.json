@@ -1,0 +1,144 @@
+{
+  "generated_by": "simulator/runner.py",
+  "status": "assumption_not_measurement",
+  "verification_mode": "V4_precompile_assumption",
+  "p_gas_gwei": 0.01,
+  "p_eth_usd": 3000.0,
+  "phi": 0.01,
+  "assumption_scenarios": [
+    {
+      "label": "assumed_3000_gas",
+      "precompile_gas": 3000,
+      "measured": false
+    },
+    {
+      "label": "assumed_10000_gas",
+      "precompile_gas": 10000,
+      "measured": false
+    },
+    {
+      "label": "assumed_100000_gas",
+      "precompile_gas": 100000,
+      "measured": false
+    },
+    {
+      "label": "assumed_1000000_gas",
+      "precompile_gas": 1000000,
+      "measured": false
+    }
+  ],
+  "rows": [
+    {
+      "assumed_precompile_gas": 3000,
+      "value_usd": "0.01",
+      "cost_usd": "9e-05",
+      "svr": "0.009",
+      "breakeven_usd": "0.009"
+    },
+    {
+      "assumed_precompile_gas": 3000,
+      "value_usd": "0.1",
+      "cost_usd": "9e-05",
+      "svr": "0.0009",
+      "breakeven_usd": "0.009"
+    },
+    {
+      "assumed_precompile_gas": 3000,
+      "value_usd": "1",
+      "cost_usd": "9e-05",
+      "svr": "9e-05",
+      "breakeven_usd": "0.009"
+    },
+    {
+      "assumed_precompile_gas": 3000,
+      "value_usd": "10",
+      "cost_usd": "9e-05",
+      "svr": "9e-06",
+      "breakeven_usd": "0.009"
+    },
+    {
+      "assumed_precompile_gas": 10000,
+      "value_usd": "0.01",
+      "cost_usd": "0.0003",
+      "svr": "0.03",
+      "breakeven_usd": "0.03"
+    },
+    {
+      "assumed_precompile_gas": 10000,
+      "value_usd": "0.1",
+      "cost_usd": "0.0003",
+      "svr": "0.003",
+      "breakeven_usd": "0.03"
+    },
+    {
+      "assumed_precompile_gas": 10000,
+      "value_usd": "1",
+      "cost_usd": "0.0003",
+      "svr": "0.0003",
+      "breakeven_usd": "0.03"
+    },
+    {
+      "assumed_precompile_gas": 10000,
+      "value_usd": "10",
+      "cost_usd": "0.0003",
+      "svr": "3e-05",
+      "breakeven_usd": "0.03"
+    },
+    {
+      "assumed_precompile_gas": 100000,
+      "value_usd": "0.01",
+      "cost_usd": "0.003",
+      "svr": "0.3",
+      "breakeven_usd": "0.3"
+    },
+    {
+      "assumed_precompile_gas": 100000,
+      "value_usd": "0.1",
+      "cost_usd": "0.003",
+      "svr": "0.03",
+      "breakeven_usd": "0.3"
+    },
+    {
+      "assumed_precompile_gas": 100000,
+      "value_usd": "1",
+      "cost_usd": "0.003",
+      "svr": "0.003",
+      "breakeven_usd": "0.3"
+    },
+    {
+      "assumed_precompile_gas": 100000,
+      "value_usd": "10",
+      "cost_usd": "0.003",
+      "svr": "0.0003",
+      "breakeven_usd": "0.3"
+    },
+    {
+      "assumed_precompile_gas": 1000000,
+      "value_usd": "0.01",
+      "cost_usd": "0.03",
+      "svr": "3",
+      "breakeven_usd": "3"
+    },
+    {
+      "assumed_precompile_gas": 1000000,
+      "value_usd": "0.1",
+      "cost_usd": "0.03",
+      "svr": "0.3",
+      "breakeven_usd": "3"
+    },
+    {
+      "assumed_precompile_gas": 1000000,
+      "value_usd": "1",
+      "cost_usd": "0.03",
+      "svr": "0.03",
+      "breakeven_usd": "3"
+    },
+    {
+      "assumed_precompile_gas": 1000000,
+      "value_usd": "10",
+      "cost_usd": "0.03",
+      "svr": "0.003",
+      "breakeven_usd": "3"
+    }
+  ]
+}

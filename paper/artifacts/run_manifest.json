@@ -88,5 +88,224 @@
       "v1_verification_mode": "proxy_workload_not_pqc",
       "anvil": "local_only"
     }
+  },
+  {
+    "run_id": "2026-12-05T03:25:38.495056Z-m3-n1000-s42",
+    "git_commit": "29341ad9b09404c8ce00c22d92e738143d35f6d9",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T03:25:38.495056Z",
+    "finished_at": "2026-12-05T03:25:38.625238Z",
+    "backend": "model_from_committed_artifacts",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "p_gas_gwei": 0.01,
+      "p_eth_usd": 3000.0,
+      "phi": 0.01,
+      "phi_sensitivity": [
+        0.001,
+        0.01,
+        0.05
+      ],
+      "values_usd": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "batch_sizes": [
+        1,
+        10,
+        50,
+        100
+      ],
+      "gas_scenarios": {
+        "low": 0.001,
+        "base": 0.01,
+        "high": 0.1
+      },
+      "variants": [
+        "V0",
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512",
+        "hybrid"
+      ]
+    },
+    "artifacts": [
+      "paper/artifacts/economics.csv",
+      "paper/artifacts/break_even.csv",
+      "paper/artifacts/latency.csv",
+      "paper/artifacts/v4_assumptions.json",
+      "paper/artifacts/hypotheses.json",
+      "paper/artifacts/fig_fee_to_value.svg",
+      "paper/artifacts/fig_latency.svg",
+      "paper/artifacts/m3_metrics.json"
+    ],
+    "notes": {
+      "v4": "assumption_not_measurement",
+      "v1": "proxy_workload_not_pqc",
+      "m2_anvil": "local_only"
+    }
+  },
+  {
+    "run_id": "2026-12-05T03:26:21.363300Z-m3-n1000-s42",
+    "git_commit": "0f41be08fbc68854ab727ae5c73682e63dab48be",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T03:26:21.363300Z",
+    "finished_at": "2026-12-05T03:26:21.502804Z",
+    "backend": "model_from_committed_artifacts",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "p_gas_gwei": 0.01,
+      "p_eth_usd": 3000.0,
+      "phi": 0.01,
+      "phi_sensitivity": [
+        0.001,
+        0.01,
+        0.05
+      ],
+      "values_usd": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "batch_sizes": [
+        1,
+        10,
+        50,
+        100
+      ],
+      "gas_scenarios": {
+        "low": 0.001,
+        "base": 0.01,
+        "high": 0.1
+      },
+      "variants": [
+        "V0",
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512",
+        "hybrid"
+      ]
+    },
+    "artifacts": [
+      "paper/artifacts/economics.csv",
+      "paper/artifacts/break_even.csv",
+      "paper/artifacts/latency.csv",
+      "paper/artifacts/v4_assumptions.json",
+      "paper/artifacts/hypotheses.json",
+      "paper/artifacts/fig_fee_to_value.svg",
+      "paper/artifacts/fig_latency.svg",
+      "paper/artifacts/m3_metrics.json"
+    ],
+    "notes": {
+      "v4": "assumption_not_measurement",
+      "v1": "proxy_workload_not_pqc",
+      "m2_anvil": "local_only"
+    }
+  },
+  {
+    "run_id": "2026-12-05T03:26:45.288395Z-m3-n1000-s42",
+    "git_commit": "0f41be08fbc68854ab727ae5c73682e63dab48be",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T03:26:45.288395Z",
+    "finished_at": "2026-12-05T03:26:45.427113Z",
+    "backend": "model_from_committed_artifacts",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "p_gas_gwei": 0.01,
+      "p_eth_usd": 3000.0,
+      "phi": 0.01,
+      "phi_sensitivity": [
+        0.001,
+        0.01,
+        0.05
+      ],
+      "values_usd": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "batch_sizes": [
+        1,
+        10,
+        50,
+        100
+      ],
+      "gas_scenarios": {
+        "low": 0.001,
+        "base": 0.01,
+        "high": 0.1
+      },
+      "variants": [
+        "V0",
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512",
+        "hybrid"
+      ]
+    },
+    "artifacts": [
+      "paper/artifacts/economics.csv",
+      "paper/artifacts/break_even.csv",
+      "paper/artifacts/latency.csv",
+      "paper/artifacts/v4_assumptions.json",
+      "paper/artifacts/hypotheses.json",
+      "paper/artifacts/fig_fee_to_value.svg",
+      "paper/artifacts/fig_latency.svg",
+      "paper/artifacts/m3_metrics.json"
+    ],
+    "notes": {
+      "v4": "assumption_not_measurement",
+      "v1": "proxy_workload_not_pqc",
+      "m2_anvil": "local_only"
+    }
   }
 ]

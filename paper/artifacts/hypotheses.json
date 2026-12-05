@@ -1,0 +1,57 @@
+{
+  "generated_by": "simulator/runner.py",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "verdict": "supported",
+      "observed": {
+        "ml_dsa_65_header_bytes": 9745,
+        "header_limit_bytes": 8192
+      },
+      "note": "Measured header exceeds the configured 8 KiB limit."
+    },
+    {
+      "id": "H2",
+      "verdict": "insufficient",
+      "observed": {
+        "proxy_workload_ratio_v1_ml_dsa_65_to_v0_verify": 3.3278998258807837,
+        "v1_verification_mode": "proxy_workload"
+      },
+      "note": "V1 is proxy_workload, not an ML-DSA verifier; this result cannot confirm or reject an actual PQC gas claim."
+    },
+    {
+      "id": "H3",
+      "verdict": "supported",
+      "observed": {
+        "v3_n100_to_v1_ratio": 0.009126461093175999,
+        "ml_dsa_65_v3_n100_svr_at_0_10_usd": 0.000245949
+      },
+      "note": "Uses measured V3 N=100 gas and the supplied economic parameters."
+    },
+    {
+      "id": "H4",
+      "verdict": "supported_bytes_insufficient_latency",
+      "observed": {
+        "falcon_sig_bytes": 655,
+        "ml_dsa_65_sig_bytes": 3309,
+        "same_latency_backend": false
+      },
+      "note": "Byte comparison is measured; latency comparison is not made across native Falcon and Python ML-DSA backends."
+    },
+    {
+      "id": "H5",
+      "verdict": "supported",
+      "observed": {
+        "ml_dsa_65_header_exceed_count": 1000,
+        "ml_dsa_65_body_success_count": 1000
+      },
+      "note": "Header failure and successful body fallback are measured separately."
+    }
+  ],
+  "source_artifacts": [
+    "paper/artifacts/size_table.csv",
+    "paper/artifacts/gas_table.csv",
+    "paper/artifacts/http402.csv",
+    "paper/artifacts/microbench.csv"
+  ]
+}
