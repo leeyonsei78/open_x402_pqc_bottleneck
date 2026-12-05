@@ -56,5 +56,37 @@
       ]
     },
     "artifact": "paper\\artifacts\\microbench.csv"
+  },
+  {
+    "run_id": "2026-12-05T03:13:19.800102Z-m2-n1000-s42",
+    "git_commit": "52c73aad78135bebb2dfbcc2c4d5dff99a8198b5",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T03:13:19.800102Z",
+    "finished_at": "2026-12-05T03:16:28.836913Z",
+    "backend": "python",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "warmup": 50,
+      "p_gas_gwei": null,
+      "p_eth_usd": null
+    },
+    "artifacts": [
+      "paper\\artifacts\\gas_table.csv",
+      "paper\\artifacts\\http402.csv",
+      "paper\\artifacts\\m2_metrics.json"
+    ],
+    "notes": {
+      "v1_verification_mode": "proxy_workload_not_pqc",
+      "anvil": "local_only"
+    }
   }
 ]
