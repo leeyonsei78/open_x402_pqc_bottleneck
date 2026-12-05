@@ -180,19 +180,19 @@ def _gas_rows(
     v0_verify = [
         record
         for record in records
-        if record["tx"].get("function", "").startswith("verify(bytes32,uint8")
+        if (record["tx"].get("function") or "").startswith("verify(bytes32,uint8")
     ]
     v0_settle = [
         record
         for record in records
-        if record["tx"].get("function", "").startswith("settle(")
+        if (record["tx"].get("function") or "").startswith("settle(")
     ]
     rows: list[dict[str, object]] = []
     verify_by_scheme: dict[str, list[dict[str, Any]]] = {
         scheme: [] for scheme in SCHEME_TAGS
     }
     for record in records:
-        function = record["tx"].get("function", "")
+        function = record["tx"].get("function") or ""
         arguments = record["tx"].get("arguments") or []
         if (
             function.startswith("verify(bytes32,bytes,bytes,bytes,uint256)")
@@ -252,7 +252,7 @@ def _gas_rows(
     proof_records: dict[tuple[str, int], list[dict[str, Any]]] = {}
     roots: dict[str, int] = {}
     for record in records:
-        function = record["tx"].get("function", "")
+        function = record["tx"].get("function") or ""
         args = record["tx"].get("arguments") or []
         if function.startswith("commitLeafForScheme") and args:
             scheme = TAG_TO_SCHEME.get(str(args[0]).lower())
