@@ -1493,5 +1493,36 @@
       "paper\\artifacts\\pqc_gas_real.csv",
       "paper\\artifacts\\pqc_verifier_provenance.json"
     ]
+  },
+  {
+    "run_id": "2026-12-05T10:11:24.166851Z-pqc-gas-real-mldsa44-falcon512",
+    "git_commit": "839731d60610f4bfb7e790d8fbf73aab0360db35",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T10:11:24.166851Z",
+    "finished_at": "2026-12-05T10:11:27.198923Z",
+    "backend": "foundry-zknox-solidity",
+    "params": {
+      "tests": [
+        "test/ZKNOX_MLDSA44_KAT.t.sol",
+        "test/ZKNOX_Falcon512_KAT.t.sol"
+      ],
+      "upstream_commits": [
+        "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+        "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152"
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifacts": [
+      "paper\\artifacts\\pqc_gas_real.csv",
+      "paper\\artifacts\\pqc_verifier_provenance.json"
+    ]
   }
 ]
