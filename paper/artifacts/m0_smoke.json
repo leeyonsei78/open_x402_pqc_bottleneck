@@ -1,0 +1,22 @@
+{
+  "generated_by": "paper/scripts/m0_smoke.py",
+  "started_at": "2026-12-05T01:58:40.987164Z",
+  "finished_at": "2026-12-05T01:58:42.566675Z",
+  "os": "Windows-11-10.0.26200-SP0",
+  "chain_id": 31337,
+  "rpc": "http://127.0.0.1:8545",
+  "settlement_tx_count": 5,
+  "tx_hash_sample": "0x791667d446023bbab4440e13f2dc9bf8f393a3dd3823176e9aa39eb32052fba1",
+  "tx_hashes_seen": [
+    "0x824d94aeecf21dd36a3895882096b81d5e1094d2ec45a2246db4365f5dac908a",
+    "0x47fc94fc9d50fc01ff880f12ce5cfff44bddcb5eccd6f9b64a2ed8532d09d72d",
+    "0x34a3def2d489121763de1af1d761d8c7716a2feb00abd3def9ba15166867cd50",
+    "0xa07494ff14bcfa3b0ec3421ecf269f53aec0498b6bc37f3da132b2c4ac400385",
+    "0xda1882242cd2f6e4685fb35c1483d321ffecfc0f07a97ef61848efc3c27d3177",
+    "0x8c956e32ec17ee81b2d8f4407e9517a40b01f825113a51383687d9968671e59b",
+    "0x79c8efd7607b666ad0aebf74d094665062ac73e389cc559afd21abc8f016510c",
+    "0x2f6f4feef00a24e24a4141fa18dc25c3289ecf1914859f8dce946dc17980b943",
+    "0x791667d446023bbab4440e13f2dc9bf8f393a3dd3823176e9aa39eb32052fba1"
+  ],
+  "broadcast_file": "contracts\\broadcast\\AnvilSettlement.s.sol\\31337\\run-latest.json"
+}
