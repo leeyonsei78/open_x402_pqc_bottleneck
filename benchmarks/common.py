@@ -17,7 +17,10 @@ from typing import Iterable, Mapping, Sequence
 OPS: tuple[str, ...] = ("keygen", "sign", "verify")
 GENERATED_ARTIFACT_NAMES = {
     "microbench.csv",
+    "microbench_replication_seed7.csv",
+    "microbench_replication_seed123.csv",
     "microbench_native.csv",
+    "microbench_native_replication2.csv",
     "size_table.csv",
     "run_manifest.json",
     "gas_table.csv",
@@ -26,6 +29,8 @@ GENERATED_ARTIFACT_NAMES = {
     "http402.csv",
     "http402_live.csv",
     "http402_proxy_sensitivity.csv",
+    "http402_proxy_sensitivity_seed7.csv",
+    "http402_proxy_sensitivity_seed123.csv",
     "related_work_matrix.csv",
     "m2_metrics.json",
     "m3_metrics.json",
@@ -36,6 +41,7 @@ GENERATED_ARTIFACT_NAMES = {
     "hypotheses.json",
     "fig_fee_to_value.svg",
     "fig_latency.svg",
+    "reviewer_risk_summary.json",
 }
 
 

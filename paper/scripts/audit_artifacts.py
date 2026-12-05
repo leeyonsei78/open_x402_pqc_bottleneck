@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from paper.scripts.build_artifact_provenance import MEASURED_ARTIFACT_PATHS
+from paper.scripts.build_artifact_provenance import PROVENANCE_ARTIFACT_PATHS
 
 
 EXPECTED_KAT_SCHEMES = {"ml-dsa-44", "falcon-512"}
@@ -338,7 +338,7 @@ def audit_repository(repo_root: Path) -> list[str]:
     provenance_records = {
         record["path"]: record for record in artifact_provenance.get("artifacts", [])
     }
-    for relative_path in MEASURED_ARTIFACT_PATHS:
+    for relative_path in PROVENANCE_ARTIFACT_PATHS:
         record = provenance_records.get(relative_path)
         if record is None:
             errors.append(f"artifact provenance is missing {relative_path}")
@@ -348,12 +348,43 @@ def audit_repository(repo_root: Path) -> list[str]:
         ).hexdigest()
         if record.get("sha256") != current_hash:
             errors.append(f"artifact provenance hash drifted for {relative_path}")
-        if record.get("snapshot_dirty") is not False:
+        if record.get("clean_run_dirty") is not False:
             errors.append(f"artifact provenance is not clean for {relative_path}")
-        if not re.fullmatch(
-            r"[0-9a-f]{40}", record.get("clean_snapshot_git_commit", "")
-        ):
+        if record.get("clean_run_artifact_path") is not True:
+            errors.append(
+                f"artifact provenance lacks manifest path for {relative_path}"
+            )
+        if not re.fullmatch(r"[0-9a-f]{40}", record.get("clean_run_git_commit", "")):
             errors.append(f"artifact provenance commit is invalid for {relative_path}")
+        if not record.get("clean_run_id"):
+            errors.append(f"artifact provenance run id is missing for {relative_path}")
+
+    review_summary_path = artifacts / "reviewer_risk_summary.json"
+    review_summary: dict[str, Any] = json.loads(
+        review_summary_path.read_text(encoding="utf-8")
+    )
+    if review_summary.get("generated_by") != "paper/scripts/reviewer_risk_analysis.py":
+        errors.append("reviewer-risk summary has an unexpected generator")
+    for section, expected_runs in (
+        ("python_microbench", 3),
+        ("native_microbench", 2),
+    ):
+        values = review_summary.get(section, {})
+        if values.get("run_count") != expected_runs:
+            errors.append(f"{section} repetition count drifted")
+        if values.get("common_rows") != 12:
+            errors.append(f"{section} common-row count drifted")
+        if values.get("all_n_equal_1000") is not True:
+            errors.append(f"{section} does not retain n=1000 in every run")
+        if values.get("all_verification_counts_1000") is not True:
+            errors.append(f"{section} verification count drifted")
+    nginx_summary = review_summary.get("nginx_proxy", {})
+    if nginx_summary.get("run_count") != 3:
+        errors.append("nginx reviewer-risk repetition count drifted")
+    if nginx_summary.get("all_status_counts_stable") is not True:
+        errors.append("nginx status classifications are not stable")
+    if nginx_summary.get("all_header_reject_counts_stable") is not True:
+        errors.append("nginx header rejection counts are not stable")
 
     return errors
 
