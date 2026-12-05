@@ -44,6 +44,7 @@ leaf·Merkle commitment 경계를 실측한 것이다.
 | V0–V3 gas | `paper/artifacts/gas_table.csv` | `simulator/m2_runner.py` |
 | KAT 기반 PQC 검증 gas | `paper/artifacts/pqc_gas_real.csv` | `benchmarks/pqc_gas_real.py` |
 | 검증기 provenance | `paper/artifacts/pqc_verifier_provenance.json` | `benchmarks/pqc_gas_real.py` |
+| artifact provenance | `paper/artifacts/artifact_provenance.json` | `paper/scripts/build_artifact_provenance.py` |
 | 선행연구 비교표 | `paper/artifacts/related_work_matrix.csv` | `paper/scripts/related_work_matrix.py` |
 | evidence 정합성 audit | 커밋 파일·측정 재생성 없음 | `paper/scripts/audit_artifacts.py` |
 | 비용·SVR·손익분기 | `paper/artifacts/economics.csv`, `break_even.csv` | `simulator/runner.py` |

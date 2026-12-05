@@ -2,7 +2,7 @@
 
 **Author:** Jongjae Lee  
 **Affiliation:** Yonsei University, AI FinTech doctoral program  
-**Status:** M8 submission-package draft; repository measurements are copied
+**Status:** M9 provenance-indexed submission-package draft; repository measurements are copied
 from `paper/artifacts/`, model values are labelled as assumptions, and the
 40-item bibliography was checked against `paper/references_verified.md` on
 2026-12-05.
@@ -208,6 +208,7 @@ The numerical evidence is restricted to committed artifacts:
 | V0–V3 gas | `paper/artifacts/gas_table.csv` | `simulator/m2_runner.py` |
 | KAT verifier gas | `paper/artifacts/pqc_gas_real.csv` | `benchmarks/pqc_gas_real.py` |
 | Verifier provenance | `paper/artifacts/pqc_verifier_provenance.json` | `benchmarks/pqc_gas_real.py` |
+| Artifact provenance | `paper/artifacts/artifact_provenance.json` | `paper/scripts/build_artifact_provenance.py` |
 | Related-work comparison | `paper/artifacts/related_work_matrix.csv` | `paper/scripts/related_work_matrix.py` |
 | Evidence consistency audit | committed files, no regenerated measurements | `paper/scripts/audit_artifacts.py` |
 | Economics | `paper/artifacts/economics.csv` | `simulator/runner.py` |
@@ -225,6 +226,9 @@ The dependency-free `paper/scripts/audit_artifacts.py` gate checks retained
 sample counts, interval bounds, HTTP status-count conservation, gas-scenario
 coverage, KAT provenance, the explicit non-measurement label for V4, and the
 headline numeric claims copied into this manuscript and its Korean summary.
+`artifact_provenance.json` additionally records SHA-256 hashes and the clean
+Git snapshot whose committed bytes match each measured artifact; it does not
+claim that one run generated every artifact.
 
 The principal runs use seed `42`, 50 warm-up observations, and 1,000 retained
 observations per combination. The clean provenance records Windows 11

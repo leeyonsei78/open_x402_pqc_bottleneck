@@ -3,7 +3,7 @@
 **Quantum-Resistant Signatures in x402 Micropayments: Signature, Gas, and Latency Bottlenecks**
 x402 초소액 결제의 PQC(양자내성) 서명·가스·지연 병목 실측 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-M8--submission-package-blue)](#-현재-상태)
+[![status](https://img.shields.io/badge/status-M9--provenance-blue)](#-현재-상태)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#-0원-로컬-테스트베드)
 [![report](https://img.shields.io/badge/report-leeyonsei78%2Fopen__x402__insurance__guard-informational)](https://github.com/leeyonsei78/open_x402_insurance_guard)
 
@@ -114,7 +114,7 @@ python -m venv .venv
 python -m pip install -U pip
 pip install -r requirements.txt
 
-# 3) Foundry 확인 (M7 기준)
+# 3) Foundry 확인 (M9 기준)
 forge --version
 Set-Location contracts
 forge build
@@ -167,12 +167,14 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 - [x] **M6** 문헌·artifact 정합성 보강 — 40개 검증 문헌, related-work matrix, 자동 audit 회귀 검사
 - [x] **M7** 통계·상태 evidence gate — 표본 수, Wilson 구간, HTTP status 보존, gas scenario, V4 assumption 자동 검사
 - [x] **M8** 주장-원자료·투고 package gate — 핵심 수치 대조, `CITATION.cff`, 데이터·윤리 범위 선언
+- [x] **M9** clean-snapshot provenance — 측정 artifact SHA-256과 `dirty=false` Git snapshot 연결
 
 M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하지 않은 수치는 어느 문서에도 기입하지 않습니다.**
 
 문헌·핵심 evidence 정합성 점검은 다음 명령으로 재현할 수 있습니다.
 
 ```powershell
+python -m paper.scripts.build_artifact_provenance
 python -m paper.scripts.audit_artifacts
 ```
 

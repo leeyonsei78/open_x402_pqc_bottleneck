@@ -8,10 +8,13 @@ artifacts, the related-work matrix, and the numbered bibliographies.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
 from pathlib import Path
 from typing import Any
+
+from paper.scripts.build_artifact_provenance import MEASURED_ARTIFACT_PATHS
 
 
 EXPECTED_KAT_SCHEMES = {"ml-dsa-44", "falcon-512"}
@@ -327,6 +330,30 @@ def audit_repository(repo_root: Path) -> list[str]:
     ):
         if field not in citation_text:
             errors.append(f"CITATION.cff is missing {field}")
+
+    provenance_path = artifacts / "artifact_provenance.json"
+    artifact_provenance: dict[str, Any] = json.loads(
+        provenance_path.read_text(encoding="utf-8")
+    )
+    provenance_records = {
+        record["path"]: record for record in artifact_provenance.get("artifacts", [])
+    }
+    for relative_path in MEASURED_ARTIFACT_PATHS:
+        record = provenance_records.get(relative_path)
+        if record is None:
+            errors.append(f"artifact provenance is missing {relative_path}")
+            continue
+        current_hash = hashlib.sha256(
+            repo_root.joinpath(*relative_path.split("/")).read_bytes()
+        ).hexdigest()
+        if record.get("sha256") != current_hash:
+            errors.append(f"artifact provenance hash drifted for {relative_path}")
+        if record.get("snapshot_dirty") is not False:
+            errors.append(f"artifact provenance is not clean for {relative_path}")
+        if not re.fullmatch(
+            r"[0-9a-f]{40}", record.get("clean_snapshot_git_commit", "")
+        ):
+            errors.append(f"artifact provenance commit is invalid for {relative_path}")
 
     return errors
 

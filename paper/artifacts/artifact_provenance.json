@@ -1,0 +1,118 @@
+{
+  "generated_by": "paper/scripts/build_artifact_provenance.py",
+  "selection_rule": "Current artifact bytes must match the Git tree at a manifest run with dirty=false; an exact manifest artifact path is preferred.",
+  "artifacts": [
+    {
+      "path": "paper/artifacts/size_table.csv",
+      "sha256": "e933f484f78f5b782b42283c4a029019c10df59fa6ff5b5ba68b71d75e7ec872",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/microbench.csv",
+      "sha256": "6a638817fb73f9c57869adff41cc54c5778c61044d4cf4556afe149c4fc4456c",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/microbench_native.csv",
+      "sha256": "42f46d8313317cf68a6bb086e6a7a3168bbe0e1316b85751998a7740e6a1f8d1",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/http402.csv",
+      "sha256": "837ded6e45674f952cfa2bdb6826c43c2cb927380ebb4be811557f27fdbe536f",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/http402_live.csv",
+      "sha256": "a33349a2eae7d789282a8172f6a9274ae3df62be9c2babcb747ea50fea95e083",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/http402_proxy_sensitivity.csv",
+      "sha256": "701ba100ec8e965558c9e8aa57e318a0ef57c474e7e04b5ba3bc72cf2163b23e",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/gas_table.csv",
+      "sha256": "d6fea38079aa1107cb26f584295e541a2d59e83a6e920d1255eba982020a450a",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/pqc_gas_real.csv",
+      "sha256": "b28c145626771303e0104a7e0c5815a3ab334b023482a9b138ea19c2d6dc7f86",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/pqc_verifier_provenance.json",
+      "sha256": "ab674cdcb65196033e6113d9fe990f35881d7b7a686a768169b42aba4b2a694a",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/economics.csv",
+      "sha256": "bcf010ecb92a4681157c4ae1f5d5469d9e398a5205e4a64307b0d60ed2c4ba6f",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/break_even.csv",
+      "sha256": "fccca1617df1c848b1b85df23b86ee573c8f94251452fa1237265ec1fb9f137f",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/latency.csv",
+      "sha256": "c5f188dbf7532617a189cb0c554ff72a883fbbcec2564ddda8daa5a59129cf0a",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/hypotheses.json",
+      "sha256": "6b569e09b66e7034318b78861956c7563040dd1272c1873ad7cfeefeed7f2ce3",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/v4_assumptions.json",
+      "sha256": "8008b215fd2225b131f86b2c995676ffb3fdc39e0e1e4f40e6b716c225ea79ea",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/fig_fee_to_value.svg",
+      "sha256": "fc6c773d983d5361059bcac5331d638c4065e8e53bbfcbb69341f5cc0cefb96f",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    },
+    {
+      "path": "paper/artifacts/fig_latency.svg",
+      "sha256": "077bddaefefaffb14a5e1614ce6e5723809f6e5234554cd3a37cc045f61edae7",
+      "clean_snapshot_run_id": "2026-12-05T10:22:29.796934Z-pqc-gas-real-mldsa44-falcon512",
+      "clean_snapshot_git_commit": "2f52709e8bdd5e7154bc3055614fa9d3fbba73d3",
+      "snapshot_dirty": false
+    }
+  ]
+}
