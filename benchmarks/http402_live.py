@@ -251,8 +251,11 @@ def _measure(
         "header_bytes": header_bytes,
         "body_bytes": body_bytes,
         "header_431_count": header_431_count,
-        "header_exceed_count": header_431_count,
-        "header_exceed_rate": f"{header_431_count / n:.6f}",
+        # A reverse proxy may use 400 rather than 431 for an oversized
+        # request header. Preserve the exact 431 count separately, while
+        # exposing the observed header rejection as the exceedance measure.
+        "header_exceed_count": header_reject_count,
+        "header_exceed_rate": f"{header_reject_count / n:.6f}",
         "header_reject_count": header_reject_count,
         "header_reject_rate": f"{header_reject_count / n:.6f}",
         "fallback_count": fallback_count,

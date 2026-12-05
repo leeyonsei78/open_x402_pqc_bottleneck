@@ -1268,5 +1268,103 @@
       "v1": "proxy_workload_not_pqc",
       "m2_anvil": "local_only"
     }
+  },
+  {
+    "run_id": "2026-12-05T09:45:05.172650Z-http402-proxy-n1000-s42",
+    "git_commit": "415c093842bca8a75dadb2fb99c00aa369e78fcd",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:45:05.172650Z",
+    "finished_at": "2026-12-05T09:47:16.283295Z",
+    "backend": "live-nginx-reverse-proxy",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "warmup": 50,
+      "header_limits": [
+        4096,
+        8192,
+        16384
+      ],
+      "nginx_image": "nginx:1.27-alpine",
+      "node_image": "node:22-alpine",
+      "transports": [
+        "header",
+        "body"
+      ]
+    },
+    "artifact": "paper\\artifacts\\http402_proxy_sensitivity.csv"
+  },
+  {
+    "run_id": "2026-12-05T09:48:33.004806Z-http402-live-n1000-s42",
+    "git_commit": "415c093842bca8a75dadb2fb99c00aa369e78fcd",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:48:33.004806Z",
+    "finished_at": "2026-12-05T09:51:31.521727Z",
+    "backend": "live-http",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "warmup": 50,
+      "header_limit": 8192,
+      "servers": [
+        "fastapi-uvicorn",
+        "node-docker"
+      ],
+      "transports": [
+        "header",
+        "header-fallback",
+        "body"
+      ]
+    },
+    "artifact": "paper\\artifacts\\http402_live.csv"
+  },
+  {
+    "run_id": "2026-12-05T09:52:15.121005Z-http402-proxy-n1000-s42",
+    "git_commit": "415c093842bca8a75dadb2fb99c00aa369e78fcd",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:52:15.121005Z",
+    "finished_at": "2026-12-05T09:54:17.448363Z",
+    "backend": "live-nginx-reverse-proxy",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "warmup": 50,
+      "header_limits": [
+        4096,
+        8192,
+        16384
+      ],
+      "nginx_image": "nginx:1.27-alpine",
+      "node_image": "node:22-alpine",
+      "transports": [
+        "header",
+        "body"
+      ]
+    },
+    "artifact": "paper\\artifacts\\http402_proxy_sensitivity.csv"
   }
 ]
