@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {SSTORE2} from "sstore2/SSTORE2.sol";
 import {ZKNOX_dilithium} from "../lib/zknox-ethdilithium/src/ZKNOX_dilithium.sol";
 
+// NIST KAT vector index 2; vector index 0 is exercised in the parent test.
 library MLDSA44KATVector2 {
     function verify(ZKNOX_dilithium dilithium) internal returns (bool) {
         uint256[][][] memory aHat = new uint256[][][](4);

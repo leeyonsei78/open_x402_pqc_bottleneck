@@ -81,8 +81,8 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
             scheme != expected_scheme
             or negative_scheme != expected_scheme
             or kat_scheme != expected_scheme
-            or int(kat_count) < EXPECTED_VALID_KAT_VECTORS
-            or int(negative_count) < EXPECTED_NEGATIVE_TESTS
+            or int(kat_count) != EXPECTED_VALID_KAT_VECTORS
+            or int(negative_count) != EXPECTED_NEGATIVE_TESTS
             or "1 passed" not in result.stdout
         ):
             raise RuntimeError(f"KAT test did not pass for {test_path}")

@@ -132,18 +132,15 @@ x402는 HTTP `402 Payment Required`를 이용해 AI 에이전트가 API·데이�
 - **손익분기 금액**: `V* = cost_onchain / φ`
 - 배치 효과: `V*(N) = G_settle/(N·φ) × p_gas × 1e-9 × P_ETH`
 
-### 3.5 예시 계산 (가정 파라미터 — **측정값 아님**)
+### 3.5 계산 입력과 artifact 경계
 
-아래는 모델이 어떻게 쓰이는지 보여 주는 **가정 예시**다. M3에서 `p_gas`, `P_ETH`, `G_settle`을 실행 시점 값으로 대체하고, 이 표는 삭제하거나 실측표로 교체한다.
-
-| 상황 | `G_eff` (가정) | `p_gas` 0.01 gwei, `P_ETH` $3,000 기준 `cost_onchain` | $0.01 결제 SVR | 손익분기 `V*` (φ=1%) |
-| --- | --- | --- | --- | --- |
-| V0 ECDSA 정산 | 50,000 | ≈ $0.0015 | ≈ 15% | ≈ $0.15 |
-| V1 ML-DSA-65 온체인 직접 검증 | 10,000,000 (`TODO(measure)`) | ≈ $0.30 | ≈ 3,000% | ≈ $30 |
-| V2 오프체인 + leaf 1건 커밋 | `TODO(measure)` | `TODO(measure)` | `TODO(measure)` | `TODO(measure)` |
-| V3 배치 N=100 | `G_settle/100` | `TODO(measure)` | `TODO(measure)` | `TODO(measure)` |
-
-> 위 표의 `10,000,000`은 가설 판정 기준(§5.4 H2)이며 실측값이 아니다. **논문·README·커밋 메시지에 이 값을 측정치처럼 옮기지 말 것.**
+초기 설계 단계의 임의 gas 예시는 더 이상 연구 결과의 근거로 사용하지
+않는다. 현재 보고값은 `paper/artifacts/gas_table.csv`,
+`pqc_gas_real.csv`, `economics.csv`, `break_even.csv`의 측정·모델 행에서
+가져온다. 직접 verifier를 포함한 경제성 행은
+`modeled_from_measured_verifier`로, 배치 외삽은 `extrapolated=true`로
+구분한다. V4 precompile 값은 별도의 `assumption_not_measurement`
+artifact에서만 다룬다.
 
 ---
 

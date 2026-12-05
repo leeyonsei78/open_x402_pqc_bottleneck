@@ -6,6 +6,7 @@ import "../lib/zknox-ethfalcon/src/ZKNOX_falcon_encodings.sol";
 import "../lib/zknox-ethfalcon/src/ZKNOX_NTT_falcon.sol";
 import "../lib/zknox-ethfalcon/src/ZKNOX_falcon_utils.sol";
 
+// NIST KAT vector index 1; vector index 0 is exercised in the parent test.
 library Falcon512KATVector1 {
     function verify(ZKNOX_falcon falcon) internal view returns (bool) {
         bytes memory pk =

@@ -8,51 +8,37 @@ bibliography was checked against `paper/references_verified.md` on 2026-12-05.
 
 ## Abstract
 
-This paper measures the migration cost of x402 payment authorization from
-ECDSA-secp256k1 to post-quantum signature formats in a zero-cost local
-testbed. The study covers five schemes: ECDSA-secp256k1, ML-DSA-44,
-ML-DSA-65, Falcon-512, and an ECDSA+ML-DSA-65 hybrid. It measures serialized
-signatures and keys, x402 HTTP transport, local EVM gas, off-chain commitment
-architectures, fee-to-value ratios, break-even batch sizes, and latency
-distributions.
+This paper quantifies the migration cost of x402 payment authorization from
+ECDSA-secp256k1 to post-quantum signatures in a reproducible local testbed.
+Five schemes are evaluated: ECDSA-secp256k1, ML-DSA-44, ML-DSA-65,
+Falcon-512, and an ECDSA+ML-DSA-65 hybrid. The measurements cover serialized
+wire objects, HTTP 402 transport, local EVM gas, commitment architectures,
+fee-to-value ratios, break-even batches, and latency distributions.
 
-The measured `X-PAYMENT` header is 577 bytes for ECDSA-secp256k1, 7,033 bytes
-for ML-DSA-44, 9,745 bytes for ML-DSA-65, 3,157 bytes for Falcon-512, and
-9,917 bytes for the hybrid. Under the local 8,192-byte header limit, ML-DSA-65
-and the hybrid exceed the limit. In the HTTP experiment, ML-DSA-65 header
-requests had 0 successful requests out of 1,000 and a header-exceedance rate of
-1.000000, while the body path had 1,000 successful requests out of 1,000.
+The measured v1 `X-PAYMENT` header is 577 B for ECDSA-secp256k1, 7,033 B for
+ML-DSA-44, 9,745 B for ML-DSA-65, 3,157 B for Falcon-512, and 9,917 B for the
+hybrid. At the configured 8,192-B boundary, ML-DSA-65 header requests achieved
+0/1,000 successes, whereas the corresponding body path achieved 1,000/1,000.
+In a separate Nginx 1.27 sensitivity run, the observed oversized header-line
+rejection was HTTP 400 under the tested buffer settings, not HTTP 431.
 
-The local EVM V0 settlement row records 26,993 gas for the isolated ECDSA
-verification call and 107,194 gas for settlement. A separate KAT-based
-Solidity measurement records 8,330,558 gas for ML-DSA-44 verification and
-3,896,364 gas for Falcon-512 verification. These are direct verifier-call
-measurements from vendored, experimental, unaudited implementations, each
-passing two valid KAT vectors and three mutation-based negative tests; they are
-not the `proxy_workload` rows used for the V1 economics table. A separate
-`V1-direct` economics arm models one direct verifier call plus the measured V0
-non-verifier settlement tail, yielding 8,410,759 effective gas for ML-DSA-44
-and 3,976,565 for Falcon-512. V2 leaf commitment records 46,097 settlement
-gas, and V3 ML-DSA-65 at `N=100` records 81,983 batch gas, or 819.83 effective
-gas per payment in the economics model.
-At the supplied model parameters
-(`p_gas=0.01` gwei and `P_ETH=$3,000`), the best available measured path reaches
-the 1% fee-to-value target for a `$0.01` payment at `N=50` for all four PQC
-schemes, using V3.
+The local EVM baseline records 26,993 gas for an isolated ECDSA verification
+call and 107,194 gas for settlement. Direct KAT calls in two vendored,
+experimental, unaudited Solidity ports consume 8,330,558 gas for ML-DSA-44
+and 3,896,364 gas for Falcon-512. Each suite passes three valid KAT vectors
+and three message, signature, and public-key mutation tests. These are
+implementation-specific measurements, separate from the V1 proxy workload.
+The measured V2 leaf commitment costs 46,097 gas; V3 ML-DSA-65 at `N=100`
+costs 81,983 batch gas, or 819.83 modeled gas per payment.
+At `p_gas=0.01` gwei and `P_ETH=$3,000`, V3 reaches the 1% fee-to-value
+target for a `$0.01` payment at `N=50` for all four PQC schemes.
 
-The transport experiment uses the x402 v1 field names `X-PAYMENT` and
-`X-PAYMENT-RESPONSE`; x402 v2 uses `PAYMENT-SIGNATURE`, `PAYMENT-REQUIRED`,
-and `PAYMENT-RESPONSE` instead [31]. Thus, the header values and header-failure
-rates in this paper are v1-style measurements, not a claim of v2 wire
-interoperability.
-
-The results support a practical conclusion but not an unconditional security
-or production-verifier claim: PQC authorization creates a transport
-bottleneck, and the measured direct KAT verifiers are millions of gas in this
-experimental Solidity setting. Off-chain PQC verification plus commitment
-reduces the measured on-chain burden. Falcon and ML-DSA latency must not be
-compared across the reported native and Python backends. V4 precompile results
-are counterfactual assumptions, not measurements.
+The results identify transport as the first measured failure boundary and
+support body transport plus off-chain verification and commitment as a
+lower-gas migration path. Direct gas values are not standardized or
+production-verifier claims; V4 precompile values are counterfactual
+assumptions, and latency is not compared across the native Falcon and Python
+ML-DSA backends.
 
 **Keywords:** x402, post-quantum cryptography, ML-DSA, Falcon, ECDSA,
 micropayments, EVM gas, Merkle commitment, fee-to-value ratio
@@ -106,7 +92,7 @@ The contributions of this draft are:
 - an economics model that preserves measured rows, adds a separately labelled
   `V1-direct` verifier scenario, and marks unmeasured batching as
   `extrapolated`;
-- a claim audit that separates measured results, backend-confounded latency,
+- an explicit scope audit that separates measured results, backend-confounded latency,
   proxy-workload results, and V4 assumptions.
 
 ## 2. Research questions and architecture
@@ -231,6 +217,14 @@ combination. The M1 benchmark uses the required warm-up protocol before
 retaining samples. Timing is reported as mean, standard deviation, p50, and
 p95 in the CSV artifacts. HTTP success and header-exceedance intervals are
 Wilson intervals, not normal-approximation intervals.
+
+The principal runs use seed `42`, 50 warm-up observations, and 1,000 retained
+observations per combination. The clean provenance records Windows 11
+(`10.0.26200`), Python 3.13.3, Foundry/Anvil 1.10.1, and the CPU identifier;
+the exact commit, dirty flag, parameters, and artifact paths are accumulated
+in `paper/artifacts/run_manifest.json`. The matched C-native control is a
+separate Docker/Linux execution and is not pooled with the Windows/Python
+timings.
 
 ### 4.2 Size and wire accounting
 
@@ -478,8 +472,8 @@ constant for ML-DSA or Falcon.
 `benchmarks/pqc_gas_real.py`. The ML-DSA source is pinned to
 `f9f4fe1d84e68304b425e054c273c276fe44ba11`; the Falcon source is pinned to
 `5d60fa17f98fc1ca5f1791d9145c5d81a18b6152`. Relative to the measured V0
-`ecrecover` call of 26,993 gas, the ML-DSA-44 row is 308.6191975697403 times
-larger. Both verifier suites also pass three mutation-based negative tests
+`ecrecover` call of 26,993 gas, the ML-DSA-44 row is 308.62 times larger
+(rounded to two decimals). Both verifier suites also pass three mutation-based negative tests
 covering message, signature, and public-key changes. This direct result is
 separate from the V1 proxy rows; its economic effect is modelled in a labelled
 `V1-direct` arm below rather than silently replacing the proxy workload.
@@ -590,7 +584,7 @@ The hypothesis decisions are copied from
 | ID | Artifact verdict | Evidence | Interpretation |
 |---|---|---|---|
 | H1 | supported | ML-DSA-65 header `9,745` B versus limit `8,192` B | The measured header exceeds the configured limit. |
-| H2 | rejected | Direct ML-DSA-44 KAT gas `8,330,558`, or `308.6191975697403` times the V0 verifier call | The measured direct verifier is very costly, but it does not meet the stored `10^3`-times threshold. |
+| H2 | rejected | Direct ML-DSA-44 KAT gas `8,330,558`, or `308.62` times the V0 verifier call (rounded to two decimals) | The measured direct verifier is very costly, but it does not meet the stored `10^3`-times threshold. |
 | H3 | supported | V3 N=100 to V1 ratio `0.009126461093175999`; ML-DSA-65 V3 N=100 SVR at `$0.10` is `0.000245949` | The measured commitment path meets the stored criterion under the supplied model. |
 | H4 | supported_bytes_insufficient_latency | Falcon signature `655` B versus ML-DSA-65 `3,309` B; same latency backend false | Byte evidence supports the size part; latency is not identified across backends. |
 | H5 | supported | ML-DSA-65 header exceedance `1,000`; body successes `1,000` | Header failure and body recovery are both observed. |

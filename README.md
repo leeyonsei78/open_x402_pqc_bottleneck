@@ -20,10 +20,10 @@ x402 초소액 결제의 PQC(양자내성) 서명·가스·지연 병목 실측 
 | 항목 | 내용 |
 | --- | --- |
 | 주제 | x402 초소액 결제·EVM 보험 정산에서의 양자내성 서명 크기·가스·지연 병목과 경량 완화 구조 |
-| 문제 | 서명이 커지면 전송 헤더·calldata가 커지고, EVM에 PQC 검증 프리컴파일이 없어 온체인 검증이 비싸진다. 초소액 결제에서 이 비용은 결제 금액을 초과할 수 있다. |
+| 문제 | 서명이 커지면 전송 헤더·calldata가 커지고, EVM에 PQC 검증 프리컴파일이 없다. 구체적인 Solidity 포트에서는 온체인 검증 비용이 커질 수 있으며, 초소액 결제에서 이 비용은 결제 금액을 초과할 수 있다. |
 | 방법 | `liboqs`/`pqcrypto`(+C 컴파일러 부재 시 순수 파이썬 대체 구현) 마이크로벤치 + Python x402 HTTP 402 왕복 + Foundry(Anvil/Forge) 가스 실측 + 해석적 비용 모델 |
 | 지표 | 키생성·서명·검증 지연(µs, p50/p95), 서명·공개키·헤더·calldata 바이트, 검증·정산 gas, 건당 비용(USD), 수수료 대비 비율(SVR), 손익분기 결제 금액 |
-| 비용 | 외부 API·클라우드·실자금 **0원** (로컬 EVM + 표준 규격 구현) |
+| 비용 | 외부 API·클라우드·실자금 **0원** (로컬 EVM + 표준 참조 구현 및 명시한 experimental Solidity 포트) |
 | 선행편 | `leeyonsei78/open_x402_insurance_guard` (commit `549f927`) — 보험 업무 상태 기반 x402 결제 보안 |
 | 목표 | SCIE/Scopus급 제1저자 논문 1편 (박사학위 통합 프레임워크 3편) |
 
@@ -33,7 +33,7 @@ AI 에이전트는 `AGENTS.md` → `PLAN.md` → 이 문서 순으로 읽습니�
 ### 1.1 이 저장소가 답하려는 질문
 
 1. **(R1) 크기** — 서명 체계별로 x402 결제 왕복의 헤더·calldata·저장 바이트가 실제로 몇 바이트가 되며, 어느 지점에서 기본 인프라 한계(헤더 8 KB 등)를 넘는가?
-2. **(R2) 지연** — ECDSA 대비 `ML-DSA-44`/`ML-DSA-65`/`Falcon-512`/하이브리드의 키생성·서명·검증 지연은 몇 배인가? 초소액 결제의 허용 지연 안에 들어오는가?
+2. **(R2) 지연** — 각 구현 백엔드 안에서 `ML-DSA-44`/`ML-DSA-65`/`Falcon-512`/하이브리드의 키생성·서명·검증 지연은 어떻게 관측되는가? 백엔드가 다른 행은 알고리즘 우열로 비교하지 않는다.
 3. **(R3) 가스** — 구체적인 vendored Solidity 포트에서 PQC 서명을 **직접 검증**할 때의 gas는 얼마이며, `ecrecover` 대비 몇 배인가?
 4. **(R4) 경제성** — $0.01/$0.10/$1/$10 결제에서 건당 정산 비용은 결제 금액의 몇 %이며, 오프체인 검증 + 배치 커밋(N=1/10/50/100)이 손익분기를 어디까지 내리는가?
 5. **(R5) 설계 함의** — x402의 EVM 정산(`EIP-3009` → `ecrecover`)이 **ECDSA 전용**이라는 제약 때문에 PQC 승인은 어떤 아키텍처(커스텀 토큰 / EIP-1271 스마트 계정 / 커밋먼트 위탁)를 요구하는가?
@@ -48,7 +48,7 @@ AI 에이전트는 `AGENTS.md` → `PLAN.md` → 이 문서 순으로 읽습니�
 | --- | --- | --- | --- |
 | **S** 서명 체계 | `ECDSA-secp256k1` / `ML-DSA-44` / `ML-DSA-65` / `Falcon-512` / `Hybrid(ECDSA + ML-DSA-65)` | keygen·sign·verify 지연(µs), 서명·공개키 바이트 | M1 `benchmarks/` |
 | **T** 전송 경로 | x402 `X-PAYMENT` 헤더(base64 JSON) / 본문(`POST` body) / URI 참조(해시만 헤더) | 인코딩 후 실제 바이트, 헤더 한계 초과율, 왕복 성공률 | M2 `simulator/` |
-| **V** 검증 전략 | `V0` ECDSA `ecrecover` / `V1` 온체인 PQC 직접 검증 / `V2` 오프체인 PQC + 온체인 Merkle 커밋 / `V3` `V2` + 배치 N | calldata 바이트, 검증 gas, 정산 전체 gas | M2 `contracts/` |
+| **V** 검증 전략 | `V0` ECDSA `ecrecover` / `V1` proxy workload / `V1-direct` 구체적 KAT verifier / `V2` 오프체인 PQC + 온체인 Merkle 커밋 / `V3` `V2` + 배치 N | calldata 바이트, 검증 gas, 정산 전체 gas | M2 `contracts/` |
 | **E** 경제성 | 결제 금액 $0.01 / $0.10 / $1.00 / $10.00 × 배치 N=1/10/50/100 | 건당 비용(USD), SVR, 손익분기 금액 | M3 `simulator/` |
 
 **기준선(baseline)** 은 언제나 `S=ECDSA`, `T=헤더`, `V=V0`, `N=1` 입니다. 모든 개선 수치는 이 기준선 대비 배수로 보고합니다.
@@ -146,7 +146,8 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 | Arm | 서명 | 전송 | 검증 | 확인하려는 것 |
 | --- | --- | --- | --- | --- |
 | **V0** | ECDSA | 헤더 | 온체인 `ecrecover` | 기준선 (선행편과 동일 경로) |
-| **V1 / V1-direct** | ML-DSA-44 / -65 / Falcon-512 / Hybrid | 헤더 → 본문 | V1은 proxy workload; V1-direct는 두 구체적 KAT 포트 | 병목의 크기 (R1–R3) |
+| **V1** | ML-DSA-44 / -65 / Falcon-512 / Hybrid | 헤더 → 본문 | hash-loop `proxy_workload` | 병목 경계 (R1–R3) |
+| **V1-direct** | ML-DSA-44 / Falcon-512 | 별도 KAT 입력 | 구체적 vendored Solidity 직접 verifier | 구현별 직접 검증 gas |
 | **V2** | 동일 | 해시만 헤더 | 오프체인 PQC 검증 + 온체인 Merkle leaf | 완화 1단계 |
 | **V3** | 동일 | 해시만 헤더 | 오프체인 PQC 검증 + 배치 root (N=10/50/100) | 완화 2단계 (R4) |
 | **V4** | (반사실) | — | 프리컴파일 가정 비용 c | "프리컴파일이 있다면" 민감도 분석 — **측정이 아닌 가정**으로만 보고 |
@@ -171,9 +172,10 @@ M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하�
 This repository hosts a reproducible, zero-cost testbed that quantifies the cost of migrating x402
 micropayment authorization from ECDSA to post-quantum signatures. Replacing a 65-byte secp256k1
 signature with `ML-DSA` (2,420 B for ML-DSA-44, 3,309 B for ML-DSA-65) or Falcon-512 (observed p50 655 B, variable length) inflates
-the base64-encoded `X-PAYMENT` header toward common 8 KB header limits, and because Ethereum has no PQC
-verification precompile, verifying such a signature on-chain is orders of magnitude more expensive than
-the 3,000-gas `ecrecover` call that EIP-3009 settlement depends on. We measure, on a local Anvil chain
+the base64-encoded `X-PAYMENT` header toward common 8 KB header limits. In the two
+measured experimental Solidity ports, direct verification is orders of magnitude
+more expensive than the measured ECDSA baseline; this is not a universal PQC
+verifier claim. We measure, on a local Anvil chain
 with a ported `MockUSDC` + `InsuranceSettlement` testbed, (i) keygen/sign/verify latency and byte sizes
 per scheme, (ii) HTTP header and calldata footprint of the x402 round trip, (iii) gas for raw on-chain
 verification versus hybrid off-chain verification with an on-chain Merkle/batch commitment, and (iv) the

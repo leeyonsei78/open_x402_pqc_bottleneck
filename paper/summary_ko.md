@@ -104,7 +104,7 @@ Sie [26]는 x402가 아닌 IoT 데이터 인증·Merkle root 앵커링을 측정
 | Falcon-512 | true (3 vectors) | 3,896,364 | 본 저장소 측정, 외부 구현 포트 |
 
 따라서 ML-DSA-44 직접 검증 gas는 본 저장소 V0 `ecrecover` 호출
-26,993 gas의 308.6191975697403배다. 두 검증기는 각각 message·signature·
+26,993 gas의 308.62배다(소수 둘째 자리 반올림). 두 검증기는 각각 message·signature·
 public-key 변조 음성 테스트 3개도 통과했다. 이 수치는 V1
 `proxy_workload`와 분리된 별도 artifact이며, 구현·KAT·gas 범위를
 명시하지 않은 보편적 “PQC gas” 상수로 해석하지 않는다.
@@ -311,7 +311,7 @@ SVR 1.1929695, 손익분기 11.929695 USD다. 이 값은
 | 가설 | 판정 | 핵심 근거 |
 |---|---|---|
 | H1 헤더 병목 | supported | ML-DSA-65 헤더 9,745 B, 한계 8,192 B |
-| H2 실제 PQC 검증 gas가 매우 큼 | rejected | ML-DSA-44 직접 KAT 8,330,558 gas, V0 대비 308.6191975697403배; 저장 기준 1,000배에는 미달 |
+| H2 실제 PQC 검증 gas가 매우 큼 | rejected | ML-DSA-44 직접 KAT 8,330,558 gas, V0 대비 308.62배(소수 둘째 자리 반올림); 저장 기준 1,000배에는 미달 |
 | H3 N=100 배치 완화 | supported | V3/V1 ratio 0.009126461093175999; ML-DSA-65 V3 N=100의 `$0.10` SVR 0.000245949 |
 | H4 Falcon이 지연·크기 모두 유리 | `supported_bytes_insufficient_latency` | Falcon 서명 655 B, ML-DSA-65 3,309 B; 백엔드가 다름 |
 | H5 헤더 실패·본문 우회 성공 | supported | ML-DSA-65 헤더 초과 1,000회, 본문 성공 1,000회 |
