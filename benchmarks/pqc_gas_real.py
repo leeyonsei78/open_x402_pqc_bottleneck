@@ -1,0 +1,117 @@
+"""Extract the gas measured by the vendored ML-DSA KAT verifier test."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import re
+import subprocess
+from pathlib import Path
+
+from benchmarks.common import append_manifest, git_state, utc_now
+
+
+UPSTREAM_COMMIT = "f9f4fe1d84e68304b425e054c273c276fe44ba11"
+VERIFIERS = (
+    (
+        "ml-dsa-44",
+        "ML-DSA-44",
+        "test/ZKNOX_MLDSA44_KAT.t.sol",
+        "ZKNOX_full_KAT_verifier",
+        "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+    ),
+    (
+        "falcon-512",
+        "Falcon-512",
+        "test/ZKNOX_Falcon512_KAT.t.sol",
+        "ZKNOX_full_NIST_KAT_verifier",
+        "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152",
+    ),
+)
+GAS_PATTERN = re.compile(r'RealPQCGas\(scheme: "([^"]+)", gasUsed: (\d+)')
+FIELDNAMES = (
+    "scheme",
+    "parameter_set",
+    "verification_mode",
+    "gas_used",
+    "gas_scope",
+    "valid_kat",
+    "source_test",
+    "upstream_commit",
+    "status",
+)
+
+
+def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
+    commit, dirty_before = git_state(repo_root)
+    started_at = utc_now()
+    rows: list[dict[str, object]] = []
+    for expected_scheme, parameter_set, test_path, mode, upstream_commit in VERIFIERS:
+        result = subprocess.run(
+            ["forge", "test", "--match-path", test_path, "-vvvv"],
+            cwd=repo_root / "contracts",
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=True,
+        )
+        match = GAS_PATTERN.search(result.stdout)
+        if match is None:
+            raise RuntimeError(f"RealPQCGas event was not found for {test_path}")
+        scheme, gas_used = match.groups()
+        if scheme != expected_scheme or "1 passed" not in result.stdout:
+            raise RuntimeError(f"KAT test did not pass for {test_path}")
+        rows.append(
+            {
+                "scheme": scheme,
+                "parameter_set": parameter_set,
+                "verification_mode": mode,
+                "gas_used": int(gas_used),
+                "gas_scope": "gasleft_delta_inside_verify_call",
+                "valid_kat": True,
+                "source_test": test_path,
+                "upstream_commit": upstream_commit,
+                "status": "measured",
+            }
+        )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDNAMES, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    append_manifest(
+        repo_root,
+        {
+            "run_id": f"{started_at}-pqc-gas-real-mldsa44",
+            "backend": "foundry-zknox-solidity",
+            "params": {
+                "tests": [test for _, _, test, _, _ in VERIFIERS],
+                "upstream_commits": [commit for _, _, _, _, commit in VERIFIERS],
+                "gas_scope": "gasleft_delta_inside_verify_call",
+            },
+            "artifact": str(output.relative_to(repo_root)),
+            "started_at": started_at,
+        },
+        dirty_before,
+        commit,
+    )
+    return rows
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--out", type=Path, default=Path("paper/artifacts/pqc_gas_real.csv")
+    )
+    args = parser.parse_args()
+    repo_root = Path(__file__).resolve().parents[1]
+    output = args.out if args.out.is_absolute() else repo_root / args.out
+    rows = run(repo_root, output.resolve())
+    for row in rows:
+        print(",".join(f"{key}={value}" for key, value in row.items()))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

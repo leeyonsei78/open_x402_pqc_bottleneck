@@ -17,10 +17,13 @@ from typing import Iterable, Mapping, Sequence
 OPS: tuple[str, ...] = ("keygen", "sign", "verify")
 GENERATED_ARTIFACT_NAMES = {
     "microbench.csv",
+    "microbench_native.csv",
     "size_table.csv",
     "run_manifest.json",
     "gas_table.csv",
+    "pqc_gas_real.csv",
     "http402.csv",
+    "http402_live.csv",
     "m2_metrics.json",
     "m3_metrics.json",
     "economics.csv",

@@ -23,3 +23,7 @@ dilithium-py==1.5.1
 # The cp313 Windows wheel is used only for Falcon-512 when available; it does
 # not compile C locally.  ML-DSA remains on dilithium-py by default.
 pqcrypto==0.3.4
+
+# --- live HTTP transport measurement ---
+fastapi==0.115.6
+uvicorn==0.34.0
