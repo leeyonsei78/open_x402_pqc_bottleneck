@@ -504,6 +504,7 @@ def _hypotheses(
     http_rows: Sequence[Mapping[str, str]],
     microbench_rows: Sequence[Mapping[str, str]],
     economics_rows: Sequence[Mapping[str, object]],
+    real_pqc_rows: Sequence[Mapping[str, str]] = (),
 ) -> dict[str, object]:
     size_by_scheme = {row["scheme"]: row for row in size_rows}
     mldsa65 = size_by_scheme.get("ml-dsa-65", {})
@@ -565,6 +566,39 @@ def _hypotheses(
         == mldsa_bench.get(op, {}).get("backend")
         for op in ("sign", "verify")
     )
+    real_mldsa44 = next(
+        (
+            row
+            for row in real_pqc_rows
+            if row.get("scheme") == "ml-dsa-44" and row.get("status") == "measured"
+        ),
+        None,
+    )
+    if real_mldsa44 is None:
+        h2_verdict = "insufficient"
+        h2_observed = {
+            "proxy_workload_ratio_v1_ml_dsa_65_to_v0_verify": direct_ratio,
+            "v1_verification_mode": v1_65.get("verification_mode"),
+        }
+        h2_note = (
+            "V1 is proxy_workload, not an ML-DSA verifier; this result cannot "
+            "confirm or reject an actual PQC gas claim."
+        )
+    else:
+        real_gas = _float(real_mldsa44, "gas_used")
+        real_ratio = real_gas / _float(v0, "g_verify")
+        h2_verdict = "supported" if real_ratio >= 1_000 else "rejected"
+        h2_observed = {
+            "real_ml_dsa_44_gas": int(real_gas),
+            "real_ml_dsa_44_to_v0_verify_ratio": real_ratio,
+            "real_verification_mode": real_mldsa44.get("verification_mode"),
+            "v0_verify_gas": int(_float(v0, "g_verify")),
+        }
+        h2_note = (
+            "The KAT verifier is a real cryptographic measurement. The stated "
+            "10^3 ratio criterion is evaluated against the measured V0 verifier "
+            "call, not the proxy workload."
+        )
     hypotheses = [
         {
             "id": "H1",
@@ -577,15 +611,9 @@ def _hypotheses(
         },
         {
             "id": "H2",
-            "verdict": "insufficient",
-            "observed": {
-                "proxy_workload_ratio_v1_ml_dsa_65_to_v0_verify": direct_ratio,
-                "v1_verification_mode": v1_65.get("verification_mode"),
-            },
-            "note": (
-                "V1 is proxy_workload, not an ML-DSA verifier; this result cannot "
-                "confirm or reject an actual PQC gas claim."
-            ),
+            "verdict": h2_verdict,
+            "observed": h2_observed,
+            "note": h2_note,
         },
         {
             "id": "H3",
@@ -645,6 +673,7 @@ def _hypotheses(
             "paper/artifacts/gas_table.csv",
             "paper/artifacts/http402.csv",
             "paper/artifacts/microbench.csv",
+            "paper/artifacts/pqc_gas_real.csv",
         ],
     }
 
@@ -875,6 +904,7 @@ def run(
     size_rows = _read_csv(source_dir / "size_table.csv")
     microbench_rows = _read_csv(source_dir / "microbench.csv")
     http_rows = _read_csv(source_dir / "http402.csv")
+    real_pqc_rows = _read_csv(source_dir / "pqc_gas_real.csv")
     sources = _gas_sources(gas_rows, selected_schemes, selected_variants)
     economics_rows = _economics_rows(
         sources,
@@ -898,6 +928,7 @@ def run(
         http_rows,
         microbench_rows,
         economics_rows,
+        real_pqc_rows,
     )
 
     economics_path = artifact_dir / "economics.csv"
