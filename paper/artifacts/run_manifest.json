@@ -1,0 +1,60 @@
+[
+  {
+    "run_id": "2026-12-05T02:13:53.080286Z-size-n1000-s42",
+    "git_commit": "1b19706373ae98e938fa7115d4f330552a3a064b",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T02:13:53.080286Z",
+    "finished_at": "2026-12-05T02:16:12.265732Z",
+    "backend": "auto",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "header_limit_bytes": 8192,
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512",
+        "hybrid"
+      ]
+    },
+    "artifact": "paper\\artifacts\\size_table.csv"
+  },
+  {
+    "run_id": "2026-12-05T02:16:12.540645Z-microbench-n1000-s42",
+    "git_commit": "1b19706373ae98e938fa7115d4f330552a3a064b",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T02:16:12.540645Z",
+    "finished_at": "2026-12-05T02:22:21.304593Z",
+    "backend": "auto",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "warmup": 50,
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512",
+        "hybrid"
+      ]
+    },
+    "artifact": "paper\\artifacts\\microbench.csv"
+  }
+]

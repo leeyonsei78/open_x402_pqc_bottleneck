@@ -1,0 +1,6 @@
+backend,scheme,sig_bytes,sig_bytes_mean,sig_bytes_p50,sig_bytes_p95,sig_bytes_max,pk_bytes,sk_bytes,header_bytes,header_bytes_p95,calldata_bytes,header_limit_bytes,header_exceeds,source,status,error
+python,ecdsa-secp256k1,65,65.000,65,65,65,33,32,577,577,292,8192,False,measured,ok,
+python,ml-dsa-44,2420,2420.000,2420,2420,2420,1312,2560,7033,7033,4068,8192,False,measured,ok,
+python,ml-dsa-65,3309,3309.000,3309,3309,3309,1952,4032,9745,9745,5604,8192,True,measured,ok,
+native,falcon-512,655,655.036,655,659,663,897,1281,3157,3161,1924,8192,False,measured,ok,
+python,hybrid,3374,3374.000,3374,3374,3374,1985,4064,9917,9917,5732,8192,True,measured,ok,
