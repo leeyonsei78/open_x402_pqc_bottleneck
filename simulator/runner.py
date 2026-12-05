@@ -173,6 +173,10 @@ def _gas_sources(
         scheme = str(row["scheme"])
         if variant not in variants or scheme not in schemes:
             continue
+        if variant == "V0":
+            # V0 is expanded above to make the N=10/50/100 amortization
+            # scenarios explicit; do not add the measured N=1 row twice.
+            continue
         n_batch = _int(row, "n_batch")
         if variant == "V1" and n_batch != 1:
             continue
