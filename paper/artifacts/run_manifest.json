@@ -1611,5 +1611,35 @@
       ]
     },
     "artifact": "paper\\artifacts\\microbench_replication_seed123.csv"
+  },
+  {
+    "run_id": "2026-12-05T11:40:09.915751Z-microbench-native-n1000",
+    "git_commit": "0b8cc70ef965d0f103986f6c3e687952a5375041",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T11:40:09.915751Z",
+    "finished_at": "2026-12-05T11:40:23.811963Z",
+    "backend": "native-c-liboqs-openssl",
+    "params": {
+      "n": 1000,
+      "warmup": 50,
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512"
+      ],
+      "docker_image": "x402-pqc-native:liboqs-0.14.0",
+      "liboqs_commit": "94b421ebb82405c843dba4e9aa521a56ee5a333d",
+      "ecdsa_backend": "OpenSSL C API"
+    },
+    "artifact": "paper\\artifacts\\microbench_native_replication2.csv"
   }
 ]
