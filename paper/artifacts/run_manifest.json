@@ -1194,5 +1194,79 @@
       "paper\\artifacts\\pqc_gas_real.csv",
       "paper\\artifacts\\pqc_verifier_provenance.json"
     ]
+  },
+  {
+    "run_id": "2026-12-05T09:41:08.618726Z-m3-n1000-s42",
+    "git_commit": "f1fcccdd46491c0137b11263039a2b1f126ff2aa",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:41:08.618726Z",
+    "finished_at": "2026-12-05T09:41:08.793055Z",
+    "backend": "model_from_committed_artifacts",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "p_gas_gwei": 0.01,
+      "p_eth_usd": 3000.0,
+      "phi": 0.01,
+      "phi_sensitivity": [
+        0.001,
+        0.01,
+        0.05
+      ],
+      "values_usd": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "batch_sizes": [
+        1,
+        10,
+        50,
+        100
+      ],
+      "gas_scenarios": {
+        "low": 0.001,
+        "base": 0.01,
+        "high": 0.1
+      },
+      "variants": [
+        "V0",
+        "V1",
+        "V1-direct",
+        "V2",
+        "V3"
+      ],
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512",
+        "hybrid"
+      ]
+    },
+    "artifacts": [
+      "paper/artifacts/economics.csv",
+      "paper/artifacts/break_even.csv",
+      "paper/artifacts/latency.csv",
+      "paper/artifacts/v4_assumptions.json",
+      "paper/artifacts/hypotheses.json",
+      "paper/artifacts/fig_fee_to_value.svg",
+      "paper/artifacts/fig_latency.svg",
+      "paper/artifacts/m3_metrics.json"
+    ],
+    "notes": {
+      "v4": "assumption_not_measurement",
+      "v1": "proxy_workload_not_pqc",
+      "m2_anvil": "local_only"
+    }
   }
 ]
