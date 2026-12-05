@@ -2228,5 +2228,67 @@
     "artifacts": [
       "paper/artifacts/pqc_gas_robustness.json"
     ]
+  },
+  {
+    "run_id": "2026-12-05T12:43:35.770775Z-pqc-gas-real-mldsa44-mldsa65-falcon512",
+    "git_commit": "f8ac2e3a2e2d2ccdac804ac95adc9822c35ed44e",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T12:43:35.770775Z",
+    "finished_at": "2026-12-05T12:44:24.193420Z",
+    "backend": "foundry-solidity-kat",
+    "params": {
+      "tests": [
+        "test/ZKNOX_MLDSA44_KAT.t.sol",
+        "test/VeriPQ_MLDSA65_KAT.t.sol",
+        "test/ZKNOX_Falcon512_KAT.t.sol"
+      ],
+      "upstream_commits": [
+        "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+        "453ffd627435f5bf5a47d77319d6fc6b39a44897",
+        "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152"
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifacts": [
+      "paper\\artifacts\\pqc_gas_real.csv",
+      "paper\\artifacts\\pqc_verifier_provenance.json"
+    ]
+  },
+  {
+    "run_id": "2026-12-05T12:44:28.078836Z-pqc-gas-robustness-mldsa65",
+    "git_commit": "f8ac2e3a2e2d2ccdac804ac95adc9822c35ed44e",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T12:44:28.078836Z",
+    "finished_at": "2026-12-05T12:44:30.739176Z",
+    "backend": "foundry-solidity-kat",
+    "params": {
+      "test": "test/VeriPQ_MLDSA65_KAT.t.sol",
+      "upstream_commit": "453ffd627435f5bf5a47d77319d6fc6b39a44897",
+      "valid_kat_vector_indices": [
+        0,
+        4,
+        6
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifacts": [
+      "paper/artifacts/pqc_gas_robustness.json"
+    ]
   }
 ]

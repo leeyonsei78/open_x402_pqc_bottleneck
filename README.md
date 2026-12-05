@@ -177,10 +177,10 @@ M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하�
 문헌·핵심 evidence 정합성 점검은 다음 명령으로 재현할 수 있습니다.
 
 ```powershell
+python -m benchmarks.pqc_gas_robustness
+python -m paper.scripts.reviewer_risk_analysis
 python -m paper.scripts.build_artifact_provenance
 python -m paper.scripts.audit_artifacts
-python -m paper.scripts.reviewer_risk_analysis
-python -m benchmarks.pqc_gas_robustness
 ```
 
 ## 8. English summary

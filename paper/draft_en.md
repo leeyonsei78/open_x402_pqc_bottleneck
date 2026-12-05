@@ -664,7 +664,7 @@ The hypothesis decisions are copied from
 | ID | Artifact verdict | Evidence | Interpretation |
 |---|---|---|---|
 | H1 | supported | ML-DSA-65 header `9,745` B versus limit `8,192` B | The measured header exceeds the configured limit. |
-| H2 | supported | Direct ML-DSA-65 KAT gas `31,050,059`, or `1,150.30` times the V0 verifier call (rounded to two decimals); all three valid vectors remain above `28,537,768` gas | The independently sourced ML-DSA-65 direct verifier meets the stored `10^3`-times threshold, and the order of magnitude persists across the selected vectors. |
+| H2 | supported | Direct ML-DSA-65 KAT gas `31,050,059`, or `1,150.30` times the V0 verifier call (rounded to two decimals); all three valid vectors remain at or above `28,537,768` gas | The independently sourced ML-DSA-65 direct verifier meets the stored `10^3`-times threshold, and the order of magnitude persists across the selected vectors. |
 | H3 | supported | V3 N=100 to V1 ratio `0.009126461093175999`; ML-DSA-65 V3 N=100 SVR at `$0.10` is `0.000245949` | The measured commitment path meets the stored criterion under the supplied model. |
 | H4 | supported_bytes_insufficient_latency | Falcon signature `655` B versus ML-DSA-65 `3,309` B; same latency backend false | Byte evidence supports the size part; latency is not identified across backends. |
 | H5 | supported | ML-DSA-65 header exceedance `1,000`; body successes `1,000` | Header failure and body recovery are both observed. |

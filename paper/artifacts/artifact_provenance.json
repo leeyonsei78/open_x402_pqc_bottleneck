@@ -113,8 +113,17 @@
     {
       "path": "paper/artifacts/pqc_gas_real.csv",
       "sha256": "c6d0de74cbc43aeeb991ed0168f79fec351b303888a60ac4e3ea93cc2fcdbe20",
-      "clean_run_id": "2026-12-05T12:27:11.437647Z-pqc-gas-real-mldsa44-mldsa65-falcon512",
-      "clean_run_git_commit": "b8e9de46087bd8feccd23d3a9b4d8f447783d247",
+      "clean_run_id": "2026-12-05T12:43:35.770775Z-pqc-gas-real-mldsa44-mldsa65-falcon512",
+      "clean_run_git_commit": "f8ac2e3a2e2d2ccdac804ac95adc9822c35ed44e",
+      "clean_run_artifact_path": true,
+      "clean_snapshot_matches_current_bytes": true,
+      "clean_run_dirty": false
+    },
+    {
+      "path": "paper/artifacts/pqc_gas_robustness.json",
+      "sha256": "e571210d90296a9716996dbf6a19f257c963cf10c9471265cd0f683747e99c26",
+      "clean_run_id": "2026-12-05T12:44:28.078836Z-pqc-gas-robustness-mldsa65",
+      "clean_run_git_commit": "f8ac2e3a2e2d2ccdac804ac95adc9822c35ed44e",
       "clean_run_artifact_path": true,
       "clean_snapshot_matches_current_bytes": true,
       "clean_run_dirty": false
@@ -122,8 +131,8 @@
     {
       "path": "paper/artifacts/pqc_verifier_provenance.json",
       "sha256": "4552c013b87ff2a9246a7e5bc6679e036c2431dee0e9faa2af4cf02f2f1274e8",
-      "clean_run_id": "2026-12-05T12:27:11.437647Z-pqc-gas-real-mldsa44-mldsa65-falcon512",
-      "clean_run_git_commit": "b8e9de46087bd8feccd23d3a9b4d8f447783d247",
+      "clean_run_id": "2026-12-05T12:43:35.770775Z-pqc-gas-real-mldsa44-mldsa65-falcon512",
+      "clean_run_git_commit": "f8ac2e3a2e2d2ccdac804ac95adc9822c35ed44e",
       "clean_run_artifact_path": true,
       "clean_snapshot_matches_current_bytes": true,
       "clean_run_dirty": false
