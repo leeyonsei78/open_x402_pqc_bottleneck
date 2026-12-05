@@ -1583,5 +1583,33 @@
       ]
     },
     "artifact": "paper\\artifacts\\microbench_replication_seed7.csv"
+  },
+  {
+    "run_id": "2026-12-05T11:32:15.307717Z-microbench-n1000-s123",
+    "git_commit": "a900e9d8619ca7238017e071cca931618331baa2",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T11:32:15.307717Z",
+    "finished_at": "2026-12-05T11:40:01.082738Z",
+    "backend": "python",
+    "params": {
+      "seed": 123,
+      "n": 1000,
+      "warmup": 50,
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "hybrid"
+      ]
+    },
+    "artifact": "paper\\artifacts\\microbench_replication_seed123.csv"
   }
 ]
