@@ -188,8 +188,9 @@ def _gas_rows(
         if (record["tx"].get("function") or "").startswith("settle(")
     ]
     rows: list[dict[str, object]] = []
+    pqc_schemes = [scheme for scheme in SCHEMES if scheme != "ecdsa-secp256k1"]
     verify_by_scheme: dict[str, list[dict[str, Any]]] = {
-        scheme: [] for scheme in SCHEME_TAGS
+        scheme: [] for scheme in pqc_schemes
     }
     for record in records:
         function = record["tx"].get("function") or ""
@@ -246,7 +247,7 @@ def _gas_rows(
         )
 
     leaf_records: dict[str, list[dict[str, Any]]] = {
-        scheme: [] for scheme in SCHEME_TAGS
+        scheme: [] for scheme in pqc_schemes
     }
     batch_records: dict[tuple[str, int], list[dict[str, Any]]] = {}
     proof_records: dict[tuple[str, int], list[dict[str, Any]]] = {}
