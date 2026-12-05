@@ -7,8 +7,8 @@ x402 초소액 결제의 양자내성 서명·가스·지연 병목
 | --- | --- |
 | 저자 | 이종재 (연세대 정보대학원 AI 핀테크 계약학과 박사과정) |
 | 저장소 | `leeyonsei78/open_x402_pqc_bottleneck` (private) |
-| 버전 | v0.9 (M12 ML-DSA-65 gas robustness, 2026-12-05) |
-| 상태 | **M0–M12 완료** · 재현 가능한 artifact와 심사 방어용 범위 한정 반영 |
+| 버전 | v0.10 (post-M12 submission follow-up plan, 2026-12-05) |
+| 상태 | **M0–M12 측정 완료** · M13–M16 투고 전 보완 대기 · Windows fresh-checkout evidence gate 미통과 |
 | 선행편 | `leeyonsei78/open_x402_insurance_guard` (commit `549f927`) — 보험 업무 상태 기반 x402 결제 보안 |
 | 시리즈 | ① 순환담보 → ② 보험 업무 상태 기반 x402 → ③ **x402·블록체인 PQC 서명·가스 병목(본 저장소)** |
 | 작업 도구 | OpenCode (`GPT-5.6 Luna`) + 집 PC Windows 11 + Foundry + Python 3.13.3 |
@@ -316,6 +316,10 @@ class Signer(Protocol):
 | **M10** | 심사 위험 반복실험 | `reviewer_risk_analysis.py`, 반복 CSV/JSON | ① Python seed 42/7/123 반복 ② 동일 native C 계층 2회 ③ Nginx 4,096/8,192/16,384 B 경계의 seed 반복 ④ 판정 안정성 자동 검사 |
 | **M11** | ML-DSA-65 직접 verifier 교차검증 | `contracts/lib/veripq/`, `VeriPQ_MLDSA65_KAT.t.sol`, direct-gas artifact 확장 | ① 고정 upstream commit·MIT provenance ② valid KAT 3개 ③ message/signature/public-key 변조 음성 테스트 ④ 동일 `gasleft` 경계의 로컬 Foundry gas 측정 ⑤ 원고·artifact·audit 정합성 |
 | **M12** | ML-DSA-65 gas robustness | `benchmarks/pqc_gas_robustness.py`, `pqc_gas_robustness.json`, vector-level Foundry events | ① valid KAT 0·4·6 각각 측정 ② `gasleft_delta_inside_verify_call` 경계 유지 ③ 평균·모집단 표준편차·p50·min/max 보존 ④ clean-run manifest·provenance·원고·audit 정합성 |
+| **M13** | Windows fresh-checkout 재현성 복구 | `.gitattributes`, `artifact_provenance.json`, fresh-clone 로그 | ① CSV/JSON/SVG LF 고정 ② `core.autocrlf=true` fresh checkout ③ `forge build`, `forge test`, `pytest`, `audit_artifacts` 전부 통과 ④ 새 SHA-256·manifest 기록 |
+| **M14** | ML-DSA-65 전체 KAT·경계 거부 검증 | `VeriPQ_MLDSA65_KAT.t.sol`, KAT coverage artifact | ① JSON 15개 `expected` 결과 실행 ② hint/z/commitment negative 경로 확인 ③ wrong-length·context 255/256·trailing/truncated·3-arg API 테스트 ④ 원고 음성 테스트 표현 정합성 |
+| **M15** | 독립 reference differential 검증 | reference cross-check script와 JSON artifact | ① 고정된 외부 ML-DSA-65 reference 사용 ② 동일 pk/message/context/signature 입력 비교 ③ 15개 KAT 결과 일치 기록 ④ 자체 암호 구현 금지·미실행 항목 명시 |
+| **M16** | 내부 verifier와 transaction envelope 분리 측정 | wrapper test, envelope gas artifact | ① inner `gasleft` delta 유지 ② calldata·wrapper·full transaction gas 별도 측정 ③ V1 proxy와 direct verifier 분리 ④ lower-bound 해석을 원고에 반영 |
 
 ### 6.1 권장 순서 (OpenCode 세션 단위, 각 세션은 하나의 커밋)
 
@@ -332,6 +336,19 @@ class Signer(Protocol):
 11. **M4**: 원고
 
 > 각 세션은 **한 마일스톤의 한 조각**만 만진다. 측정 코드와 시나리오 생성 코드를 같은 커밋에서 함께 고치지 않는다(원인 귀속 보존).
+
+### 6.2 M12 이후 투고 전 권장 순서
+
+1. **M13** — 먼저 line-ending/provenance gate를 복구하고 fresh Windows clone에서
+   전체 회귀를 통과시킨다.
+2. **M14** — 현재 가장 큰 암호학적 검증 공백인 12개 curated negative KAT와
+   입력 경계를 실행한다.
+3. **M15** — Solidity 결과를 고정된 외부 reference와 differential cross-check한다.
+4. **M16** — 현재 direct gas가 transaction gas가 아님을 보완하기 위해 envelope
+   비용을 별도 측정한다.
+
+새로운 결제 시나리오, UI, 메인넷/L2 배포보다 위 순서가 게재 가능성에 직접적인
+효과가 크다. M13–M16을 실행하기 전에는 새 수치를 원고에 추가하지 않는다.
 
 ---
 
@@ -398,10 +415,14 @@ paper/artifacts/
 
 ## 10. 재현·투고 전 체크리스트
 
-- [x] `git clone` → `pip install -r requirements.txt` → `forge build` → `forge test` → `pytest -q` 무오류 (Windows 11)
+- [ ] fresh Windows checkout (`core.autocrlf=true`)에서 `git clone` → `pip install -r requirements.txt` → `forge build` → `forge test` → `pytest -q` → `audit_artifacts` 무오류 (M13 대기)
 - [x] 순수 파이썬 백엔드만으로 M1–M3 전 구간 재현 (C 컴파일러 없는 환경)
 - [x] `paper/artifacts/run_manifest.json`에 커밋 해시·`dirty=false` 기록
 - [x] 측정·분석 artifact별 SHA-256과 `dirty=false` 실행 manifest 연결 (`artifact_provenance.json`)
+- [ ] fresh Windows checkout에서도 artifact SHA-256 audit 통과
+- [ ] ML-DSA-65 KAT JSON 15개 전체의 `expected` 결과 검증
+- [ ] 고정 external reference와 ML-DSA-65 differential 결과 기록
+- [ ] inner verifier gas와 full transaction envelope gas 분리 기록
 - [x] Python benchmark 독립 seed 3회, 동일 native C 2회, Nginx 경계 seed 3회 반복
 - [x] 표·그림 재생성 시 원본과 동일(결정론)
 - [x] V0 `G_settle`가 선행편(`open_x402_insurance_guard`) 실측과 같은 자릿수 (교차검증)

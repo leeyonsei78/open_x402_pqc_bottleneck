@@ -66,6 +66,7 @@ open_x402_pqc_bottleneck/
 ├── benchmarks/                  # PQC 마이크로벤치: keygen/sign/verify 지연 · 바이트 계측
 ├── simulator/                   # x402 402 왕복, 검증 전략 V0–V3, 비용 모델, 실험 러너
 ├── tests/                       # pytest: 결정론·경계값·교차검증 회귀
+├── NEXT_SESSION.md              # 다음 세션의 M13–M16 이어서 작업할 순서
 └── paper/
     ├── ai_review_provenance.md  # Claude/Codex 사전 리뷰 provenance
     └── artifacts/               # 논문 표·그림의 원천 (CSV/JSON/SVG) — 스크립트 산출물만 커밋
@@ -172,6 +173,7 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 - [x] **M10** 심사 위험 반복실험 — 독립 seed 3회, 동일 native C 2회, Nginx 경계 3회 자동 대조
 - [x] **M11** ML-DSA-65 직접 verifier 교차검증 — 독립 VeriPQ 포트, 다중 KAT·변조 음성 테스트, direct-gas provenance
 - [x] **M12** ML-DSA-65 gas robustness — 유효 KAT 0·4·6 벡터별 동일 경계 측정, 평균·표준편차·p50·min/max artifact
+- [ ] **M13–M16** 투고 전 보완 — Windows fresh-checkout gate, 전체 KAT 거부 검증, reference differential, transaction envelope gas
 
 M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하지 않은 수치는 어느 문서에도 기입하지 않습니다.**
 
