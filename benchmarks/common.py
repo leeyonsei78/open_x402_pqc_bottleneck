@@ -19,6 +19,16 @@ GENERATED_ARTIFACT_NAMES = {
     "microbench.csv",
     "size_table.csv",
     "run_manifest.json",
+    "gas_table.csv",
+    "http402.csv",
+    "m2_metrics.json",
+    "economics.csv",
+    "break_even.csv",
+    "latency.csv",
+    "v4_assumptions.json",
+    "hypotheses.json",
+    "fig_fee_to_value.svg",
+    "fig_latency.svg",
 }
 
 
@@ -52,6 +62,24 @@ def percentile(values: Sequence[float], fraction: float) -> float:
     upper = min(lower + 1, len(ordered) - 1)
     weight = position - lower
     return ordered[lower] + (ordered[upper] - ordered[lower]) * weight
+
+
+def wilson_interval(
+    successes: int, trials: int, z: float = 1.96
+) -> tuple[float, float]:
+    """Return a Wilson score interval for a proportion."""
+
+    if trials <= 0:
+        return 0.0, 0.0
+    proportion = successes / trials
+    denominator = 1 + (z * z / trials)
+    centre = proportion + (z * z / (2 * trials))
+    radius = (
+        z
+        * ((proportion * (1 - proportion) / trials) + (z * z / (4 * trials * trials)))
+        ** 0.5
+    )
+    return (centre - radius) / denominator, (centre + radius) / denominator
 
 
 def summarize_us(times_ns: Iterable[int]) -> dict[str, float]:
