@@ -1,7 +1,7 @@
 {
   "generated_by": "simulator/runner.py",
-  "git_commit": "e5ef15575a2d354e96d5462b9c793a42be929048",
-  "dirty_before": true,
+  "git_commit": "b8e9de46087bd8feccd23d3a9b4d8f447783d247",
+  "dirty_before": false,
   "params": {
     "seed": 42,
     "n": 1000,
