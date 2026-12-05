@@ -67,6 +67,7 @@ open_x402_pqc_bottleneck/
 ├── simulator/                   # x402 402 왕복, 검증 전략 V0–V3, 비용 모델, 실험 러너
 ├── tests/                       # pytest: 결정론·경계값·교차검증 회귀
 └── paper/
+    ├── ai_review_provenance.md  # Claude/Codex 사전 리뷰 provenance
     └── artifacts/               # 논문 표·그림의 원천 (CSV/JSON/SVG) — 스크립트 산출물만 커밋
 ```
 
@@ -175,6 +176,9 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하지 않은 수치는 어느 문서에도 기입하지 않습니다.**
 
 문헌·핵심 evidence 정합성 점검은 다음 명령으로 재현할 수 있습니다.
+
+AI-assisted pre-submission review metadata는
+[`paper/ai_review_provenance.md`](paper/ai_review_provenance.md)에 기록했습니다.
 
 ```powershell
 python -m benchmarks.pqc_gas_robustness
