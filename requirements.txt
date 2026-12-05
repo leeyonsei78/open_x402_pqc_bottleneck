@@ -14,3 +14,12 @@ black==25.1.0
 
 # --- EVM 서명 기준선 (V0) ---
 eth-account==0.13.4
+
+# --- M1 pure-Python PQC backend ---
+# ML-DSA-44/65 implementation following FIPS 204.  No C compiler is needed.
+dilithium-py==1.5.1
+
+# --- Optional Falcon-512 wheel backend ---
+# The cp313 Windows wheel is used only for Falcon-512 when available; it does
+# not compile C locally.  ML-DSA remains on dilithium-py by default.
+pqcrypto==0.3.4
