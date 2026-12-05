@@ -22,6 +22,7 @@ GENERATED_ARTIFACT_NAMES = {
     "gas_table.csv",
     "http402.csv",
     "m2_metrics.json",
+    "m3_metrics.json",
     "economics.csv",
     "break_even.csv",
     "latency.csv",
