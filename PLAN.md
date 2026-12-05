@@ -8,7 +8,7 @@ x402 초소액 결제의 양자내성 서명·가스·지연 병목
 | 저자 | 이종재 (연세대 정보대학원 AI 핀테크 계약학과 박사과정) |
 | 저장소 | `leeyonsei78/open_x402_pqc_bottleneck` (private) |
 | 버전 | v0.1 (skeleton, 2026-12-05) |
-| 상태 | 설계 초안 · **실측치 없음** (모든 측정 자리는 `TODO(measure)`) |
+| 상태 | M0 완료 · **M1 실측 완료** · M2–M4 실측 전 |
 | 선행편 | `leeyonsei78/open_x402_insurance_guard` (commit `549f927`) — 보험 업무 상태 기반 x402 결제 보안 |
 | 시리즈 | ① 순환담보 → ② 보험 업무 상태 기반 x402 → ③ **x402·블록체인 PQC 서명·가스 병목(본 저장소)** |
 | 작업 도구 | OpenCode (`GPT-5.6 Luna`) + 집 PC Windows 11 + Foundry + Python 3.13.3 |
@@ -263,7 +263,7 @@ class Signer(Protocol):
 
 ### 5.5 표준 규격값 (측정 전 기준표)
 
-아래는 **규격 문헌의 값**이며 본 저장소 측정값이 아니다. M1에서 실제 라이브러리 출력 바이트와 대조해 `paper/artifacts/size_table.csv`로 확정한다(불일치 시 라이브러리 버전 문제로 기록).
+아래는 **규격 문헌의 기준표**이며 본 저장소 측정값이 아니다. M1에서 실제 라이브러리 출력 바이트와 대조한 결과는 `paper/artifacts/size_table.csv`에 기록했다(불일치는 `env_notes.md`에 남긴다).
 
 | 체계 | 서명 B | 공개키 B | 비밀키 B | base64(서명+공개키) B (계산) | 8 KB 헤더 여유 |
 | --- | --- | --- | --- | --- | --- |

@@ -154,13 +154,13 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 ## 7. 현재 상태 (Status)
 
 - [x] **M0-a** 저장소 뼈대 — `README`, `PLAN`, `AGENTS`, `CLAUDE`, `.gitignore`, 5개 디렉터리
-- [ ] **M0** 환경·테스트베드 이식 — 선행편 컨트랙트 이식, Windows 11 + Foundry `forge test` 통과
-- [ ] **M1** PQC 마이크로벤치 — `liboqs`/`pqcrypto` + 순수 파이썬 대체 경로, 지연·바이트 표
+- [x] **M0** 환경·테스트베드 이식 — 선행편 컨트랙트 이식, Windows 11 + Foundry `forge test` 통과
+- [x] **M1** PQC 마이크로벤치 — `dilithium-py` 순수 Python 기본 경로, Falcon 선택적 사전 빌드 wheel, 지연·바이트 표
 - [ ] **M2** x402 402 왕복 + 가스 실측 — V0/V1/V2/V3, Foundry trace 기반 gas
 - [ ] **M3** 경제성·지연 민감도 — 금액 4수준 × 배치 4수준, Wilson CI, `paper/artifacts/` 산출
 - [ ] **M4** 원고 — `paper/draft_en.md`, `paper/summary_ko.md`
 
-측정 결과 원본은 `.gitignore` 정책에 따라 로컬에서만 생성하며, **실행하지 않은 수치는 어느 문서에도 기입하지 않습니다.**
+M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하지 않은 수치는 어느 문서에도 기입하지 않습니다.**
 
 ## 8. English summary
 
