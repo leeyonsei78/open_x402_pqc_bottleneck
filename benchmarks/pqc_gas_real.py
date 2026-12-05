@@ -1,4 +1,4 @@
-"""Extract the gas measured by the vendored ML-DSA KAT verifier test."""
+"""Extract gas measured by the vendored ML-DSA and Falcon KAT tests."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from pathlib import Path
 from benchmarks.common import append_manifest, git_state, utc_now
 
 
-UPSTREAM_COMMIT = "f9f4fe1d84e68304b425e054c273c276fe44ba11"
 VERIFIERS = (
     (
         "ml-dsa-44",
@@ -83,7 +82,7 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
     append_manifest(
         repo_root,
         {
-            "run_id": f"{started_at}-pqc-gas-real-mldsa44",
+            "run_id": f"{started_at}-pqc-gas-real-mldsa44-falcon512",
             "backend": "foundry-zknox-solidity",
             "params": {
                 "tests": [test for _, _, test, _, _ in VERIFIERS],

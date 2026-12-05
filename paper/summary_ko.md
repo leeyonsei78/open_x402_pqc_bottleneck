@@ -18,10 +18,13 @@ Hybrid도 헤더는 0/1,000, 본문은 1,000/1,000이었다.
 바뀌었으므로 [31], 아래 결과를 v2 상호운용성 실측으로 확대 해석하지
 않는다. `402 Payment Required`와 HTTP 필드 의미의 일반 근거는 [9]다.
 
-다만 이 저장소는 Solidity ML-DSA/Falcon 검증기를 구현하지 않았다. 따라서
-V1 gas 결과는 실제 PQC 검증 gas가 아니라 `proxy_workload`다. 이 결과로
-“ML-DSA 검증은 얼마 gas”라고 주장할 수 없다. V2와 V3는 오프체인 검증
-이후의 leaf·Merkle commitment 경계를 실측한 것이다.
+직접 검증 경계도 별도로 측정했다. 유효한 NIST KAT를 사용하는 외부 ZKNOX
+구현 포트에서 ML-DSA-44 검증 호출은 8,330,519 gas, Falcon-512는
+3,896,364 gas였다. 이는 구체적인 Solidity 구현의 `gasleft` 차이이며
+감사 완료·표준화·운영 준비가 된 검증기의 보편적 수치는 아니다. 경제성
+표의 V1은 여전히 `proxy_workload`이고, 이 직접 KAT 수치를 V1/V2/V3
+모델에 섞지 않았다. V2와 V3는 오프체인 검증 이후의 leaf·Merkle
+commitment 경계를 실측한 것이다.
 
 ## 연구 범위와 근거
 
@@ -33,8 +36,11 @@ V1 gas 결과는 실제 PQC 검증 gas가 아니라 `proxy_workload`다. 이 결
 |---|---|---|
 | 서명·키·헤더·calldata 크기 | `paper/artifacts/size_table.csv` | `benchmarks/size_table.py` |
 | keygen/sign/verify 지연 | `paper/artifacts/microbench.csv` | `benchmarks/pqc_bench.py` |
+| 동일 C native 지연 | `paper/artifacts/microbench_native.csv` | `benchmarks/microbench_native.py` |
 | HTTP 402 왕복 | `paper/artifacts/http402.csv` | `simulator/m2_runner.py` |
+| 실제 FastAPI/Node HTTP | `paper/artifacts/http402_live.csv` | `benchmarks/http402_live.py` |
 | V0–V3 gas | `paper/artifacts/gas_table.csv` | `simulator/m2_runner.py` |
+| KAT 기반 PQC 검증 gas | `paper/artifacts/pqc_gas_real.csv` | `benchmarks/pqc_gas_real.py` |
 | 비용·SVR·손익분기 | `paper/artifacts/economics.csv`, `break_even.csv` | `simulator/runner.py` |
 | 지연 통합표·가설·V4 | `latency.csv`, `hypotheses.json`, `v4_assumptions.json` | `simulator/runner.py` |
 
@@ -84,6 +90,20 @@ Sie [26]는 x402가 아닌 IoT 데이터 인증·Merkle root 앵커링을 측정
 구현·인코딩·해시 선택에 따라 값이 달라짐을 보여 주므로, 가스 수치는
 검증기와 calldata 경계를 함께 적어야 한다.
 
+본 저장소의 직접 KAT 측정은 다음과 같다. ML-DSA-44는
+`ZKNOX_full_KAT_verifier`, Falcon-512는 `ZKNOX_full_NIST_KAT_verifier`이며,
+둘 다 검증 호출 내부의 `gasleft` 차이다.
+
+| 체계 | 유효 KAT | 검증 gas | 성격 |
+|---|---|---:|---|
+| ML-DSA-44 | true | 8,330,519 | 본 저장소 측정, 외부 구현 포트 |
+| Falcon-512 | true | 3,896,364 | 본 저장소 측정, 외부 구현 포트 |
+
+따라서 ML-DSA-44 직접 검증 gas는 본 저장소 V0 `ecrecover` 호출
+26,993 gas의 308.6177527507131배다. 이 수치는 V1
+`proxy_workload`와 분리된 별도 artifact이며, 구현·KAT·gas 범위를
+명시하지 않은 보편적 “PQC gas” 상수로 해석하지 않는다.
+
 배치 서명 [29]과 naysayer proof [30]은 V2/V3의 “온체인 비용 절감과
 facilitator·이의제기 신뢰의 교환”을 뒷받침한다. x402 공격·에이전트
 지출 연구 [32-35]는 본 연구의 서명 크기·가스·경제성 측정과 상보적이며,
@@ -129,6 +149,24 @@ p50은 655 B, p95는 659 B, 최대는 663 B였다.
 Falcon의 HTTP 지연은 `native`, ML-DSA와 Hybrid는 `python` 백엔드다.
 따라서 백엔드가 다른 행의 지연을 알고리즘 우열로 비교하지 않았다.
 
+### 실제 HTTP 서버 재현
+
+`http402_live.csv`는 FastAPI/Uvicorn과 Docker Node.js 서버에 실제 HTTP
+요청을 각각 1,000회 보낸 결과다. FastAPI는 signer verification을 켰고,
+Node 행은 HTTP parser/431 동작을 분리해 측정했다.
+
+| 서버 | 체계 | 전송 | 성공 | 실제 431 | T2 p50/p95 µs |
+|---|---|---|---:|---:|---:|
+| FastAPI/Uvicorn | ML-DSA-65 | header | 0/1,000 | 1,000/1,000 | 499.100000 / 899.950000 |
+| FastAPI/Uvicorn | ML-DSA-65 | body | 1,000/1,000 | 0/1,000 | 11,439.150000 / 19,858.740000 |
+| FastAPI/Uvicorn | ML-DSA-65 | header-fallback | 1,000/1,000 | 1,000/1,000 | 17,063.700000 / 37,088.770000 |
+| FastAPI/Uvicorn | Falcon-512 | body | 1,000/1,000 | 0/1,000 | 414.850000 / 601.715000 |
+| Node.js/http | ML-DSA-65 | header | 0/1,000 | 1,000/1,000 | 1,336.600000 / 2,424.030000 |
+| Node.js/http | ML-DSA-65 | body | 1,000/1,000 | 0/1,000 | 1,003.200000 / 1,489.450000 |
+
+FastAPI의 header-fallback은 실패한 헤더 요청 뒤 body 재시도를 포함한다.
+따라서 최종 성공률과 실제 431 횟수를 별도 열로 기록했다.
+
 ### 서명 연산 지연
 
 `microbench.csv`의 주요 p50/p95는 다음과 같다. 모든 행의 표본 수는
@@ -151,6 +189,28 @@ Falcon의 HTTP 지연은 `native`, ML-DSA와 Hybrid는 `python` 백엔드다.
 Falcon의 `native`와 ML-DSA의 `python`은 구현 백엔드가 다르므로, H4의
 지연 부분은 판정 불충분이다. 크기 부분만 비교 가능하다.
 
+동일 C 프로세스 통제 실험도 별도로 수행했다. ECDSA는 OpenSSL 3.0 C API,
+ML-DSA/Falcon은 liboqs 0.14.0 C API를 사용했으며, 아래는
+`microbench_native.csv`의 원본 행이다.
+
+| 체계 | 연산 | 구현 | 평균 µs | p50 µs | p95 µs | 검증 성공 |
+|---|---|---|---:|---:|---:|---:|
+| ECDSA-secp256k1 | keygen | OpenSSL 3.0 C | 407.231560 | 378.681500 | 610.747300 | — |
+| ECDSA-secp256k1 | sign | OpenSSL 3.0 C | 398.465989 | 345.864000 | 614.365550 | — |
+| ECDSA-secp256k1 | verify | OpenSSL 3.0 C | 379.198133 | 355.140000 | 541.914950 | 1,000 |
+| ML-DSA-44 | keygen | liboqs 0.14.0 C | 30.563636 | 26.286500 | 45.212950 | — |
+| ML-DSA-44 | sign | liboqs 0.14.0 C | 79.037657 | 59.993000 | 191.837500 | — |
+| ML-DSA-44 | verify | liboqs 0.14.0 C | 24.787241 | 23.069000 | 41.625400 | 1,000 |
+| ML-DSA-65 | keygen | liboqs 0.14.0 C | 45.037557 | 35.794000 | 71.118400 | — |
+| ML-DSA-65 | sign | liboqs 0.14.0 C | 119.786527 | 91.615000 | 292.689700 | — |
+| ML-DSA-65 | verify | liboqs 0.14.0 C | 45.903465 | 38.367000 | 71.056400 | 1,000 |
+| Falcon-512 | keygen | liboqs 0.14.0 C | 6,350.437236 | 5,741.815500 | 10,628.694550 | — |
+| Falcon-512 | sign | liboqs 0.14.0 C | 245.981095 | 220.377500 | 329.838850 | — |
+| Falcon-512 | verify | liboqs 0.14.0 C | 52.452698 | 47.550000 | 70.756350 | 1,000 |
+
+이 표는 Python 구현과 섞은 순위표가 아니며, C 백엔드 간 재현성·검증 성공
+확인용이다.
+
 ## Gas 결과와 한계
 
 | 변형 | 체계 | N | 검증 gas p50 | 정산 gas p50 | calldata B | 모드 |
@@ -168,6 +228,16 @@ Falcon의 `native`와 ML-DSA의 `python`은 구현 백엔드가 다르므로, H4
 전체 체계·배치의 p05/p50/p95는 `paper/artifacts/gas_table.csv`에 있다.
 V1은 실제 ML-DSA/Falcon 검증기가 아니므로 위 V1 값을 PQC 검증 gas로
 읽으면 안 된다.
+
+반면 유효 KAT를 통과한 직접 검증 호출은 별도 artifact에 기록했다.
+
+| 체계 | 검증 모드 | 내부 검증 gas | KAT |
+|---|---|---:|---|
+| ML-DSA-44 | ZKNOX full KAT verifier | 8,330,519 | true |
+| Falcon-512 | ZKNOX full NIST KAT verifier | 3,896,364 | true |
+
+이는 감사·표준화된 운영 검증기의 보편적 gas가 아니라 해당 외부 구현
+포트의 측정값이다. V1 경제성 모델은 계속 `proxy_workload`를 사용한다.
 
 V2 leaf commitment의 정산 행은 46,097 gas였다. ML-DSA-65 V3의 N=100
 배치 gas basis는 81,983 gas이고, `economics.csv`의 유효 건당 gas는
@@ -215,12 +285,15 @@ V1 행은 proxy workload이므로 이 표의 V1을 실제 PQC verifier 비용으
 | 가설 | 판정 | 핵심 근거 |
 |---|---|---|
 | H1 헤더 병목 | supported | ML-DSA-65 헤더 9,745 B, 한계 8,192 B |
-| H2 실제 PQC 검증 gas가 매우 큼 | insufficient | V1은 `proxy_workload`; ratio 3.3278998258807837은 실제 PQC gas 증거가 아님 |
+| H2 실제 PQC 검증 gas가 매우 큼 | rejected | ML-DSA-44 직접 KAT 8,330,519 gas, V0 대비 308.6177527507131배; 저장 기준 1,000배에는 미달 |
 | H3 N=100 배치 완화 | supported | V3/V1 ratio 0.009126461093175999; ML-DSA-65 V3 N=100의 `$0.10` SVR 0.000245949 |
 | H4 Falcon이 지연·크기 모두 유리 | `supported_bytes_insufficient_latency` | Falcon 서명 655 B, ML-DSA-65 3,309 B; 백엔드가 다름 |
 | H5 헤더 실패·본문 우회 성공 | supported | ML-DSA-65 헤더 초과 1,000회, 본문 성공 1,000회 |
 
-H2와 H4를 억지로 긍정 판정하지 않은 것이 이 연구의 핵심 정직성이다.
+H2는 실제 KAT 검증기를 측정했지만, 사전에 정한 1,000배 기준에는
+미달했기 때문에 `rejected`다. 이는 직접 PQC 검증이 싸다는 뜻이 아니며,
+V1 proxy와 직접 KAT 결과를 분리한 판정이다. H4의 지연 부분도 백엔드가
+다르므로 알고리즘 우열로 해석하지 않았다.
 
 ## V4 프리컴파일 가정
 
@@ -242,8 +315,9 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
 
 - ML-DSA-65와 Hybrid는 현재 측정된 헤더 한계를 넘으므로 body 또는
   명시적 fallback transport가 필요하다.
-- V1의 실제 PQC gas는 아직 미측정이다. Solidity 자체 암호 구현으로
-  숫자를 채우지 않고, 검증된 구현이 생길 때 다시 측정해야 한다.
+- 직접 ML-DSA-44/Falcon-512 KAT 검증 gas는 측정했지만, 외부 구현 포트이고
+  감사·표준화된 운영 검증기 수치는 아니다. V1 경제성은 여전히
+  `proxy_workload`다.
 - V2/V3는 온체인 gas를 줄이는 대신 facilitator 신뢰·감사·이의제기
   설계가 필요하다.
 - `$0.01`과 `phi=0.01`에서 현재 측정된 commitment 경로는 N=50 V3가
@@ -253,20 +327,23 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
 
 ## 한계와 미실행 항목
 
-1. V1은 실제 ML-DSA/Falcon/hybrid verifier가 아니라 proxy workload다.
-2. Falcon은 native, ML-DSA는 python이므로 지연의 직접 비교는 금지한다.
-3. V0의 N>1 economics는 측정이 아니라 `extrapolated`다.
-4. V4는 전부 assumption이며 측정값이 아니다.
-5. Anvil local EVM은 public chain의 확정 지연과 L2 data fee를 측정하지
+1. 직접 KAT gas는 vendored·experimental·unaudited Solidity 포트의
+   측정이며, V1은 실제 verifier가 아닌 proxy workload다.
+2. ML-DSA-65와 Hybrid의 직접 Solidity verifier gas는 아직 측정하지 않았다.
+3. Falcon은 native, ML-DSA는 python이므로 Python 지연과의 직접 비교는
+   금지한다. 동일 C 계층 측정은 별도 artifact로 분리했다.
+4. V0의 N>1 economics는 측정이 아니라 `extrapolated`다.
+5. V4는 전부 assumption이며 측정값이 아니다.
+6. Anvil local EVM은 public chain의 확정 지연과 L2 data fee를 측정하지
    않는다.
-6. 모든 요청·원장·토큰은 합성 데이터이며 실계정·실자금·개인정보를
+7. 모든 요청·원장·토큰은 합성 데이터이며 실계정·실자금·개인정보를
    사용하지 않는다.
-7. ERC-1271은 인터페이스 표준일 뿐이며, 특정 USDC 배포의 승인자 수용
+8. ERC-1271은 인터페이스 표준일 뿐이며, 특정 USDC 배포의 승인자 수용
    여부는 이 연구에서 확정하지 않는다.
-8. 외부 문헌·표준 서지는 `paper/references_verified.md`의 38편을
+9. 외부 문헌·표준 서지는 `paper/references_verified.md`의 38편을
    원문 대조해 반영했다. 따라서 이 요약과 영문 원고의 문헌
-   미확인 표기는 해소되었지만, 실제 PQC verifier gas·동일 백엔드 지연·
-   public chain/L2 fee라는 **실험 TODO**는 남아 있다.
+    미확인 표기는 해소되었지만, 감사된 운영용 verifier·동일 백엔드
+    Python 지연·public chain/L2 fee라는 **실험 TODO**는 남아 있다.
 
 ## 검증 문헌 색인
 

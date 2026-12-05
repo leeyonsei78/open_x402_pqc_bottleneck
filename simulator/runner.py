@@ -984,6 +984,7 @@ def run(
                     "paper/artifacts/size_table.csv",
                     "paper/artifacts/microbench.csv",
                     "paper/artifacts/http402.csv",
+                    "paper/artifacts/pqc_gas_real.csv",
                 ],
                 "row_counts": {
                     "economics": len(economics_rows),

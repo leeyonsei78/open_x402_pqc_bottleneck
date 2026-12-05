@@ -22,12 +22,14 @@ requests had 0 successful requests out of 1,000 and a header-exceedance rate of
 1.000000, while the body path had 1,000 successful requests out of 1,000.
 
 The local EVM V0 settlement row records 26,993 gas for the isolated ECDSA
-verification call and 107,194 gas for settlement. V1 rows are **not PQC
-verification measurements**: they are explicitly labelled `proxy_workload`.
-Therefore, the experiment cannot establish the actual gas cost of ML-DSA or
-Falcon verification. V2 leaf commitment records 46,097 settlement gas, and
-V3 ML-DSA-65 at `N=100` records 81,983 batch gas, or 819.83 effective gas per
-payment in the economics model. At the supplied model parameters
+verification call and 107,194 gas for settlement. A separate KAT-based
+Solidity measurement records 8,330,519 gas for ML-DSA-44 verification and
+3,896,364 gas for Falcon-512 verification. These are direct verifier-call
+measurements from vendored, experimental, unaudited implementations; they are
+not the `proxy_workload` rows used for the V1/V2/V3 economics table. V2 leaf
+commitment records 46,097 settlement gas, and V3 ML-DSA-65 at `N=100` records
+81,983 batch gas, or 819.83 effective gas per payment in the economics model.
+At the supplied model parameters
 (`p_gas=0.01` gwei and `P_ETH=$3,000`), the best available measured path reaches
 the 1% fee-to-value target for a `$0.01` payment at `N=50` for all four PQC
 schemes, using V3.
@@ -39,12 +41,12 @@ rates in this paper are v1-style measurements, not a claim of v2 wire
 interoperability.
 
 The results support a practical conclusion but not an unconditional security
-or gas claim: PQC authorization creates a transport bottleneck before the
-on-chain design can be evaluated as a real PQC verifier, while off-chain PQC
-verification plus commitment reduces the measured on-chain burden. Falcon and
-ML-DSA latency must not be compared across the reported native and Python
-backends. V4 precompile results are counterfactual assumptions, not
-measurements.
+or production-verifier claim: PQC authorization creates a transport
+bottleneck, and the measured direct KAT verifiers are millions of gas in this
+experimental Solidity setting. Off-chain PQC verification plus commitment
+reduces the measured on-chain burden. Falcon and ML-DSA latency must not be
+compared across the reported native and Python backends. V4 precompile results
+are counterfactual assumptions, not measurements.
 
 **Keywords:** x402, post-quantum cryptography, ML-DSA, Falcon, ECDSA,
 micropayments, EVM gas, Merkle commitment, fee-to-value ratio
@@ -72,27 +74,29 @@ The study follows the four bottlenecks fixed in `PLAN.md`:
    semantics follow [9], while the 8,192-byte local boundary is motivated by
    the nginx default documented in [13] and is not a universal proxy limit;
 2. **Latency:** key generation, signing, verification, and HTTP round trip;
-3. **Gas:** the ECDSA baseline, a labelled V1 workload boundary, leaf
-   commitment, and Merkle inclusion, interpreted with the calldata-cost
-   context of [19];
+3. **Gas:** the ECDSA baseline, KAT-based ML-DSA/Falcon verifier calls, the
+   labelled V1 workload boundary, leaf commitment, and Merkle inclusion,
+   interpreted with the calldata-cost context of [19];
 4. **Economics:** on-chain cost, settlement-value ratio (SVR), and the
    payment or batch size needed to reach a fee threshold.
 
-The central result is deliberately qualified. This repository does not contain
-a verified Solidity ML-DSA or Falcon verifier. Writing one would violate the
-project rule against implementing new cryptography. Accordingly, V1 is a
-calibrated Solidity **proxy workload** that exposes the bytes and a hash-loop
-workload; it is not an ML-DSA/Falcon verification result. V2 and V3 measure
-commitment and inclusion boundaries, not the cryptographic verification that
-precedes them off-chain.
+The central result is deliberately qualified. The repository now includes
+KAT-based ports of external ZKNOX ML-DSA-44 and Falcon-512 Solidity
+implementations, and measures their direct verifier-call gas. They are
+experimental, unaudited ports rather than a claim of a production-ready or
+standardized verifier. The V1 economics arm remains a calibrated Solidity
+**proxy workload** that exposes the bytes and a hash-loop workload; it must not
+be substituted with the direct KAT gas rows. V2 and V3 measure commitment and
+inclusion boundaries, not the cryptographic verification that precedes them
+off-chain.
 
 The contributions of this draft are:
 
 - a reproducible comparison of measured wire footprints for five schemes;
 - a local HTTP 402 header/body experiment with Wilson intervals for success and
   header exceedance;
-- local Anvil gas measurements for V0, V1's explicitly labelled proxy
-  boundary, V2, and V3;
+- local Anvil gas measurements for V0, direct KAT-based ML-DSA/Falcon
+  verifier calls, V1's explicitly labelled proxy boundary, V2, and V3;
 - an economics model that preserves measured rows and marks unmeasured
   batching as `extrapolated`;
 - a claim audit that separates measured results, backend-confounded latency,
@@ -201,8 +205,11 @@ The numerical evidence is restricted to committed artifacts:
 |---|---|---|
 | Size and wire accounting | `paper/artifacts/size_table.csv` | `benchmarks/size_table.py` |
 | Keygen/sign/verify timing | `paper/artifacts/microbench.csv` | `benchmarks/pqc_bench.py` |
+| Same-process C-native timing | `paper/artifacts/microbench_native.csv` | `benchmarks/microbench_native.py` |
 | HTTP 402 transport | `paper/artifacts/http402.csv` | `simulator/m2_runner.py` |
+| Live HTTP replication | `paper/artifacts/http402_live.csv` | `benchmarks/http402_live.py` |
 | V0–V3 gas | `paper/artifacts/gas_table.csv` | `simulator/m2_runner.py` |
+| KAT verifier gas | `paper/artifacts/pqc_gas_real.csv` | `benchmarks/pqc_gas_real.py` |
 | Economics | `paper/artifacts/economics.csv` | `simulator/runner.py` |
 | Break-even | `paper/artifacts/break_even.csv` | `simulator/runner.py` |
 | Latency summary | `paper/artifacts/latency.csv` | `simulator/runner.py` |
@@ -265,6 +272,34 @@ values explain the observed header failures. For ML-DSA-65, the Wilson
 header exceedance was `[0.996173, 1.000000]`. The corresponding hybrid
 intervals are the same because the counts are the same.
 
+### 4.3.1 Live-server replication
+
+To check that the in-process result was not an artifact of
+`http.server`, the same payment fixtures were sent to a real FastAPI/Uvicorn
+server with signer verification enabled and to a Dockerized Node.js HTTP
+server with an 8,192-byte parser limit. `T1` is the unauthenticated request
+that returns 402; `T2` is the paid request, including the failed header
+attempt and body retry for `header-fallback`. Each row contains 1,000 samples,
+and the live runner also records the actual 431 count separately from the
+final fallback status.
+
+| Server | Scheme | Transport | T1 p50/p95 µs | T2 success | Header 431 | T2 p50/p95 µs |
+|---|---|---|---:|---:|---:|---:|
+| FastAPI/Uvicorn | ECDSA-secp256k1 | body | 629.000000 / 1,016.565000 | 1,000/1,000 | 0/1,000 | 8,662.800000 / 12,117.850000 |
+| FastAPI/Uvicorn | ML-DSA-44 | body | 563.800000 / 953.340000 | 1,000/1,000 | 0/1,000 | 8,649.400000 / 12,507.750000 |
+| FastAPI/Uvicorn | ML-DSA-65 | header | 1,129.350000 / 21,999.065000 | 0/1,000 | 1,000/1,000 | 499.100000 / 899.950000 |
+| FastAPI/Uvicorn | ML-DSA-65 | header-fallback | 635.900000 / 984.650000 | 1,000/1,000 | 1,000/1,000 | 17,063.700000 / 37,088.770000 |
+| FastAPI/Uvicorn | ML-DSA-65 | body | 565.350000 / 937.930000 | 1,000/1,000 | 0/1,000 | 11,439.150000 / 19,858.740000 |
+| FastAPI/Uvicorn | Falcon-512 | body | 296.350000 / 421.330000 | 1,000/1,000 | 0/1,000 | 414.850000 / 601.715000 |
+| FastAPI/Uvicorn | Hybrid | header-fallback | 649.850000 / 925.785000 | 1,000/1,000 | 1,000/1,000 | 22,561.500000 / 44,135.780000 |
+| Node.js/http (Docker) | ML-DSA-65 | header | 1,952.500000 / 4,393.520000 | 0/1,000 | 1,000/1,000 | 1,336.600000 / 2,424.030000 |
+| Node.js/http (Docker) | ML-DSA-65 | body | 816.500000 / 1,209.015000 | 1,000/1,000 | 0/1,000 | 1,003.200000 / 1,489.450000 |
+
+**Source:** `paper/artifacts/http402_live.csv`. FastAPI rows use
+`verification_mode=signer_verify`; Node rows use
+`verification_mode=transport_only`, so the Node server is evidence about
+HTTP parser behavior rather than PQC verification latency.
+
 ### 4.4 Latency
 
 The M1 microbenchmark results are reproduced below. Each row has 1,000
@@ -294,6 +329,34 @@ backend. In accordance with the experiment protocol, this draft does **not**
 interpret the much smaller Falcon latency as an algorithm-only effect. The
 latency table reports implementation/backend observations, not a
 cross-backend ranking.
+
+### 4.4.1 Matched C-native benchmark
+
+As a backend-control check, a single Linux C executable measured OpenSSL
+secp256k1 ECDSA and liboqs 0.14.0 ML-DSA/Falcon through C APIs in the same
+Docker process. These rows are copied from the separate artifact and are not
+combined with the Python timings above.
+
+| Scheme | C implementation | Operation | Mean µs | SD µs | p50 µs | p95 µs | Verify OK |
+|---|---|---|---:|---:|---:|---:|---:|
+| ECDSA-secp256k1 | OpenSSL 3.0 C API | keygen | 407.231560 | 150.681838 | 378.681500 | 610.747300 | — |
+| ECDSA-secp256k1 | OpenSSL 3.0 C API | sign | 398.465989 | 137.932167 | 345.864000 | 614.365550 | — |
+| ECDSA-secp256k1 | OpenSSL 3.0 C API | verify | 379.198133 | 112.157161 | 355.140000 | 541.914950 | 1,000 |
+| ML-DSA-44 | liboqs 0.14.0 C API | keygen | 30.563636 | 17.443470 | 26.286500 | 45.212950 | — |
+| ML-DSA-44 | liboqs 0.14.0 C API | sign | 79.037657 | 58.033018 | 59.993000 | 191.837500 | — |
+| ML-DSA-44 | liboqs 0.14.0 C API | verify | 24.787241 | 7.110956 | 23.069000 | 41.625400 | 1,000 |
+| ML-DSA-65 | liboqs 0.14.0 C API | keygen | 45.037557 | 15.893305 | 35.794000 | 71.118400 | — |
+| ML-DSA-65 | liboqs 0.14.0 C API | sign | 119.786527 | 85.786395 | 91.615000 | 292.689700 | — |
+| ML-DSA-65 | liboqs 0.14.0 C API | verify | 45.903465 | 18.207227 | 38.367000 | 71.056400 | 1,000 |
+| Falcon-512 | liboqs 0.14.0 C API | keygen | 6,350.437236 | 2,269.024889 | 5,741.815500 | 10,628.694550 | — |
+| Falcon-512 | liboqs 0.14.0 C API | sign | 245.981095 | 154.222458 | 220.377500 | 329.838850 | — |
+| Falcon-512 | liboqs 0.14.0 C API | verify | 52.452698 | 27.238528 | 47.550000 | 70.756350 | 1,000 |
+
+**Source:** `paper/artifacts/microbench_native.csv`; generated by
+`benchmarks/microbench_native.py` from liboqs commit
+`94b421ebb82405c843dba4e9aa521a56ee5a333d`. Falcon signatures are variable
+length; the artifact records the observed serialized length rather than
+turning it into a fixed parameter.
 
 ## 5. Results
 
@@ -369,7 +432,29 @@ supports an architectural comparison between direct on-chain workload and
 commitment boundaries, but not a claim that the proxy gas is the gas of any
 standardized PQC verifier.
 
-### 5.3.1 Comparison with Sie (2026) and other PQC gas studies
+### 5.3.1 Direct KAT verifier measurements
+
+The repository also measures two direct cryptographic verifier calls using
+vendored ZKNOX implementations and valid NIST KAT vectors. The scope is the
+`gasleft` delta inside the verifier call, not the complete test transaction.
+The implementations are experimental and unaudited; the rows are therefore
+evidence about these concrete Solidity implementations, not a universal gas
+constant for ML-DSA or Falcon.
+
+| Scheme | Parameter set | Gas used | Verification mode | Valid KAT |
+|---|---|---:|---|---:|
+| ML-DSA-44 | ML-DSA-44 | 8,330,519 | ZKNOX full KAT verifier | true |
+| Falcon-512 | Falcon-512 | 3,896,364 | ZKNOX full NIST KAT verifier | true |
+
+**Source:** `paper/artifacts/pqc_gas_real.csv`, generated by
+`benchmarks/pqc_gas_real.py`. The ML-DSA source is pinned to
+`f9f4fe1d84e68304b425e054c273c276fe44ba11`; the Falcon source is pinned to
+`5d60fa17f98fc1ca5f1791d9145c5d81a18b6152`. Relative to the measured V0
+`ecrecover` call of 26,993 gas, the ML-DSA-44 row is 308.6177527507131 times
+larger. This direct result is separate from the V1 proxy rows and is not
+inserted into the V1/V2/V3 economics table.
+
+### 5.3.2 Comparison with Sie (2026) and other PQC gas studies
 
 Sie [26] is the closest external comparison, but it measures a different
 application boundary: IoT data authentication and Merkle-root anchoring rather
@@ -461,15 +546,18 @@ The hypothesis decisions are copied from
 | ID | Artifact verdict | Evidence | Interpretation |
 |---|---|---|---|
 | H1 | supported | ML-DSA-65 header `9,745` B versus limit `8,192` B | The measured header exceeds the configured limit. |
-| H2 | insufficient | V1/V0 verification ratio `3.3278998258807837`; V1 mode `proxy_workload` | The proxy cannot confirm or reject actual PQC gas. |
+| H2 | rejected | Direct ML-DSA-44 KAT gas `8,330,519`, or `308.6177527507131` times the V0 verifier call | The measured direct verifier is very costly, but it does not meet the stored `10^3`-times threshold. |
 | H3 | supported | V3 N=100 to V1 ratio `0.009126461093175999`; ML-DSA-65 V3 N=100 SVR at `$0.10` is `0.000245949` | The measured commitment path meets the stored criterion under the supplied model. |
 | H4 | supported_bytes_insufficient_latency | Falcon signature `655` B versus ML-DSA-65 `3,309` B; same latency backend false | Byte evidence supports the size part; latency is not identified across backends. |
 | H5 | supported | ML-DSA-65 header exceedance `1,000`; body successes `1,000` | Header failure and body recovery are both observed. |
 
-The H2 status is intentionally not upgraded to “supported” merely because the
-proxy produces a larger number than V0. The proxy is a workload boundary, not
-a cryptographic verifier. Similarly, H4 is not presented as a Falcon latency
-win because its latency backend is `native` while ML-DSA-65 is `python`.
+H2 is evaluated against the direct KAT measurement rather than the V1 proxy:
+the measured ML-DSA-44 verifier is millions of gas, but the artifact's
+predefined `10^3`-times criterion is not met. The result is therefore
+`rejected`, not evidence that direct PQC verification is inexpensive. The
+proxy remains a separate economics boundary. Similarly, H4 is not presented
+as a Falcon latency win because its latency backend is `native` while ML-DSA-65
+is `python`.
 
 ## 7. Discussion
 
@@ -526,8 +614,10 @@ does not claim that the local facilitator is production-ready.
 
 ## 8. Limitations and threats to validity
 
-1. **V1 cryptographic validity:** V1 is `proxy_workload`; it is not ML-DSA,
-   Falcon, or hybrid verification. H2 is therefore `insufficient`.
+1. **Verifier implementation status:** the direct ML-DSA/Falcon KAT rows use
+   vendored, experimental, unaudited Solidity ports. They are concrete gas
+   measurements, not a standardized or production-verifier claim; V1 remains
+   `proxy_workload`.
 2. **Backend confounding:** Falcon uses `native`, while ML-DSA and the hybrid
    use `python`. Latency across those backend labels is not an algorithm-only
    comparison.
@@ -558,8 +648,11 @@ copied from the following committed artifacts:
 
 - `paper/artifacts/size_table.csv`
 - `paper/artifacts/microbench.csv`
+- `paper/artifacts/microbench_native.csv`
 - `paper/artifacts/http402.csv`
+- `paper/artifacts/http402_live.csv`
 - `paper/artifacts/gas_table.csv`
+- `paper/artifacts/pqc_gas_real.csv`
 - `paper/artifacts/economics.csv`
 - `paper/artifacts/break_even.csv`
 - `paper/artifacts/latency.csv`
@@ -568,12 +661,14 @@ copied from the following committed artifacts:
 - `paper/artifacts/fig_fee_to_value.svg`
 - `paper/artifacts/fig_latency.svg`
 
-The figure sources are generated by `simulator/runner.py`. The gas and HTTP
-source tables are generated by `simulator/m2_runner.py`; the size and
-microbenchmark tables are generated by `benchmarks/size_table.py` and
-`benchmarks/pqc_bench.py`. Values in the manuscript are rounded only where the
-source table already supplies a displayed decimal representation; the
-artifact remains authoritative.
+The figure sources are generated by `simulator/runner.py`. The gas and
+in-process HTTP source tables are generated by `simulator/m2_runner.py`; the
+live HTTP, native C, and direct KAT gas artifacts are generated by
+`benchmarks/http402_live.py`, `benchmarks/microbench_native.py`, and
+`benchmarks/pqc_gas_real.py`. The size and Python microbenchmark tables are
+generated by `benchmarks/size_table.py` and `benchmarks/pqc_bench.py`. Values
+in the manuscript are rounded only where the source table already supplies a
+displayed decimal representation; the artifact remains authoritative.
 
 ## 10. Conclusion
 
@@ -648,8 +743,10 @@ added to the repository's measurement artifacts.
 
 ## Appendix A. Claims that remain unresolved
 
-- Actual ML-DSA, Falcon, and hybrid Solidity verification gas:
-  `TODO(measure)`; V1 is only `proxy_workload`.
+- Direct ML-DSA-44 and Falcon-512 Solidity verification gas is measured in
+  `pqc_gas_real.csv` using valid KATs. Production-grade audited verification,
+  plus direct ML-DSA-65 and hybrid verifier measurements, remains
+  `TODO(measure)`; V1 economics remains `proxy_workload`.
 - Cross-backend latency comparison:
   `TODO(measure)` with matched implementations; current H4 explicitly records
   the backend mismatch.
