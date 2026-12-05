@@ -45,6 +45,7 @@ leaf·Merkle commitment 경계를 실측한 것이다.
 | KAT 기반 PQC 검증 gas | `paper/artifacts/pqc_gas_real.csv` | `benchmarks/pqc_gas_real.py` |
 | 검증기 provenance | `paper/artifacts/pqc_verifier_provenance.json` | `benchmarks/pqc_gas_real.py` |
 | 선행연구 비교표 | `paper/artifacts/related_work_matrix.csv` | `paper/scripts/related_work_matrix.py` |
+| evidence 정합성 audit | 커밋 파일·측정 재생성 없음 | `paper/scripts/audit_artifacts.py` |
 | 비용·SVR·손익분기 | `paper/artifacts/economics.csv`, `break_even.csv` | `simulator/runner.py` |
 | 지연 통합표·가설·V4 | `latency.csv`, `hypotheses.json`, `v4_assumptions.json` | `simulator/runner.py` |
 
@@ -111,7 +112,9 @@ public-key 변조 음성 테스트 3개도 통과했다. 이 수치는 V1
 
 배치 서명 [29]과 naysayer proof [30]은 V2/V3의 “온체인 비용 절감과
 facilitator·이의제기 신뢰의 교환”을 뒷받침한다. x402 공격·에이전트
-지출 연구 [32-35]는 본 연구의 서명 크기·가스·경제성 측정과 상보적이며,
+지출·facilitator 보안 연구 [32-35, 39]는 본 연구의 서명 크기·가스·경제성
+측정과 상보적이며, 블록체인 일반 PQ/hybrid 비교 [40]는 x402 HTTP와
+Solidity verifier 경계를 측정하지 않았다는 점에서 연구 범위가 다르다.
 초소액 결제의 채택 장벽은 Odlyzko [36]의 고전적 논의와 연결된다.
 이더리움 PQC 전환 논의 [37, 38]는 D2/계정 추상화 대안의 배경이지만
 프로토콜 표준 자체는 아니다.
@@ -367,7 +370,7 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
    사용하지 않는다.
 8. ERC-1271은 인터페이스 표준일 뿐이며, 특정 USDC 배포의 승인자 수용
    여부는 이 연구에서 확정하지 않는다.
-9. 외부 문헌·표준 서지는 `paper/references_verified.md`의 38편을
+9. 외부 문헌·표준 서지는 `paper/references_verified.md`의 40편을
    원문 대조해 반영했다. 따라서 이 요약과 영문 원고의 문헌
     미확인 표기는 해소되었지만, 감사된 운영용 verifier·동일 백엔드
     Python 지연·public chain/L2 fee라는 **실험 TODO**는 남아 있다.
@@ -375,7 +378,7 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
 ## 검증 문헌 색인
 
 영문 원고의 References와 `paper/references_verified.md`가 정식 서지와
-URL을 제공한다. 이 요약에서 사용한 38개 키는 다음과 같다.
+URL을 제공한다. 이 요약에서 사용한 40개 키는 다음과 같다.
 
 1. NIST FIPS 204 (ML-DSA)
 2. NIST FIPS 205 (SLH-DSA)
@@ -415,3 +418,5 @@ URL을 제공한다. 이 요약에서 사용한 38개 키는 다음과 같다.
 36. Odlyzko, The Case Against Micropayments
 37. WizardOfMenlo, post-quantum ETH tasklist
 38. asanso, Account Abstraction and post-quantum Ethereum
+39. Wang et al., USENIX Security 2026 x402 facilitator security
+40. Mikhaiel & Ghadafi, blockchain PQ/hybrid signature comparison

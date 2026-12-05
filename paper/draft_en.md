@@ -2,9 +2,10 @@
 
 **Author:** Jongjae Lee  
 **Affiliation:** Yonsei University, AI FinTech doctoral program  
-**Status:** M5 evidence-hardened draft; repository measurements are copied from
-`paper/artifacts/`, model values are labelled as assumptions, and the 38-item
-bibliography was checked against `paper/references_verified.md` on 2026-12-05.
+**Status:** M6 literature-refreshed draft; repository measurements are copied
+from `paper/artifacts/`, model values are labelled as assumptions, and the
+40-item bibliography was checked against `paper/references_verified.md` on
+2026-12-05.
 
 ## Abstract
 
@@ -161,12 +162,14 @@ et al. [28]. They measure different verifier implementations, data formats,
 and execution boundaries; the comparison with Sie is made explicitly in
 Section 5.3.1 rather than treating the present V1 proxy as a PQC verifier.
 Batch-signature and optimistic/naysayer work motivates the commitment trust
-trade-off in V2/V3 [29, 30]. x402 security and agent-payment studies [32-35]
-address attacks, spending behavior, or authorization policy rather than the
-full signature-size/gas/economics chain measured here. Odlyzko's classic
-micropayment analysis [36] provides the broader adoption context, while
-Ethereum Research discussions [37, 38] motivate account-abstraction
-alternatives without being protocol standards.
+trade-off in V2/V3 [29, 30]. x402 security and agent-payment studies [32-35, 39]
+address attacks, spending behavior, facilitator correctness, or authorization
+policy rather than the full signature-size/gas/economics chain measured here.
+The cross-chain comparison in [40] evaluates signature size, timing, and ledger
+growth but does not measure x402 HTTP transport or Solidity verifier gas.
+Odlyzko's classic micropayment analysis [36] provides the broader adoption
+context, while Ethereum Research discussions [37, 38] motivate
+account-abstraction alternatives without being protocol standards.
 
 ## 3. Cost model
 
@@ -206,6 +209,7 @@ The numerical evidence is restricted to committed artifacts:
 | KAT verifier gas | `paper/artifacts/pqc_gas_real.csv` | `benchmarks/pqc_gas_real.py` |
 | Verifier provenance | `paper/artifacts/pqc_verifier_provenance.json` | `benchmarks/pqc_gas_real.py` |
 | Related-work comparison | `paper/artifacts/related_work_matrix.csv` | `paper/scripts/related_work_matrix.py` |
+| Evidence consistency audit | committed files, no regenerated measurements | `paper/scripts/audit_artifacts.py` |
 | Economics | `paper/artifacts/economics.csv` | `simulator/runner.py` |
 | Break-even | `paper/artifacts/break_even.csv` | `simulator/runner.py` |
 | Latency summary | `paper/artifacts/latency.csv` | `simulator/runner.py` |
@@ -743,7 +747,7 @@ dispute mechanism.
 
 ## References
 
-The entries below are the 38 references verified in
+The entries below are the 40 references verified in
 `paper/references_verified.md` (2026-12-05). Reference-reported gas and
 performance values are labelled as external results in the text; they are not
 added to the repository's measurement artifacts.
@@ -786,6 +790,8 @@ added to the repository's measurement artifacts.
 36. Odlyzko, A. (2003). The Case Against Micropayments. In *Financial Cryptography (FC 2003)*, LNCS 2742, 77–83. Springer. https://doi.org/10.1007/978-3-540-45126-6_6
 37. WizardOfMenlo. (2024-12-19). *Tasklist for post-quantum ETH*. Ethereum Research. https://ethresear.ch/t/tasklist-for-post-quantum-eth/21296
 38. asanso (Nomadu27). (2025-02-18). *The road to Post-Quantum Ethereum transaction is paved with Account Abstraction (AA)*. Ethereum Research. https://ethresear.ch/t/the-road-to-post-quantum-ethereum-transaction-is-paved-with-account-abstraction-aa/21783
+39. Wang, Q., Yang, Y., Chen, Y., Ji, S., & Payer, M. (2026). When HTTP 402 Meets the Blockchain: Risks on Emerging x402 Payments. In *35th USENIX Security Symposium (USENIX Security 26)*, 653–672. USENIX Association. https://www.usenix.org/conference/usenixsecurity26/presentation/wang-qinying
+40. Mikhaiel, A., & Ghadafi, E. (2026). *Evaluating Post-Quantum and Hybrid Signatures for Blockchains: Performance, Storage and Ledger Growth*. arXiv:2611.34229. https://arxiv.org/abs/2611.34229
 
 ## Appendix A. Claims that remain unresolved
 
@@ -799,7 +805,7 @@ added to the repository's measurement artifacts.
 - Public-chain or L2 fee behavior:
   `TODO(measure)`; current economics are local-EVM gas converted with the
   supplied model parameters.
-- The external reference audit is **resolved for this draft**: all 38 entries
+- The external reference audit is **resolved for this draft**: all 40 entries
   are listed above and cross-checked against `paper/references_verified.md`.
   No external unverified-reference item remains in the manuscript. This does not turn
   the remaining experimental TODOs into completed measurements.

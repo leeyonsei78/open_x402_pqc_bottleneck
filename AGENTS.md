@@ -168,8 +168,8 @@ M2: measure on-chain verification gas for V1
 
 ## 8. 참고
 
-- x402 스펙: HTTP 402 + `X-PAYMENT` 헤더 + facilitator `verify`/`settle` + EIP-3009 `transferWithAuthorization` (`TO-VERIFY`: 스펙 버전)
+- x402 스펙: HTTP 402 + v1 `X-PAYMENT` 헤더 + facilitator `verify`/`settle` + EIP-3009 `transferWithAuthorization`; v2 헤더 명칭은 `paper/references_verified.md` [31]에 기록
 - EIP-3009 / EIP-712 / EIP-1271 / EIP-7623
 - NIST FIPS 204: `ML-DSA` (Dilithium 계열), Falcon 계열(FN-DSA) 규격
 - 선행편 저장소: `open_x402_insurance_guard` — `contracts/src/MockUSDC.sol`, `contracts/src/InsuranceSettlement.sol`, `simulator/`, `paper/scripts/`
-- 문헌 목록 초안과 `TO-VERIFY`: `PLAN.md` §2, 부록 A
+- 검증 문헌 목록: `paper/references_verified.md`; 남은 실험·호환성 `TO-VERIFY`: `PLAN.md` 부록 A

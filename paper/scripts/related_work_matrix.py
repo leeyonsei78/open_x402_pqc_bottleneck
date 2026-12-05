@@ -64,6 +64,17 @@ ROWS = (
         "scope_note": "Algorithm/encoding efficiency without x402 round trips",
     },
     {
+        "study": "Mikhaiel & Ghadafi",
+        "reference": "[40]",
+        "application": "blockchain post-quantum and hybrid signature migration",
+        "wire_http": "not reported",
+        "evm_pqc_gas": "scheme-level timing, not Solidity verifier gas",
+        "economics": "ledger-growth projections",
+        "live_server": "not reported",
+        "reproducible_artifacts": "arXiv preprint",
+        "scope_note": "Cross-chain size/performance study; no x402 transport or EVM KAT boundary",
+    },
+    {
         "study": "Coinbase x402",
         "reference": "[31]",
         "application": "HTTP payment protocol",
@@ -84,6 +95,17 @@ ROWS = (
         "live_server": "varies",
         "reproducible_artifacts": "external studies/tools",
         "scope_note": "Security and agent behavior rather than PQC cost chain",
+    },
+    {
+        "study": "Wang et al.",
+        "reference": "[39]",
+        "application": "facilitator-mediated x402 security",
+        "wire_http": "live deployment study",
+        "evm_pqc_gas": "not reported",
+        "economics": "ecosystem risk and gas-abuse analysis",
+        "live_server": "15 facilitators",
+        "reproducible_artifacts": "USENIX artifact appendix",
+        "scope_note": "Operational correctness and attacks; not PQC migration cost",
     },
 )
 

@@ -3,7 +3,7 @@
 **대상 원고:** *Quantum-Resistant Signatures in x402 Micropayments: Signature, Gas, and Latency Bottlenecks* (`paper/draft_en.md`)
 **작성일:** 2026-12-05
 **검증 방법:** 각 항목을 원문 페이지(`web_fetch`/`web_search`)로 열어 저자·연도·제목·식별자를 대조했고, DOI가 있는 문헌은 Crossref API(`api.crossref.org/works/{DOI}`)로 서지 필드를 재확인했다. **기억이나 추론으로 만든 항목은 하나도 없다.** 본문 수치는 원문 표·절 번호를 함께 적었다.
-**총 38편** (표준·규격 8 / HTTP·TLS 6 / 이더리움 규격 11 / 온체인 PQC 실측 3 / 배치·낙관적 검증 2 / x402·에이전트 결제 5 / 마이크로페이먼트 경제성 1 / 이더리움 PQC 전환 논의 2)
+**총 40편** (표준·규격 8 / HTTP·TLS 6 / 이더리움 규격 11 / 온체인 PQC 실측 3 / 배치·낙관적 검증 2 / x402·에이전트 결제 6 / 마이크로페이먼트 경제성 1 / 이더리움 PQC 전환 논의 2 / 블록체인 PQ 비교 1)
 
 > 표기 규칙: `→ 본 논문:` 뒤가 본 원고와의 비교·인용 위치다. 수치는 원문에서 확인한 값이며, 원문이 "게재값(published)"과 "재현값(reproduced)"을 구분하면 그 구분을 그대로 적었다.
 
@@ -138,6 +138,9 @@
 **[35]** x402spendguard. (2026). *x402-spendguard — a spend firewall for AI agents that pay via x402*. GitHub, `x402spendguard/x402-spendguard` (저장소 생성 2026-07-10). https://github.com/x402spendguard/x402-spendguard
 → 본 논문: L4. 서명 **전에** 금액·수취인·`validBefore`를 챌린지와 대조해 막는 기준 구현. 본 논문이 "수취인·금액 통제는 이미 구현체가 있고, 본 연구는 그 위의 서명 체계 비용을 잰다"고 위치를 잡는 근거.
 
+**[39]** Wang, Q., Yang, Y., Chen, Y., Ji, S., & Payer, M. (2026). *When HTTP 402 Meets the Blockchain: Risks on Emerging x402 Payments*. In *35th USENIX Security Symposium (USENIX Security 26)*, 653–672. USENIX Association. https://www.usenix.org/conference/usenixsecurity26/presentation/wang-qinying
+→ 본 논문: 15개 facilitator의 authorization correctness·execution safety와 x402 공격면을 실증한 동료심사 연구. 본 연구는 그 운영 보안 결과를 재현한다고 주장하지 않고, 보안·정확성 연구와 PQ 서명 전환 비용 연구를 분리해 위치시킨다. 공식 페이지의 BibTeX와 artifact appendix를 대조했다.
+
 ---
 
 ## 7. 마이크로페이먼트 경제성
@@ -155,11 +158,16 @@
 **[38]** asanso (Nomadu27). (2025-02-18). *The road to Post-Quantum Ethereum transaction is paved with Account Abstraction (AA)*. Ethereum Research. https://ethresear.ch/t/the-road-to-post-quantum-ethereum-transaction-is-paved-with-account-abstraction-aa/21783
 → 본 논문: D2(EIP-1271/ERC-4337 스마트 계정) 경로의 실무 근거. **Falcon은 공개키 복원이 없어 `ecrecover`를 쓸 수 없고 공개키를 저장·등록해야 한다**는 점, 그리고 번들러 트랜잭션은 여전히 ECDSA로 서명된다는 잔존 위험이 본 논문 §4.3 "신뢰 가정" 열을 채운다.
 
+## 9. 블록체인 PQ 서명 비교
+
+**[40]** Mikhaiel, A., & Ghadafi, E. (2026). *Evaluating Post-Quantum and Hybrid Signatures for Blockchains: Performance, Storage and Ledger Growth*. arXiv:2611.34229. https://arxiv.org/abs/2611.34229
+→ 본 논문: 13개 PQ/hybrid 구성의 서명·검증·저장·원장 증가를 비교한 최신 preprint. 블록체인 일반 비용·ledger growth를 다루지만 x402 HTTP, facilitator, Solidity KAT verifier gas는 측정하지 않으므로 본 연구와 직접 수치를 합치지 않는다.
+
 ---
 
-## 9. 브리프 대비 검증 결과 (정정·미확인 사항)
+## 10. 브리프 대비 검증 결과 (정정·미확인 사항)
 
-### 9.1 브리프가 "이미 확인된 1차 문헌"으로 준 5건의 재확인 결과
+### 10.1 브리프가 "이미 확인된 1차 문헌"으로 준 5건의 재확인 결과
 
 | # | 브리프 기재 | 재확인 결과 |
 |---|---|---|
@@ -169,14 +177,14 @@
 | 4 | "Ilesik, R. et al. (2025). poqeth, ePrint 2025/091" | **저자 오기.** 실제 저자는 **Kysil, R., Seres, I. A., Kutas, P., & Kelecsényi, N.** 이며 ASIA CCS '25, pp. 327–343에 게재(DOI 10.1145/3708821.3736193). 목록에는 정정해 수록([28]). |
 | 5 | Li, Wang, Wang (2026), arXiv:2605.11781 | **일치.** 2026-05-12, Zelin Li·Qin Wang·Zhipeng Wang. |
 
-### 9.2 브리프 후보 중 실제로 확인되지 않은 것
+### 10.2 브리프 후보 중 실제로 확인되지 않은 것
 
 - **EIP-7592: 존재하지 않는다.** `eips.ethereum.org/EIPS/eip-7592`가 404이며 EIP 저장소에도 해당 번호 문서가 없다. 인용 금지.
 - **EIP-7951: 존재하지만 PQC가 아니다.** *Precompile for secp256r1 Curve Support*(Final, 2025-05-27, Osaka 포함)로, P-256 ECDSA 검증(6,900 gas)이다. 브리프가 PQC 프리컴파일 후보로 묶어 둔 것은 분류 오류이므로, 인용한다면 "PQC가 아닌 신규 곡선 프리컴파일의 선례"로만 쓸 것.
 - **PQC 프리컴파일 후보 중 실재 확인: EIP-7619(Draft, 2023) · EIP-8051(Draft, 2025) · EIP-8052(Draft, 2025) · EIP-8355(Draft, 2026).** 넷 모두 **Draft이며 어떤 업그레이드에도 예정되지 않았다**(2026-12-05 기준). 따라서 본 논문 V4는 반사실 가정으로만 유지해야 한다.
 - **"x402 Agent Safety Bench"**: arXiv 논문이 아니라 Hugging Face/Fizzl의 공개 벤치마크(`https://fizzl.eu/bench/`, `x402Fizzl/x402-agent-safety-bench`)다. 동료심사 문헌으로 인용하려면 [34] AMB(arXiv:2611.28610)를 쓰고, 벤치마크는 각주·URL로 처리할 것.
 
-### 9.3 남은 `TO-VERIFY` (이번 조사 범위에서 확정하지 못한 것)
+### 10.3 남은 `TO-VERIFY` (이번 조사 범위에서 확정하지 못한 것)
 
 - **TV-3 `ecrecover` 3,000 gas**: 규격 문서가 아니라 EVM 규칙이다. [26] Table 4와 [27] §3.2( `G_ECDSA = G_precompile = 3,000 gas`)로 교차 확인했으나, 1차 사료는 클라이언트 구현(EIP-2929/가스 스케줄)이다. 인용 시 [26]/[27]을 함께 달 것.
 - **TV-6 USDC의 ERC-1271 지원 여부**: 토큰 컨트랙트 원문을 열지 않았다. D2 표의 "USDC 미지원" 단정은 근거가 없으므로 **"확인되지 않음"으로 완화**하거나 컨트랙트 소스를 직접 대조해야 한다.
