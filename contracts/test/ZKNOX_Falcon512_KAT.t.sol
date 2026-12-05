@@ -3,10 +3,12 @@ pragma solidity ^0.8.24;
 import {TestBase} from "./TestBase.sol";
 import "../lib/zknox-ethfalcon/src/ZKNOX_falcon_encodings.sol";
 import "../lib/zknox-ethfalcon/src/ZKNOX_falcon.sol";
+import {Falcon512KATVector1} from "./Falcon512KATVector1.sol";
 
 contract ZKNOXFalconKATTest is TestBase {
     event RealPQCGas(string scheme, uint256 gasUsed);
     event NegativePQCTests(string scheme, uint256 count);
+    event KATVectorsVerified(string scheme, uint256 count);
     ZKNOX_falcon falcon = new ZKNOX_falcon();
 
     //kat vector 0 from NIST round3 submission
@@ -49,15 +51,14 @@ contract ZKNOXFalconKATTest is TestBase {
 
         cs2 = _ZKNOX_NTT_Compact(s2);
 
-
-
-
         uint256 gasStart = gasleft();
         bool result = falcon.verify(message, salt, cs2, ntth);
         uint256 gasUsed = gasStart - gasleft();
         emit RealPQCGas("falcon-512", gasUsed);
 
         assertTrue(result);
+        assertTrue(Falcon512KATVector1.verify(falcon));
+        emit KATVectorsVerified("falcon-512", 2);
 
         bytes memory alteredMessage = message;
         alteredMessage[0] = bytes1(uint8(alteredMessage[0]) ^ 1);

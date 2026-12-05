@@ -14,8 +14,8 @@
       "id": "H2",
       "verdict": "rejected",
       "observed": {
-        "real_ml_dsa_44_gas": 8330519,
-        "real_ml_dsa_44_to_v0_verify_ratio": 308.6177527507131,
+        "real_ml_dsa_44_gas": 8330558,
+        "real_ml_dsa_44_to_v0_verify_ratio": 308.6191975697403,
         "real_verification_mode": "ZKNOX_full_KAT_verifier",
         "v0_verify_gas": 26993
       },

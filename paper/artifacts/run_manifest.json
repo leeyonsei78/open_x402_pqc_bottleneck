@@ -753,5 +753,415 @@
       "v1": "proxy_workload_not_pqc",
       "m2_anvil": "local_only"
     }
+  },
+  {
+    "run_id": "2026-12-05T09:00:49.611481Z-pqc-gas-real-mldsa44-falcon512",
+    "git_commit": "bc8d05e77e28c40936f8799d1a644e4e9907a64f",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:00:49.611481Z",
+    "finished_at": "2026-12-05T09:00:52.380974Z",
+    "backend": "foundry-zknox-solidity",
+    "params": {
+      "tests": [
+        "test/ZKNOX_MLDSA44_KAT.t.sol",
+        "test/ZKNOX_Falcon512_KAT.t.sol"
+      ],
+      "upstream_commits": [
+        "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+        "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152"
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifact": "paper\\artifacts\\pqc_gas_real.csv"
+  },
+  {
+    "run_id": "2026-12-05T09:01:18.334495Z-m3-n1000-s42",
+    "git_commit": "bc8d05e77e28c40936f8799d1a644e4e9907a64f",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:01:18.334495Z",
+    "finished_at": "2026-12-05T09:01:18.557423Z",
+    "backend": "model_from_committed_artifacts",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "p_gas_gwei": 0.01,
+      "p_eth_usd": 3000.0,
+      "phi": 0.01,
+      "phi_sensitivity": [
+        0.001,
+        0.01,
+        0.05
+      ],
+      "values_usd": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "batch_sizes": [
+        1,
+        10,
+        50,
+        100
+      ],
+      "gas_scenarios": {
+        "low": 0.001,
+        "base": 0.01,
+        "high": 0.1
+      },
+      "variants": [
+        "V0",
+        "V1",
+        "V1-direct",
+        "V2",
+        "V3"
+      ],
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512",
+        "hybrid"
+      ]
+    },
+    "artifacts": [
+      "paper/artifacts/economics.csv",
+      "paper/artifacts/break_even.csv",
+      "paper/artifacts/latency.csv",
+      "paper/artifacts/v4_assumptions.json",
+      "paper/artifacts/hypotheses.json",
+      "paper/artifacts/fig_fee_to_value.svg",
+      "paper/artifacts/fig_latency.svg",
+      "paper/artifacts/m3_metrics.json"
+    ],
+    "notes": {
+      "v4": "assumption_not_measurement",
+      "v1": "proxy_workload_not_pqc",
+      "m2_anvil": "local_only"
+    }
+  },
+  {
+    "run_id": "2026-12-05T09:02:37.326886Z-http402-proxy-n1000-s42",
+    "git_commit": "bc8d05e77e28c40936f8799d1a644e4e9907a64f",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:02:37.326886Z",
+    "finished_at": "2026-12-05T09:05:05.793959Z",
+    "backend": "live-nginx-reverse-proxy",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "warmup": 50,
+      "header_limits": [
+        4096,
+        8192,
+        16384
+      ],
+      "nginx_image": "nginx:1.27-alpine",
+      "node_image": "node:22-alpine",
+      "transports": [
+        "header",
+        "body"
+      ]
+    },
+    "artifact": "paper\\artifacts\\http402_proxy_sensitivity.csv"
+  },
+  {
+    "run_id": "2026-12-05T09:17:57.212266Z-pqc-gas-real-mldsa44-falcon512",
+    "git_commit": "d43e071834ce452c045fc3ee7c33e33e8afc3031",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:17:57.212266Z",
+    "finished_at": "2026-12-05T09:18:00.425175Z",
+    "backend": "foundry-zknox-solidity",
+    "params": {
+      "tests": [
+        "test/ZKNOX_MLDSA44_KAT.t.sol",
+        "test/ZKNOX_Falcon512_KAT.t.sol"
+      ],
+      "upstream_commits": [
+        "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+        "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152"
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifacts": [
+      "paper\\artifacts\\pqc_gas_real.csv",
+      "paper\\artifacts\\pqc_verifier_provenance.json"
+    ]
+  },
+  {
+    "run_id": "2026-12-05T09:18:05.037743Z-http402-live-n1000-s42",
+    "git_commit": "d43e071834ce452c045fc3ee7c33e33e8afc3031",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:18:05.037743Z",
+    "finished_at": "2026-12-05T09:21:28.750066Z",
+    "backend": "live-http",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "warmup": 50,
+      "header_limit": 8192,
+      "servers": [
+        "fastapi-uvicorn",
+        "node-docker"
+      ],
+      "transports": [
+        "header",
+        "header-fallback",
+        "body"
+      ]
+    },
+    "artifact": "paper\\artifacts\\http402_live.csv"
+  },
+  {
+    "run_id": "2026-12-05T09:21:34.524488Z-http402-proxy-n1000-s42",
+    "git_commit": "d43e071834ce452c045fc3ee7c33e33e8afc3031",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:21:34.524488Z",
+    "finished_at": "2026-12-05T09:23:43.957605Z",
+    "backend": "live-nginx-reverse-proxy",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "warmup": 50,
+      "header_limits": [
+        4096,
+        8192,
+        16384
+      ],
+      "nginx_image": "nginx:1.27-alpine",
+      "node_image": "node:22-alpine",
+      "transports": [
+        "header",
+        "body"
+      ]
+    },
+    "artifact": "paper\\artifacts\\http402_proxy_sensitivity.csv"
+  },
+  {
+    "run_id": "2026-12-05T09:23:53.482330Z-m3-n1000-s42",
+    "git_commit": "d43e071834ce452c045fc3ee7c33e33e8afc3031",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:23:53.482330Z",
+    "finished_at": "2026-12-05T09:23:53.815110Z",
+    "backend": "model_from_committed_artifacts",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "p_gas_gwei": 0.01,
+      "p_eth_usd": 3000.0,
+      "phi": 0.01,
+      "phi_sensitivity": [
+        0.001,
+        0.01,
+        0.05
+      ],
+      "values_usd": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "batch_sizes": [
+        1,
+        10,
+        50,
+        100
+      ],
+      "gas_scenarios": {
+        "low": 0.001,
+        "base": 0.01,
+        "high": 0.1
+      },
+      "variants": [
+        "V0",
+        "V1",
+        "V1-direct",
+        "V2",
+        "V3"
+      ],
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512",
+        "hybrid"
+      ]
+    },
+    "artifacts": [
+      "paper/artifacts/economics.csv",
+      "paper/artifacts/break_even.csv",
+      "paper/artifacts/latency.csv",
+      "paper/artifacts/v4_assumptions.json",
+      "paper/artifacts/hypotheses.json",
+      "paper/artifacts/fig_fee_to_value.svg",
+      "paper/artifacts/fig_latency.svg",
+      "paper/artifacts/m3_metrics.json"
+    ],
+    "notes": {
+      "v4": "assumption_not_measurement",
+      "v1": "proxy_workload_not_pqc",
+      "m2_anvil": "local_only"
+    }
+  },
+  {
+    "run_id": "2026-12-05T09:32:25.495903Z-pqc-gas-real-mldsa44-falcon512",
+    "git_commit": "d43e071834ce452c045fc3ee7c33e33e8afc3031",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:32:25.495903Z",
+    "finished_at": "2026-12-05T09:32:28.218263Z",
+    "backend": "foundry-zknox-solidity",
+    "params": {
+      "tests": [
+        "test/ZKNOX_MLDSA44_KAT.t.sol",
+        "test/ZKNOX_Falcon512_KAT.t.sol"
+      ],
+      "upstream_commits": [
+        "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+        "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152"
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifacts": [
+      "paper\\artifacts\\pqc_gas_real.csv",
+      "paper\\artifacts\\pqc_verifier_provenance.json"
+    ]
+  },
+  {
+    "run_id": "2026-12-05T09:32:45.522126Z-m3-n1000-s42",
+    "git_commit": "d43e071834ce452c045fc3ee7c33e33e8afc3031",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T09:32:45.522126Z",
+    "finished_at": "2026-12-05T09:32:45.737024Z",
+    "backend": "model_from_committed_artifacts",
+    "params": {
+      "seed": 42,
+      "n": 1000,
+      "p_gas_gwei": 0.01,
+      "p_eth_usd": 3000.0,
+      "phi": 0.01,
+      "phi_sensitivity": [
+        0.001,
+        0.01,
+        0.05
+      ],
+      "values_usd": [
+        0.01,
+        0.1,
+        1.0,
+        10.0
+      ],
+      "batch_sizes": [
+        1,
+        10,
+        50,
+        100
+      ],
+      "gas_scenarios": {
+        "low": 0.001,
+        "base": 0.01,
+        "high": 0.1
+      },
+      "variants": [
+        "V0",
+        "V1",
+        "V1-direct",
+        "V2",
+        "V3"
+      ],
+      "schemes": [
+        "ecdsa-secp256k1",
+        "ml-dsa-44",
+        "ml-dsa-65",
+        "falcon-512",
+        "hybrid"
+      ]
+    },
+    "artifacts": [
+      "paper/artifacts/economics.csv",
+      "paper/artifacts/break_even.csv",
+      "paper/artifacts/latency.csv",
+      "paper/artifacts/v4_assumptions.json",
+      "paper/artifacts/hypotheses.json",
+      "paper/artifacts/fig_fee_to_value.svg",
+      "paper/artifacts/fig_latency.svg",
+      "paper/artifacts/m3_metrics.json"
+    ],
+    "notes": {
+      "v4": "assumption_not_measurement",
+      "v1": "proxy_workload_not_pqc",
+      "m2_anvil": "local_only"
+    }
   }
 ]

@@ -1,0 +1,7 @@
+study,reference,application,wire_http,evm_pqc_gas,economics,live_server,reproducible_artifacts,scope_note
+This study,current repository,x402 micropayment authorization,measured,measured KAT + proxy boundary,measured commitment + modeled direct-verifier scenario,"FastAPI, Node, Nginx",CSV/JSON + scripts,"End-to-end transport, gas, latency, and fee-to-value chain"
+Sie,[26],IoT data authentication and Merkle anchoring,not reported,reported verifier comparisons,calldata/precompile sensitivity,not reported,external study,"Closest PQC gas comparison, different application boundary"
+Virani,[27],modular Ethereum PQC verification,not reported,architecture/implementation study,not x402-specific,not reported,external study,Verifier modularity rather than payment transport
+Kysil et al.,[28],post-quantum signature verification on Ethereum,not reported,reported verifier study,not x402-specific,not reported,external study,Algorithm/encoding efficiency without x402 round trips
+Coinbase x402,[31],HTTP payment protocol,protocol specification,not reported,not reported,reference implementation,external specification,Protocol semantics; not a PQC migration benchmark
+x402 security/agent studies,[32]-[35],"attacks, agent spending, and safeguards",security/behavior focus,not reported,policy/agent focus,varies,external studies/tools,Security and agent behavior rather than PQC cost chain

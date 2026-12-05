@@ -1,7 +1,7 @@
 {
   "generated_by": "simulator/runner.py",
-  "git_commit": "324b33881c1b72b0586bfdf4172c0cc520bdd4f0",
-  "dirty_before": false,
+  "git_commit": "d43e071834ce452c045fc3ee7c33e33e8afc3031",
+  "dirty_before": true,
   "params": {
     "seed": 42,
     "n": 1000,
@@ -36,10 +36,11 @@
     "paper/artifacts/size_table.csv",
     "paper/artifacts/microbench.csv",
     "paper/artifacts/http402.csv",
-    "paper/artifacts/pqc_gas_real.csv"
+    "paper/artifacts/pqc_gas_real.csv",
+    "paper/artifacts/pqc_verifier_provenance.json"
   ],
   "row_counts": {
-    "economics": 288,
+    "economics": 312,
     "break_even": 180,
     "latency": 30
   },

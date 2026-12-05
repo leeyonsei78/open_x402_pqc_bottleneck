@@ -5,10 +5,12 @@ pragma solidity ^0.8.13;
 import {TestBase} from "./TestBase.sol";
 import {ZKNOX_dilithium} from "../lib/zknox-ethdilithium/src/ZKNOX_dilithium.sol";
 import {SSTORE2} from "sstore2/SSTORE2.sol";
+import {MLDSA44KATVector1} from "./MLDSA44KATVector1.sol";
 
 contract ZKNOXMLDSA44KATTest is TestBase {
     event RealPQCGas(string scheme, uint256 gasUsed);
     event NegativePQCTests(string scheme, uint256 count);
+    event KATVectorsVerified(string scheme, uint256 count);
     ZKNOX_dilithium dilithium = new ZKNOX_dilithium();
 
     function testVerify() public {
@@ -681,26 +683,22 @@ contract ZKNOXMLDSA44KATTest is TestBase {
         uint256 gasUsed = gasStart - gasleft();
         emit RealPQCGas("ml-dsa-44", gasUsed);
         assertTrue(ver);
+        assertTrue(MLDSA44KATVector1.verify(dilithium));
+        emit KATVectorsVerified("ml-dsa-44", 2);
 
         bytes memory alteredMessage = msgs;
         alteredMessage[0] = bytes1(uint8(alteredMessage[0]) ^ 1);
-        assertFalse(
-            dilithium.verify(abi.encodePacked(address(pubKeyContract)), alteredMessage, sig, "")
-        );
+        assertFalse(dilithium.verify(abi.encodePacked(address(pubKeyContract)), alteredMessage, sig, ""));
 
         bytes memory alteredSignature = sig;
         alteredSignature[0] = bytes1(uint8(alteredSignature[0]) ^ 1);
-        assertFalse(
-            dilithium.verify(abi.encodePacked(address(pubKeyContract)), msgs, alteredSignature, "")
-        );
+        assertFalse(dilithium.verify(abi.encodePacked(address(pubKeyContract)), msgs, alteredSignature, ""));
 
         bytes memory alteredPublicKeyData = publicKeyData;
         alteredPublicKeyData[alteredPublicKeyData.length - 1] =
             bytes1(uint8(alteredPublicKeyData[alteredPublicKeyData.length - 1]) ^ 1);
         address alteredPubKeyContract = SSTORE2.write(alteredPublicKeyData);
-        assertFalse(
-            dilithium.verify(abi.encodePacked(address(alteredPubKeyContract)), msgs, sig, "")
-        );
+        assertFalse(dilithium.verify(abi.encodePacked(address(alteredPubKeyContract)), msgs, sig, ""));
         emit NegativePQCTests("ml-dsa-44", 3);
     }
 }

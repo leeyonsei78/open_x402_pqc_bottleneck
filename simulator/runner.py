@@ -71,6 +71,11 @@ BREAK_EVEN_FIELDS: tuple[str, ...] = (
     "break_even_n",
     "break_even_variant",
     "break_even_svr",
+    "direct_verifier_effective_gas",
+    "direct_verifier_cost_usd",
+    "direct_verifier_svr",
+    "direct_verifier_breakeven_usd",
+    "direct_verifier_status",
     "v3_break_even_n_measured",
     "v3_extrapolated_n_from_n100",
     "extrapolation_basis",
@@ -140,7 +145,10 @@ def _gas_sources(
         row
         for row in gas_rows
         if row.get("status") == "measured"
-        and row.get("variant") in VARIANTS
+        and (
+            row.get("variant") in variants
+            or (row.get("variant") == "V0" and "V1-direct" in variants)
+        )
         and row.get("scheme") in schemes
     ]
     sources: list[dict[str, Any]] = []
@@ -367,6 +375,26 @@ def _break_even_rows(
                         ),
                         None,
                     )
+                    direct_source = next(
+                        (
+                            source
+                            for source in scheme_sources
+                            if source["variant"] == "V1-direct"
+                        ),
+                        None,
+                    )
+                    if direct_source is None:
+                        direct_cost_usd = 0.0
+                        direct_svr = 0.0
+                        direct_breakeven_usd = 0.0
+                    else:
+                        direct_cost_usd = onchain_cost_usd(
+                            float(direct_source["effective_gas"]),
+                            scenario_gas,
+                            p_eth_usd,
+                        )
+                        direct_svr = fee_to_value(direct_cost_usd, value_usd)
+                        direct_breakeven_usd = breakeven_value_usd(direct_cost_usd, phi)
                     if v3_n100 is None:
                         extrapolated_n = ""
                     else:
@@ -399,6 +427,29 @@ def _break_even_rows(
                             ),
                             "break_even_svr": (
                                 _format(met[1]) if met is not None else ""
+                            ),
+                            "direct_verifier_effective_gas": (
+                                _format(float(direct_source["effective_gas"]))
+                                if direct_source is not None
+                                else ""
+                            ),
+                            "direct_verifier_cost_usd": (
+                                _format(direct_cost_usd)
+                                if direct_source is not None
+                                else ""
+                            ),
+                            "direct_verifier_svr": (
+                                _format(direct_svr) if direct_source is not None else ""
+                            ),
+                            "direct_verifier_breakeven_usd": (
+                                _format(direct_breakeven_usd)
+                                if direct_source is not None
+                                else ""
+                            ),
+                            "direct_verifier_status": (
+                                str(direct_source["status"])
+                                if direct_source is not None
+                                else ""
                             ),
                             "v3_break_even_n_measured": (
                                 v3_measured[0]["n_batch"]
@@ -1080,7 +1131,9 @@ def run(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--variant", action="append", choices=("all", "V0", "V1", "V2", "V3")
+        "--variant",
+        action="append",
+        choices=("all", "V0", "V1", "V1-direct", "V2", "V3"),
     )
     parser.add_argument("--scheme", action="append", choices=("all",) + SCHEMES)
     parser.add_argument("--n", type=int, default=1_000)

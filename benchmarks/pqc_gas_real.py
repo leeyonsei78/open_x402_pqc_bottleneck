@@ -30,6 +30,9 @@ VERIFIERS = (
 )
 GAS_PATTERN = re.compile(r'RealPQCGas\(scheme: "([^"]+)", gasUsed: (\d+)')
 NEGATIVE_PATTERN = re.compile(r'NegativePQCTests\(scheme: "([^"]+)", count: (\d+)')
+KAT_VECTOR_PATTERN = re.compile(r'KATVectorsVerified\(scheme: "([^"]+)", count: (\d+)')
+EXPECTED_VALID_KAT_VECTORS = 2
+EXPECTED_NEGATIVE_TESTS = 3
 FIELDNAMES = (
     "scheme",
     "parameter_set",
@@ -37,6 +40,7 @@ FIELDNAMES = (
     "gas_used",
     "gas_scope",
     "valid_kat",
+    "valid_kat_vectors",
     "source_test",
     "upstream_commit",
     "negative_test_count",
@@ -66,11 +70,17 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
         negative_match = NEGATIVE_PATTERN.search(result.stdout)
         if negative_match is None:
             raise RuntimeError(f"Negative KAT tests were not found for {test_path}")
+        kat_match = KAT_VECTOR_PATTERN.search(result.stdout)
+        if kat_match is None:
+            raise RuntimeError(f"Multi-vector KAT event was not found for {test_path}")
         negative_scheme, negative_count = negative_match.groups()
+        kat_scheme, kat_count = kat_match.groups()
         if (
             scheme != expected_scheme
             or negative_scheme != expected_scheme
-            or int(negative_count) < 3
+            or kat_scheme != expected_scheme
+            or int(kat_count) < EXPECTED_VALID_KAT_VECTORS
+            or int(negative_count) < EXPECTED_NEGATIVE_TESTS
             or "1 passed" not in result.stdout
         ):
             raise RuntimeError(f"KAT test did not pass for {test_path}")
@@ -82,6 +92,7 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                 "gas_used": int(gas_used),
                 "gas_scope": "gasleft_delta_inside_verify_call",
                 "valid_kat": True,
+                "valid_kat_vectors": int(kat_count),
                 "source_test": test_path,
                 "upstream_commit": upstream_commit,
                 "negative_test_count": int(negative_count),
@@ -110,8 +121,8 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                         "source_test": test_path,
                         "upstream_commit": upstream_commit,
                         "license": "MIT",
-                        "valid_kat_vectors": 1,
-                        "negative_tests": 3,
+                        "valid_kat_vectors": EXPECTED_VALID_KAT_VECTORS,
+                        "negative_tests": EXPECTED_NEGATIVE_TESTS,
                         "negative_test_status": "passed",
                         "gas_scope": "gasleft_delta_inside_verify_call",
                     }
