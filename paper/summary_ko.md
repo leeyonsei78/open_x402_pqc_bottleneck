@@ -28,6 +28,12 @@ ML-DSA-44 검증 호출은 8,330,558 gas, 독립 VeriPQ ML-DSA-65 포트는
 V0의 비검증 정산 꼬리를 더해 모델링했다. V2와 V3는 오프체인 검증 이후의
 leaf·Merkle commitment 경계를 실측한 것이다.
 
+ML-DSA-65 유효 벡터 0·4·6을 같은 `gasleft` 경계에서 따로 재면
+각각 31,050,059·29,081,997·28,537,768 gas였다. 평균은
+29,556,608.00, 모집단 표준편차는 1,079,148.81, p50은 29,081,997
+gas다. 이는 반복 실행의 신뢰구간이 아니라 KAT 입력별 편차를 보여 주는
+robustness 측정이다.
+
 ## 연구 범위와 근거
 
 이 요약의 저장소 실측 숫자는 다음 artifacts에서만 복사했다. 외부
@@ -47,6 +53,7 @@ leaf·Merkle commitment 경계를 실측한 것이다.
 | Nginx 경계 반복 | `http402_proxy_sensitivity_seed7.csv`, `http402_proxy_sensitivity_seed123.csv` | `benchmarks/http402_proxy.py` |
 | V0–V3 gas | `paper/artifacts/gas_table.csv` | `simulator/m2_runner.py` |
 | KAT 기반 PQC 검증 gas | `paper/artifacts/pqc_gas_real.csv` | `benchmarks/pqc_gas_real.py` |
+| ML-DSA-65 벡터별 gas robustness | `paper/artifacts/pqc_gas_robustness.json` | `benchmarks/pqc_gas_robustness.py` |
 | 검증기 provenance | `paper/artifacts/pqc_verifier_provenance.json` | `benchmarks/pqc_gas_real.py` |
 | artifact provenance | `paper/artifacts/artifact_provenance.json` | `paper/scripts/build_artifact_provenance.py` |
 | 선행연구 비교표 | `paper/artifacts/related_work_matrix.csv` | `paper/scripts/related_work_matrix.py` |
@@ -289,6 +296,21 @@ V1은 실제 ML-DSA/Falcon 검증기가 아니므로 위 V1 값을 PQC 검증 ga
 
 이는 감사·표준화된 운영 검증기의 보편적 gas가 아니라 해당 외부 구현
 포트의 측정값이다. V1 경제성 모델은 계속 `proxy_workload`를 사용한다.
+
+ML-DSA-65 세 유효 KAT의 벡터별 gas는 다음과 같다.
+
+| 벡터 | 내부 검증 gas |
+|---:|---:|
+| 0 | 31,050,059 |
+| 4 | 29,081,997 |
+| 6 | 28,537,768 |
+| **평균** | **29,556,608.00** |
+| **모집단 표준편차** | **1,079,148.81** |
+| **p50** | **29,081,997** |
+
+원자료는 `paper/artifacts/pqc_gas_robustness.json`, 생성 경로는
+`benchmarks/pqc_gas_robustness.py`다. 세 관측은 서로 다른 유효 입력이며
+1,000회 반복이 아니므로 실행 잡음의 신뢰구간으로 해석하지 않는다.
 
 V2 leaf commitment의 정산 행은 46,097 gas였다. ML-DSA-65 V3의 N=100
 배치 gas basis는 81,983 gas이고, `economics.csv`의 유효 건당 gas는

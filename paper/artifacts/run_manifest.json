@@ -2170,5 +2170,63 @@
       "v1": "proxy_workload_not_pqc",
       "m2_anvil": "local_only"
     }
+  },
+  {
+    "run_id": "2026-12-05T12:37:10.212111Z-pqc-gas-robustness-mldsa65",
+    "git_commit": "2f7615115edfee568fca8063acb01b55fcf074ab",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T12:37:10.212111Z",
+    "finished_at": "2026-12-05T12:37:11.632419Z",
+    "backend": "foundry-solidity-kat",
+    "params": {
+      "test": "test/VeriPQ_MLDSA65_KAT.t.sol",
+      "upstream_commit": "453ffd627435f5bf5a47d77319d6fc6b39a44897",
+      "valid_kat_vector_indices": [
+        0,
+        4,
+        6
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifacts": [
+      "paper/artifacts/pqc_gas_robustness.json"
+    ]
+  },
+  {
+    "run_id": "2026-12-05T12:42:25.494809Z-pqc-gas-robustness-mldsa65",
+    "git_commit": "2f7615115edfee568fca8063acb01b55fcf074ab",
+    "dirty": true,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T12:42:25.494809Z",
+    "finished_at": "2026-12-05T12:42:27.312395Z",
+    "backend": "foundry-solidity-kat",
+    "params": {
+      "test": "test/VeriPQ_MLDSA65_KAT.t.sol",
+      "upstream_commit": "453ffd627435f5bf5a47d77319d6fc6b39a44897",
+      "valid_kat_vector_indices": [
+        0,
+        4,
+        6
+      ],
+      "gas_scope": "gasleft_delta_inside_verify_call"
+    },
+    "artifacts": [
+      "paper/artifacts/pqc_gas_robustness.json"
+    ]
   }
 ]

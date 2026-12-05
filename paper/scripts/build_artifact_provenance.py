@@ -23,6 +23,7 @@ MEASURED_ARTIFACT_PATHS = (
     "paper/artifacts/http402_proxy_sensitivity_seed123.csv",
     "paper/artifacts/gas_table.csv",
     "paper/artifacts/pqc_gas_real.csv",
+    "paper/artifacts/pqc_gas_robustness.json",
     "paper/artifacts/pqc_verifier_provenance.json",
     "paper/artifacts/economics.csv",
     "paper/artifacts/break_even.csv",

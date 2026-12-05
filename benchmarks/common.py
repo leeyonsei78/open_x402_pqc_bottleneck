@@ -26,6 +26,7 @@ GENERATED_ARTIFACT_NAMES = {
     "artifact_provenance.json",
     "gas_table.csv",
     "pqc_gas_real.csv",
+    "pqc_gas_robustness.json",
     "pqc_verifier_provenance.json",
     "http402.csv",
     "http402_live.csv",

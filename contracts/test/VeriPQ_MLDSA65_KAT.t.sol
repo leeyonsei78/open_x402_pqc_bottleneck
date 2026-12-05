@@ -15,6 +15,7 @@ interface JsonVm {
 
 contract VeriPQMLDSA65KATTest is TestBase {
     event RealPQCGas(string scheme, uint256 gasUsed);
+    event RealPQCGasVector(string scheme, uint256 vectorIndex, uint256 gasUsed);
     event NegativePQCTests(string scheme, uint256 count);
     event KATVectorsVerified(string scheme, uint256 count);
 
@@ -63,14 +64,32 @@ contract VeriPQMLDSA65KATTest is TestBase {
         emit NegativePQCTests("ml-dsa-65", 3);
     }
 
+    function _measureGas(uint256 vectorIndex) internal returns (uint256 gasUsed) {
+        (bytes memory pk, bytes memory message, bytes memory ctx, bytes memory sig) = _vector(vectorIndex);
+        uint256 gasStart = gasleft();
+        bool verified = MLDSA65.verify(pk, message, sig, ctx);
+        gasUsed = gasStart - gasleft();
+
+        assertTrue(verified);
+        emit RealPQCGasVector("ml-dsa-65", vectorIndex, gasUsed);
+    }
+
     function test_gas() public {
         (bytes memory pk, bytes memory message, bytes memory ctx, bytes memory sig) = _vector(0);
-
         uint256 gasStart = gasleft();
         bool verified = MLDSA65.verify(pk, message, sig, ctx);
         uint256 gasUsed = gasStart - gasleft();
 
         assertTrue(verified);
+        emit RealPQCGasVector("ml-dsa-65", 0, gasUsed);
         emit RealPQCGas("ml-dsa-65", gasUsed);
+    }
+
+    function test_gas_vector_4() public {
+        _measureGas(4);
+    }
+
+    function test_gas_vector_6() public {
+        _measureGas(6);
     }
 }

@@ -11,6 +11,7 @@ import csv
 import hashlib
 import json
 import re
+import statistics
 from pathlib import Path
 from typing import Any
 
@@ -161,6 +162,84 @@ def audit_repository(repo_root: Path) -> list[str]:
                 errors.append("ml-dsa-65 provenance source repository drifted")
             if verifier.get("upstream_status") != "experimental_unaudited":
                 errors.append("ml-dsa-65 provenance status drifted")
+
+    robustness_path = artifacts / "pqc_gas_robustness.json"
+    robustness: dict[str, Any] = json.loads(
+        robustness_path.read_text(encoding="utf-8")
+    )
+    if robustness.get("generated_by") != "benchmarks/pqc_gas_robustness.py":
+        errors.append("ML-DSA-65 robustness generator drifted")
+    if robustness.get("scheme") != "ml-dsa-65":
+        errors.append("ML-DSA-65 robustness scheme drifted")
+    if robustness.get("parameter_set") != "ML-DSA-65":
+        errors.append("ML-DSA-65 robustness parameter set drifted")
+    if robustness.get("source_test") != "test/VeriPQ_MLDSA65_KAT.t.sol":
+        errors.append("ML-DSA-65 robustness source test drifted")
+    if robustness.get("upstream_commit") != (
+        "453ffd627435f5bf5a47d77319d6fc6b39a44897"
+    ):
+        errors.append("ML-DSA-65 robustness upstream commit drifted")
+    if robustness.get("valid_kat_vector_indices") != [0, 4, 6]:
+        errors.append("ML-DSA-65 robustness vector indices drifted")
+    if robustness.get("gas_scope") != "gasleft_delta_inside_verify_call":
+        errors.append("ML-DSA-65 robustness gas scope drifted")
+    if robustness.get("measurement_config") != EXPECTED_MEASUREMENT_CONFIG:
+        errors.append("ML-DSA-65 robustness measurement config drifted")
+    measurements = robustness.get("measurements")
+    if not isinstance(measurements, list):
+        errors.append("ML-DSA-65 robustness measurements are not a list")
+    else:
+        observed: dict[int, int] = {}
+        for measurement in measurements:
+            if not isinstance(measurement, dict):
+                errors.append("ML-DSA-65 robustness measurement is not an object")
+                continue
+            try:
+                index = int(measurement["vector_index"])
+                gas_used = int(measurement["gas_used"])
+            except (KeyError, TypeError, ValueError):
+                errors.append("ML-DSA-65 robustness measurement has invalid fields")
+                continue
+            if index in observed:
+                errors.append(f"ML-DSA-65 robustness vector {index} is duplicated")
+            if gas_used <= 0:
+                errors.append(
+                    f"ML-DSA-65 robustness vector {index} has non-positive gas"
+                )
+            observed[index] = gas_used
+        if sorted(observed) != [0, 4, 6]:
+            errors.append(
+                "ML-DSA-65 robustness measurements do not cover vectors [0, 4, 6]"
+            )
+        else:
+            values = [observed[index] for index in (0, 4, 6)]
+            expected_summary = {
+                "count": 3,
+                "min": min(values),
+                "max": max(values),
+                "mean": statistics.mean(values),
+                "stddev_population": statistics.pstdev(values),
+                "p50": statistics.median(values),
+            }
+            summary = robustness.get("summary")
+            if not isinstance(summary, dict):
+                errors.append("ML-DSA-65 robustness summary is not an object")
+            else:
+                for field, expected in expected_summary.items():
+                    actual = summary.get(field)
+                    if isinstance(expected, float):
+                        if not isinstance(actual, (int, float)) or abs(
+                            float(actual) - expected
+                        ) > 1e-6:
+                            errors.append(
+                                f"ML-DSA-65 robustness summary field {field} drifted"
+                            )
+                    elif actual != expected:
+                        errors.append(
+                            f"ML-DSA-65 robustness summary field {field} drifted"
+                        )
+    if robustness.get("status") != "measured":
+        errors.append("ML-DSA-65 robustness status is not measured")
 
     for filename, label in (
         ("microbench.csv", "microbench"),

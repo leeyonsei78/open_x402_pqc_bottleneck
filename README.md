@@ -3,7 +3,7 @@
 **Quantum-Resistant Signatures in x402 Micropayments: Signature, Gas, and Latency Bottlenecks**
 x402 초소액 결제의 PQC(양자내성) 서명·가스·지연 병목 실측 — 재현 가능한 0원 로컬 실험 저장소
 
-[![status](https://img.shields.io/badge/status-M11--ML--DSA--65-cross--validation-blue)](#-현재-상태)
+[![status](https://img.shields.io/badge/status-M12--gas--robustness-blue)](#-현재-상태)
 [![cost](https://img.shields.io/badge/experiment%20cost-0%20KRW-brightgreen)](#-0원-로컬-테스트베드)
 [![report](https://img.shields.io/badge/report-leeyonsei78%2Fopen__x402__insurance__guard-informational)](https://github.com/leeyonsei78/open_x402_insurance_guard)
 
@@ -114,7 +114,7 @@ python -m venv .venv
 python -m pip install -U pip
 pip install -r requirements.txt
 
-# 3) Foundry 확인 (M11 기준)
+# 3) Foundry 확인 (M12 기준)
 forge --version
 Set-Location contracts
 forge build
@@ -170,6 +170,7 @@ Windows 11 + Foundry에서 forge build / forge test 를 통과시켜라.
 - [x] **M9** clean-run provenance — 측정 artifact SHA-256과 `dirty=false` 실행 manifest 연결
 - [x] **M10** 심사 위험 반복실험 — 독립 seed 3회, 동일 native C 2회, Nginx 경계 3회 자동 대조
 - [x] **M11** ML-DSA-65 직접 verifier 교차검증 — 독립 VeriPQ 포트, 다중 KAT·변조 음성 테스트, direct-gas provenance
+- [x] **M12** ML-DSA-65 gas robustness — 유효 KAT 0·4·6 벡터별 동일 경계 측정, 평균·표준편차·p50·min/max artifact
 
 M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하지 않은 수치는 어느 문서에도 기입하지 않습니다.**
 
@@ -179,6 +180,7 @@ M0–M1 측정 결과 원본은 `paper/artifacts/`에 커밋하며, **실행하�
 python -m paper.scripts.build_artifact_provenance
 python -m paper.scripts.audit_artifacts
 python -m paper.scripts.reviewer_risk_analysis
+python -m benchmarks.pqc_gas_robustness
 ```
 
 ## 8. English summary

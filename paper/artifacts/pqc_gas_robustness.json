@@ -1,0 +1,43 @@
+{
+  "generated_by": "benchmarks/pqc_gas_robustness.py",
+  "scheme": "ml-dsa-65",
+  "parameter_set": "ML-DSA-65",
+  "source_test": "test/VeriPQ_MLDSA65_KAT.t.sol",
+  "upstream_commit": "453ffd627435f5bf5a47d77319d6fc6b39a44897",
+  "valid_kat_vector_indices": [
+    0,
+    4,
+    6
+  ],
+  "gas_scope": "gasleft_delta_inside_verify_call",
+  "measurement_config": {
+    "foundry_config": "contracts/foundry.toml",
+    "solc_version": "0.8.24",
+    "optimizer": true,
+    "optimizer_runs": 200,
+    "via_ir": false
+  },
+  "measurements": [
+    {
+      "vector_index": 0,
+      "gas_used": 31050059
+    },
+    {
+      "vector_index": 4,
+      "gas_used": 29081997
+    },
+    {
+      "vector_index": 6,
+      "gas_used": 28537768
+    }
+  ],
+  "summary": {
+    "count": 3,
+    "min": 28537768,
+    "max": 31050059,
+    "mean": 29556608,
+    "stddev_population": 1079148.8059765745,
+    "p50": 29081997
+  },
+  "status": "measured"
+}
