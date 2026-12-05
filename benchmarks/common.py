@@ -6,6 +6,7 @@ import base64
 import csv
 import hashlib
 import json
+import os
 import platform
 import statistics
 import subprocess
@@ -14,6 +15,11 @@ from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
 OPS: tuple[str, ...] = ("keygen", "sign", "verify")
+GENERATED_ARTIFACT_NAMES = {
+    "microbench.csv",
+    "size_table.csv",
+    "run_manifest.json",
+}
 
 
 def utc_now() -> str:
@@ -137,13 +143,18 @@ def git_state(repo_root: Path) -> tuple[str, bool]:
         text=True,
         check=True,
     ).stdout.strip()
-    status = subprocess.run(
+    raw_status = subprocess.run(
         ["git", "status", "--porcelain"],
         cwd=repo_root,
         capture_output=True,
         text=True,
         check=True,
-    ).stdout.strip()
+    ).stdout.splitlines()
+    status = [
+        line
+        for line in raw_status
+        if Path(line[3:].replace("/", os.sep)).name not in GENERATED_ARTIFACT_NAMES
+    ]
     return commit, bool(status)
 
 
