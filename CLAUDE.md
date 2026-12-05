@@ -43,4 +43,5 @@ python -m simulator.runner --variant V3 --scheme ml-dsa-65 --n-batch 100 --seed 
 | M6 | 문헌·artifact 정합성 | 40개 검증 문헌, related-work matrix, 자동 audit 회귀 검사 |
 | M7 | 통계·상태 evidence gate | 표본 수, Wilson 구간, HTTP status 보존, gas scenario, V4 assumption 자동 검사 |
 | M8 | 주장-원자료·투고 package gate | 핵심 수치 대조, CITATION.cff, 데이터·윤리 범위 선언 |
-| M9 | clean-snapshot provenance | 측정 artifact SHA-256과 `dirty=false` Git snapshot 연결 |
+| M9 | clean-run provenance | 측정 artifact SHA-256과 `dirty=false` 실행 manifest 연결 |
+| M10 | 심사 위험 반복실험 | Python 독립 seed 3회, native C 2회, Nginx 경계 반복과 자동 안정성 대조 |

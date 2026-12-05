@@ -37,10 +37,13 @@ leaf·Merkle commitment 경계를 실측한 것이다.
 |---|---|---|
 | 서명·키·헤더·calldata 크기 | `paper/artifacts/size_table.csv` | `benchmarks/size_table.py` |
 | keygen/sign/verify 지연 | `paper/artifacts/microbench.csv` | `benchmarks/pqc_bench.py` |
+| Python seed 반복 | `microbench_replication_seed7.csv`, `microbench_replication_seed123.csv` | `benchmarks/pqc_bench.py` |
 | 동일 C native 지연 | `paper/artifacts/microbench_native.csv` | `benchmarks/microbench_native.py` |
+| 동일 C native 반복 | `microbench_native_replication2.csv` | `benchmarks/microbench_native.py` |
 | HTTP 402 왕복 | `paper/artifacts/http402.csv` | `simulator/m2_runner.py` |
 | 실제 FastAPI/Node HTTP | `paper/artifacts/http402_live.csv` | `benchmarks/http402_live.py` |
 | Nginx proxy 민감도 | `paper/artifacts/http402_proxy_sensitivity.csv` | `benchmarks/http402_proxy.py` |
+| Nginx 경계 반복 | `http402_proxy_sensitivity_seed7.csv`, `http402_proxy_sensitivity_seed123.csv` | `benchmarks/http402_proxy.py` |
 | V0–V3 gas | `paper/artifacts/gas_table.csv` | `simulator/m2_runner.py` |
 | KAT 기반 PQC 검증 gas | `paper/artifacts/pqc_gas_real.csv` | `benchmarks/pqc_gas_real.py` |
 | 검증기 provenance | `paper/artifacts/pqc_verifier_provenance.json` | `benchmarks/pqc_gas_real.py` |
@@ -49,6 +52,7 @@ leaf·Merkle commitment 경계를 실측한 것이다.
 | evidence 정합성 audit | 커밋 파일·측정 재생성 없음 | `paper/scripts/audit_artifacts.py` |
 | 비용·SVR·손익분기 | `paper/artifacts/economics.csv`, `break_even.csv` | `simulator/runner.py` |
 | 지연 통합표·가설·V4 | `latency.csv`, `hypotheses.json`, `v4_assumptions.json` | `simulator/runner.py` |
+| 심사 위험 반복 분석 | `reviewer_risk_summary.json` | `paper/scripts/reviewer_risk_analysis.py` |
 
 표의 원본 CSV가 최종 근거이며, 아래 요약값은 해당 행을 그대로 옮긴
 것이다.
@@ -187,6 +191,28 @@ ML-DSA-65·Hybrid만 HTTP 400을 반환했다. 16,384 B에서는 5개 체계 모
 
 **근거:** `paper/artifacts/http402_proxy_sensitivity.csv`,
 `benchmarks/http402_proxy.py`.
+
+### 심사 위험 대응 반복실험
+
+심사에서 제기될 수 있는 seed 의존성과 단일 실행 의존성을 점검하기
+위해 Python benchmark를 seed 42·7·123으로 반복했다. 세 실행은 공통
+12개 scheme/operation 행, 각 `n=1,000`이며 verify는 모두
+1,000/1,000 성공했다. 실행별 평균의 최대/최소 비는 행별로
+1.232–1.771 범위였고, 이는 pooled CI가 아닌 기술적 반복성 범위다.
+
+동일 Docker C 측정 계층(OpenSSL/liboqs)도 2회 반복했다. 공통 12개
+행이 모두 `n=1,000`이고 verify는 1,000/1,000이었다. 평균의
+최대/최소 비는 1.001–1.316이었다. 이는 native 계층 내부 반복성
+점검이며 Python 지연과의 직접 비교가 아니다.
+
+Nginx 1.27은 seed 42·7·123으로 4,096/8,192/16,384 B 경계를
+반복했다. 다섯 체계와 두 전송 방식의 HTTP status count 및
+header rejection count가 세 실행에서 동일했다. 따라서 위 경계
+판정은 하나의 seed에서만 나온 결과가 아니다. 다만 같은 호스트의
+반복이므로 다른 장비·운영 proxy 일반화를 뜻하지 않는다.
+
+**근거:** `paper/artifacts/reviewer_risk_summary.json`,
+`paper/scripts/reviewer_risk_analysis.py`.
 
 ### 서명 연산 지연
 

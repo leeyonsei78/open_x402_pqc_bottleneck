@@ -1707,5 +1707,40 @@
       ]
     },
     "artifact": "paper\\artifacts\\http402_proxy_sensitivity_seed123.csv"
+  },
+  {
+    "run_id": "2026-12-05T11:52:24.387854Z-reviewer-risk-analysis",
+    "git_commit": "32b28c8a5714d1b1d810d61df4a8fa0b34d57bd9",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-05T11:52:24.387854Z",
+    "finished_at": "2026-12-05T11:52:24.764604Z",
+    "backend": "derived-analysis",
+    "params": {
+      "python_runs": [
+        "paper/artifacts/microbench.csv",
+        "paper/artifacts/microbench_replication_seed7.csv",
+        "paper/artifacts/microbench_replication_seed123.csv"
+      ],
+      "native_runs": [
+        "paper/artifacts/microbench_native.csv",
+        "paper/artifacts/microbench_native_replication2.csv"
+      ],
+      "nginx_runs": [
+        "paper/artifacts/http402_proxy_sensitivity.csv",
+        "paper/artifacts/http402_proxy_sensitivity_seed7.csv",
+        "paper/artifacts/http402_proxy_sensitivity_seed123.csv"
+      ]
+    },
+    "artifacts": [
+      "paper\\artifacts\\reviewer_risk_summary.json"
+    ]
   }
 ]

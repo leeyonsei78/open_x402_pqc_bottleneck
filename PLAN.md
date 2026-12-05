@@ -7,8 +7,8 @@ x402 초소액 결제의 양자내성 서명·가스·지연 병목
 | --- | --- |
 | 저자 | 이종재 (연세대 정보대학원 AI 핀테크 계약학과 박사과정) |
 | 저장소 | `leeyonsei78/open_x402_pqc_bottleneck` (private) |
-| 버전 | v0.6 (M9 clean-snapshot provenance, 2026-12-05) |
-| 상태 | **M0–M9 완료** · 재현 가능한 artifact와 심사 방어용 범위 한정 반영 |
+| 버전 | v0.7 (M10 reviewer-risk repetitions, 2026-12-05) |
+| 상태 | **M0–M10 완료** · 재현 가능한 artifact와 심사 방어용 범위 한정 반영 |
 | 선행편 | `leeyonsei78/open_x402_insurance_guard` (commit `549f927`) — 보험 업무 상태 기반 x402 결제 보안 |
 | 시리즈 | ① 순환담보 → ② 보험 업무 상태 기반 x402 → ③ **x402·블록체인 PQC 서명·가스 병목(본 저장소)** |
 | 작업 도구 | OpenCode (`GPT-5.6 Luna`) + 집 PC Windows 11 + Foundry + Python 3.13.3 |
@@ -311,8 +311,9 @@ class Signer(Protocol):
 | **M5** | 심사 방어·범위 감사 | 다중 KAT, Nginx status provenance, `V1-direct`, 선행연구 matrix | ① valid KAT 3-vector + 변조 음성 테스트 ② Nginx 400/431을 분리 기록 ③ direct gas를 구현별 수치로 한정 ④ 원고·artifact·README/PLAN 정합성 |
 | **M6** | 문헌·artifact 정합성 | 40개 검증 문헌, related-work matrix, 자동 audit | ① bibliography 번호·matrix 정합성 ② KAT/provenance 핵심 필드 검사 ③ README/PLAN/원고 상태 동기화 |
 | **M7** | 통계·상태 evidence gate | `paper/scripts/audit_artifacts.py` 확장 | ① N≥1000·Wilson 구간 검사 ② HTTP status-count 보존 ③ low/base/high gas 및 V4 assumption flag 검사 |
-| **M8** | 주장-원자료·투고 package 연결 | `paper/scripts/audit_artifacts.py`, `build_artifact_provenance.py`, `CITATION.cff`, 데이터·윤리 선언 | ① 원고 headline 수치의 CSV 파생 여부 ② 영문·국문 요약 동시 대조 ③ direct gas·V2/V3·경제성 연결 ④ clean-snapshot byte provenance·citation metadata·윤리 범위 명시 |
-| **M9** | clean-snapshot provenance | `paper/artifacts/artifact_provenance.json` | ① 측정 artifact SHA-256 기록 ② 현재 bytes와 clean Git snapshot 일치 ③ `dirty=true` source 배제 |
+| **M8** | 주장-원자료·투고 package 연결 | `paper/scripts/audit_artifacts.py`, `CITATION.cff`, 데이터·윤리 선언 | ① 원고 headline 수치의 CSV 파생 여부 ② 영문·국문 요약 동시 대조 ③ direct gas·V2/V3·경제성 연결 ④ citation metadata·윤리 범위 명시 |
+| **M9** | clean-run provenance | `paper/artifacts/artifact_provenance.json` | ① 측정 artifact SHA-256 기록 ② `dirty=false` 실행 manifest 연결 ③ 실행 후 커밋된 결과와 source commit의 관계를 과장하지 않음 |
+| **M10** | 심사 위험 반복실험 | `reviewer_risk_analysis.py`, 반복 CSV/JSON | ① Python seed 42/7/123 반복 ② 동일 native C 계층 2회 ③ Nginx 4,096/8,192/16,384 B 경계의 seed 반복 ④ 판정 안정성 자동 검사 |
 
 ### 6.1 권장 순서 (OpenCode 세션 단위, 각 세션은 하나의 커밋)
 
@@ -398,7 +399,8 @@ paper/artifacts/
 - [x] `git clone` → `pip install -r requirements.txt` → `forge build` → `forge test` → `pytest -q` 무오류 (Windows 11)
 - [x] 순수 파이썬 백엔드만으로 M1–M3 전 구간 재현 (C 컴파일러 없는 환경)
 - [x] `paper/artifacts/run_manifest.json`에 커밋 해시·`dirty=false` 기록
-- [x] 측정 artifact별 SHA-256과 clean Git snapshot 연결 (`artifact_provenance.json`)
+- [x] 측정·분석 artifact별 SHA-256과 `dirty=false` 실행 manifest 연결 (`artifact_provenance.json`)
+- [x] Python benchmark 독립 seed 3회, 동일 native C 2회, Nginx 경계 seed 3회 반복
 - [x] 표·그림 재생성 시 원본과 동일(결정론)
 - [x] V0 `G_settle`가 선행편(`open_x402_insurance_guard`) 실측과 같은 자릿수 (교차검증)
 - [x] §5.5 규격값 ↔ 실측 바이트 대조 완료, 불일치 사유 기록

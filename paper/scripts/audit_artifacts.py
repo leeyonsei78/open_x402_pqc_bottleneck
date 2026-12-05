@@ -400,7 +400,8 @@ def main() -> int:
         return 1
     print(
         "PASS: measurements, manuscript claims, KAT, verifier provenance, "
-        "related-work matrix, 40 references, and citation metadata"
+        "related-work matrix, reviewer-risk repetitions, 40 references, "
+        "and citation metadata"
     )
     return 0
 
