@@ -285,15 +285,15 @@ final fallback status.
 
 | Server | Scheme | Transport | T1 p50/p95 µs | T2 success | Header 431 | T2 p50/p95 µs |
 |---|---|---|---:|---:|---:|---:|
-| FastAPI/Uvicorn | ECDSA-secp256k1 | body | 629.000000 / 1,016.565000 | 1,000/1,000 | 0/1,000 | 8,662.800000 / 12,117.850000 |
-| FastAPI/Uvicorn | ML-DSA-44 | body | 563.800000 / 953.340000 | 1,000/1,000 | 0/1,000 | 8,649.400000 / 12,507.750000 |
-| FastAPI/Uvicorn | ML-DSA-65 | header | 1,129.350000 / 21,999.065000 | 0/1,000 | 1,000/1,000 | 499.100000 / 899.950000 |
-| FastAPI/Uvicorn | ML-DSA-65 | header-fallback | 635.900000 / 984.650000 | 1,000/1,000 | 1,000/1,000 | 17,063.700000 / 37,088.770000 |
-| FastAPI/Uvicorn | ML-DSA-65 | body | 565.350000 / 937.930000 | 1,000/1,000 | 0/1,000 | 11,439.150000 / 19,858.740000 |
-| FastAPI/Uvicorn | Falcon-512 | body | 296.350000 / 421.330000 | 1,000/1,000 | 0/1,000 | 414.850000 / 601.715000 |
-| FastAPI/Uvicorn | Hybrid | header-fallback | 649.850000 / 925.785000 | 1,000/1,000 | 1,000/1,000 | 22,561.500000 / 44,135.780000 |
-| Node.js/http (Docker) | ML-DSA-65 | header | 1,952.500000 / 4,393.520000 | 0/1,000 | 1,000/1,000 | 1,336.600000 / 2,424.030000 |
-| Node.js/http (Docker) | ML-DSA-65 | body | 816.500000 / 1,209.015000 | 1,000/1,000 | 0/1,000 | 1,003.200000 / 1,489.450000 |
+| FastAPI/Uvicorn | ECDSA-secp256k1 | body | 726.200000 / 1,451.320000 | 1,000/1,000 | 0/1,000 | 10,534.200000 / 16,639.190000 |
+| FastAPI/Uvicorn | ML-DSA-44 | body | 443.000000 / 782.430000 | 1,000/1,000 | 0/1,000 | 7,047.150000 / 11,154.715000 |
+| FastAPI/Uvicorn | ML-DSA-65 | header | 1,051.200000 / 21,160.490000 | 0/1,000 | 1,000/1,000 | 509.100000 / 935.590000 |
+| FastAPI/Uvicorn | ML-DSA-65 | header-fallback | 536.900000 / 887.965000 | 1,000/1,000 | 1,000/1,000 | 15,514.600000 / 37,827.425000 |
+| FastAPI/Uvicorn | ML-DSA-65 | body | 512.950000 / 822.240000 | 1,000/1,000 | 0/1,000 | 10,602.250000 / 17,027.630000 |
+| FastAPI/Uvicorn | Falcon-512 | body | 277.100000 / 390.015000 | 1,000/1,000 | 0/1,000 | 390.100000 / 570.605000 |
+| FastAPI/Uvicorn | Hybrid | header-fallback | 604.000000 / 924.825000 | 1,000/1,000 | 1,000/1,000 | 22,843.850000 / 45,789.815000 |
+| Node.js/http (Docker) | ML-DSA-65 | header | 2,345.850000 / 6,501.590000 | 0/1,000 | 1,000/1,000 | 1,507.050000 / 6,501.590000 |
+| Node.js/http (Docker) | ML-DSA-65 | body | 803.150000 / 1,328.075000 | 1,000/1,000 | 0/1,000 | 997.850000 / 1,619.030000 |
 
 **Source:** `paper/artifacts/http402_live.csv`. FastAPI rows use
 `verification_mode=signer_verify`; Node rows use
@@ -339,18 +339,18 @@ combined with the Python timings above.
 
 | Scheme | C implementation | Operation | Mean µs | SD µs | p50 µs | p95 µs | Verify OK |
 |---|---|---|---:|---:|---:|---:|---:|
-| ECDSA-secp256k1 | OpenSSL 3.0 C API | keygen | 407.231560 | 150.681838 | 378.681500 | 610.747300 | — |
-| ECDSA-secp256k1 | OpenSSL 3.0 C API | sign | 398.465989 | 137.932167 | 345.864000 | 614.365550 | — |
-| ECDSA-secp256k1 | OpenSSL 3.0 C API | verify | 379.198133 | 112.157161 | 355.140000 | 541.914950 | 1,000 |
-| ML-DSA-44 | liboqs 0.14.0 C API | keygen | 30.563636 | 17.443470 | 26.286500 | 45.212950 | — |
-| ML-DSA-44 | liboqs 0.14.0 C API | sign | 79.037657 | 58.033018 | 59.993000 | 191.837500 | — |
-| ML-DSA-44 | liboqs 0.14.0 C API | verify | 24.787241 | 7.110956 | 23.069000 | 41.625400 | 1,000 |
-| ML-DSA-65 | liboqs 0.14.0 C API | keygen | 45.037557 | 15.893305 | 35.794000 | 71.118400 | — |
-| ML-DSA-65 | liboqs 0.14.0 C API | sign | 119.786527 | 85.786395 | 91.615000 | 292.689700 | — |
-| ML-DSA-65 | liboqs 0.14.0 C API | verify | 45.903465 | 18.207227 | 38.367000 | 71.056400 | 1,000 |
-| Falcon-512 | liboqs 0.14.0 C API | keygen | 6,350.437236 | 2,269.024889 | 5,741.815500 | 10,628.694550 | — |
-| Falcon-512 | liboqs 0.14.0 C API | sign | 245.981095 | 154.222458 | 220.377500 | 329.838850 | — |
-| Falcon-512 | liboqs 0.14.0 C API | verify | 52.452698 | 27.238528 | 47.550000 | 70.756350 | 1,000 |
+| ECDSA-secp256k1 | OpenSSL 3.0 C API | keygen | 670.096761 | 637.244976 | 542.649500 | 1,379.668400 | — |
+| ECDSA-secp256k1 | OpenSSL 3.0 C API | sign | 441.631010 | 211.517585 | 398.669500 | 648.759400 | — |
+| ECDSA-secp256k1 | OpenSSL 3.0 C API | verify | 352.118194 | 112.721839 | 283.481500 | 546.563800 | 1,000 |
+| ML-DSA-44 | liboqs 0.14.0 C API | keygen | 23.311719 | 2.507680 | 23.485000 | 25.676800 | — |
+| ML-DSA-44 | liboqs 0.14.0 C API | sign | 69.050921 | 58.662112 | 53.469500 | 157.941650 | — |
+| ML-DSA-44 | liboqs 0.14.0 C API | verify | 22.761897 | 5.631892 | 20.372500 | 38.570700 | 1,000 |
+| ML-DSA-65 | liboqs 0.14.0 C API | keygen | 39.475961 | 15.092236 | 38.871500 | 46.945450 | — |
+| ML-DSA-65 | liboqs 0.14.0 C API | sign | 143.603926 | 105.356531 | 114.263000 | 334.202700 | — |
+| ML-DSA-65 | liboqs 0.14.0 C API | verify | 45.396309 | 20.820481 | 38.465500 | 70.765700 | 1,000 |
+| Falcon-512 | liboqs 0.14.0 C API | keygen | 6,431.831889 | 2,504.387461 | 5,746.677000 | 10,886.518850 | — |
+| Falcon-512 | liboqs 0.14.0 C API | sign | 202.314322 | 62.815238 | 175.331500 | 307.558650 | — |
+| Falcon-512 | liboqs 0.14.0 C API | verify | 45.073392 | 26.131724 | 35.170500 | 66.215350 | 1,000 |
 
 **Source:** `paper/artifacts/microbench_native.csv`; generated by
 `benchmarks/microbench_native.py` from liboqs commit
