@@ -3,13 +3,20 @@
 ## 결론 먼저
 
 현재 실측에서 가장 먼저 무너진 것은 온체인 검증이 아니라 **HTTP 헤더
-전송**이다. `size_table.csv`에서 `X-PAYMENT` 헤더는 ECDSA-secp256k1
+전송**이다. `size_table.csv`에서 x402 **v1 형식의** `X-PAYMENT` 헤더는
+ECDSA-secp256k1
 577 B, ML-DSA-44 7,033 B, ML-DSA-65 9,745 B, Falcon-512 3,157 B,
 Hybrid 9,917 B였다. 측정 한계 8,192 B를 넘은 것은 ML-DSA-65와 Hybrid다.
 
 HTTP 402 왕복에서도 ML-DSA-65 헤더 경로는 1,000회 중 성공 0회, 헤더
 초과 1,000회였다. 같은 체계의 본문 경로는 1,000회 중 1,000회 성공했다.
 Hybrid도 헤더는 0/1,000, 본문은 1,000/1,000이었다.
+
+이 원고의 HTTP 수치는 x402 v1의 `X-PAYMENT`/
+`X-PAYMENT-RESPONSE` 명칭을 사용한 실험이다. 공식 x402 HTTP v2는
+`PAYMENT-SIGNATURE`/`PAYMENT-REQUIRED`/`PAYMENT-RESPONSE`로 명칭이
+바뀌었으므로 [31], 아래 결과를 v2 상호운용성 실측으로 확대 해석하지
+않는다. `402 Payment Required`와 HTTP 필드 의미의 일반 근거는 [9]다.
 
 다만 이 저장소는 Solidity ML-DSA/Falcon 검증기를 구현하지 않았다. 따라서
 V1 gas 결과는 실제 PQC 검증 gas가 아니라 `proxy_workload`다. 이 결과로
@@ -18,7 +25,9 @@ V1 gas 결과는 실제 PQC 검증 gas가 아니라 `proxy_workload`다. 이 결
 
 ## 연구 범위와 근거
 
-이 요약의 숫자는 다음 artifacts에서만 복사했다.
+이 요약의 저장소 실측 숫자는 다음 artifacts에서만 복사했다. 외부
+문헌의 수치는 아래에서 문헌 보고값으로 명시하고 저장소 실측과 섞지
+않았다.
 
 | 내용 | 근거 파일 | 생성 경로 |
 |---|---|---|
@@ -31,6 +40,56 @@ V1 gas 결과는 실제 PQC 검증 gas가 아니라 `proxy_workload`다. 이 결
 
 표의 원본 CSV가 최종 근거이며, 아래 요약값은 해당 행을 그대로 옮긴
 것이다.
+
+## 검증된 선행연구와 본 연구의 위치
+
+ML-DSA 바이트 기준은 FIPS 204 [1], ECDSA 기준은 FIPS 186-5 [4],
+Falcon 파라미터는 Falcon v1.0 [7]에 둔다. 서명 실험 범위에 넣지 않은
+SLH-DSA와 ML-KEM은 각각 FIPS 205와 FIPS 203 [2, 3]으로 범위를
+구분하고, Dilithium 원 설계 논문은 역사적 배경으로만 [8] 인용한다.
+Falcon은 이 원고에서
+FIPS 206 확정 표준으로 부르지 않으며, NIST 상태상 FN-DSA/FIPS 206은
+개발 중이다 [6]. NIST 전환정책은 최종 IR 8547 [5]을 사용한다. TLS
+연구 [10-12]와 nginx/Node 헤더 설정 [13, 14]은 전송 병목의 배경이지
+이 로컬 실험의 추가 측정값이 아니다.
+
+정산 경계는 ERC-3009와 EIP-712 [15, 16], 스마트 계정 검증 인터페이스는
+ERC-1271 [17]을 따른다. ERC-1271은 특정 토큰 배포가 계약 계정을
+승인자로 받아들인다는 증거가 아니므로, 이 요약은 **USDC가 ERC-1271을
+지원한다/지원하지 않는다**고 단정하지 않는다. 정확한 USDC 배포·호출
+경로의 소스 확인이 필요하며, 본 저장소의 MockUSDC는 그 사실을 증명하지
+않는다. EIP-7623·EIP-7825 [19, 20]은 calldata와 transaction gas
+해석의 규격 맥락이고, EIP-7976 [21]은 Last Call 제안이다. EIP-4844
+blobs [18]는 대량 배치의 후속 설계 맥락으로만 언급한다. PQC
+프리컴파일 후보 [22-25]는 모두 Draft이므로 V4의 가정 근거일 뿐
+활성화된 검증기를 뜻하지 않는다.
+
+### Sie (2026)와의 가스 대비
+
+Sie [26]는 x402가 아닌 IoT 데이터 인증·Merkle root 앵커링을 측정한
+가장 가까운 외부 비교군이다. 문헌 보고값은 다음과 같다. 모두 **외부
+결과**이며 이 저장소 artifact의 값이 아니다.
+
+| Sie의 모드 | 체계 | 문헌 보고 gas |
+|---|---|---:|
+| optimized branch, KAT | ML-DSA-44 | 1,192,929 |
+| main branch | ML-DSA-44 | 8,128,360 |
+| NIST-compliant Solidity | Falcon-512 | 4,818,843 |
+| EVM-friendly variant | Falcon-512 | 1,547,336 |
+| EIP-8355 precompile 가정 | ML-DSA-44 record | 112,490 |
+
+따라서 본 저장소 V1의 69,954–92,589 gas는 실제 PQC 검증 gas가 아니라
+`proxy_workload` 경계값이다. Sie의 결과를 V1에 덧씌워 “본 저장소가 PQC
+검증 gas를 측정했다”고 말할 수 없다. Virani [27]와 `poqeth` [28]도
+구현·인코딩·해시 선택에 따라 값이 달라짐을 보여 주므로, 가스 수치는
+검증기와 calldata 경계를 함께 적어야 한다.
+
+배치 서명 [29]과 naysayer proof [30]은 V2/V3의 “온체인 비용 절감과
+facilitator·이의제기 신뢰의 교환”을 뒷받침한다. x402 공격·에이전트
+지출 연구 [32-35]는 본 연구의 서명 크기·가스·경제성 측정과 상보적이며,
+초소액 결제의 채택 장벽은 Odlyzko [36]의 고전적 논의와 연결된다.
+이더리움 PQC 전환 논의 [37, 38]는 D2/계정 추상화 대안의 배경이지만
+프로토콜 표준 자체는 아니다.
 
 ## 핵심 실측 결과
 
@@ -202,5 +261,53 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
    않는다.
 6. 모든 요청·원장·토큰은 합성 데이터이며 실계정·실자금·개인정보를
    사용하지 않는다.
-7. 외부 문헌과 표준 서지정보는 `PLAN.md` Appendix A의 `TO-VERIFY` 항목을
-   원문 대조하기 전까지 확정하지 않는다.
+7. ERC-1271은 인터페이스 표준일 뿐이며, 특정 USDC 배포의 승인자 수용
+   여부는 이 연구에서 확정하지 않는다.
+8. 외부 문헌·표준 서지는 `paper/references_verified.md`의 38편을
+   원문 대조해 반영했다. 따라서 이 요약과 영문 원고의 문헌
+   미확인 표기는 해소되었지만, 실제 PQC verifier gas·동일 백엔드 지연·
+   public chain/L2 fee라는 **실험 TODO**는 남아 있다.
+
+## 검증 문헌 색인
+
+영문 원고의 References와 `paper/references_verified.md`가 정식 서지와
+URL을 제공한다. 이 요약에서 사용한 38개 키는 다음과 같다.
+
+1. NIST FIPS 204 (ML-DSA)
+2. NIST FIPS 205 (SLH-DSA)
+3. NIST FIPS 203 (ML-KEM)
+4. NIST FIPS 186-5 (DSS)
+5. NIST IR 8547 (PQC transition, final)
+6. NIST FIPS 206/FN-DSA status
+7. Falcon Specifications v1.0
+8. CRYSTALS-Dilithium
+9. RFC 9110 HTTP Semantics
+10. RFC 8446 TLS 1.3
+11. Paquin et al., PQC in TLS
+12. Sikeridis et al., PQ authentication in TLS 1.3
+13. nginx `large_client_header_buffers`
+14. Node.js `--max-http-header-size`
+15. ERC-3009
+16. EIP-712
+17. ERC-1271
+18. EIP-4844
+19. EIP-7623
+20. EIP-7825
+21. EIP-7976
+22. EIP-8051
+23. EIP-8052
+24. EIP-8355
+25. EIP-7619
+26. Sie (2026), Ethereum PQ authentication
+27. Virani (2026), PQSigAbstract
+28. Kysil et al. (2025), `poqeth`
+29. Aguilar-Melchor et al., Batch Signatures
+30. Seres et al., Naysayer Proofs
+31. Coinbase x402 v1/v2 specifications
+32. Li et al., Five Attacks on x402
+33. Xiang et al., AgentBank
+34. Chen et al., Agent Money Benchmark
+35. x402-spendguard
+36. Odlyzko, The Case Against Micropayments
+37. WizardOfMenlo, post-quantum ETH tasklist
+38. asanso, Account Abstraction and post-quantum Ethereum

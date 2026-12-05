@@ -2,7 +2,7 @@
 
 **Author:** Jongjae Lee  
 **Affiliation:** Yonsei University, AI FinTech doctoral program  
-**Status:** M4 draft; all numerical claims in this draft are copied from `paper/artifacts/` or are explicitly labelled as model assumptions.
+**Status:** M4 draft; repository measurements are copied from `paper/artifacts/`, model values are labelled as assumptions, and the 38-item bibliography was checked against `paper/references_verified.md` on 2026-12-05.
 
 ## Abstract
 
@@ -32,6 +32,12 @@ payment in the economics model. At the supplied model parameters
 the 1% fee-to-value target for a `$0.01` payment at `N=50` for all four PQC
 schemes, using V3.
 
+The transport experiment uses the x402 v1 field names `X-PAYMENT` and
+`X-PAYMENT-RESPONSE`; x402 v2 uses `PAYMENT-SIGNATURE`, `PAYMENT-REQUIRED`,
+and `PAYMENT-RESPONSE` instead [31]. Thus, the header values and header-failure
+rates in this paper are v1-style measurements, not a claim of v2 wire
+interoperability.
+
 The results support a practical conclusion but not an unconditional security
 or gas claim: PQC authorization creates a transport bottleneck before the
 on-chain design can be evaluated as a real PQC verifier, while off-chain PQC
@@ -46,18 +52,29 @@ micropayments, EVM gas, Merkle commitment, fee-to-value ratio
 ## 1. Introduction
 
 x402-style machine-to-machine payment makes an HTTP resource available after a
-client answers a `402 Payment Required` response with payment authorization.
-The research problem in this paper is narrow: what breaks first when the
-authorization signature changes from a compact ECDSA representation to a
-post-quantum representation?
+client answers a `402 Payment Required` response with payment authorization
+([9], [31]). The research problem in this paper is narrow: what breaks first
+when the authorization signature changes from a compact ECDSA representation
+to a post-quantum representation?
+
+The transport naming requires an explicit scope boundary. The experiment
+implements the x402 v1 convention, in which the payment proof is carried in
+`X-PAYMENT` and the response in `X-PAYMENT-RESPONSE`. The current x402 v2 HTTP
+transport renames these to `PAYMENT-SIGNATURE`, `PAYMENT-REQUIRED`, and
+`PAYMENT-RESPONSE` [31]. The byte and failure results below therefore describe
+the v1-shaped envelope used by the committed runner; they are not silently
+presented as v2 measurements.
 
 The study follows the four bottlenecks fixed in `PLAN.md`:
 
 1. **Transport:** serialized signature and public-key material in an
-   `X-PAYMENT` header or request body;
+   x402 v1 `X-PAYMENT` header or request body; the HTTP status and header
+   semantics follow [9], while the 8,192-byte local boundary is motivated by
+   the nginx default documented in [13] and is not a universal proxy limit;
 2. **Latency:** key generation, signing, verification, and HTTP round trip;
 3. **Gas:** the ECDSA baseline, a labelled V1 workload boundary, leaf
-   commitment, and Merkle inclusion;
+   commitment, and Merkle inclusion, interpreted with the calldata-cost
+   context of [19];
 4. **Economics:** on-chain cost, settlement-value ratio (SVR), and the
    payment or batch size needed to reach a fee threshold.
 
@@ -110,6 +127,49 @@ and V3 move PQC verification off-chain and commit a digest or Merkle root
 on-chain; this lowers the measured on-chain boundary but introduces reliance
 on the facilitator or an equivalent dispute mechanism. V4 asks only what
 would follow from assumed precompile costs.
+
+### 2.1 Standards and related work
+
+The cryptographic comparison is anchored in FIPS 204 for ML-DSA [1], FIPS
+186-5 for the ECDSA baseline [4], and the Falcon specification v1.0 [7].
+Falcon is not treated as a finalized FIPS 206 algorithm in this paper:
+NIST's status page records FN-DSA/FIPS 206 as still in development [6].
+FIPS 205 and FIPS 203 are used only to delimit the scope: SLH-DSA and ML-KEM
+are not experimental schemes here, although they matter to hash-based
+alternatives and long-term confidentiality respectively [2, 3]. The
+Dilithium design paper is cited as historical background, not as a substitute
+for the FIPS 204 parameter definitions [8]. NIST IR 8547 (final) supplies the
+post-quantum transition-policy context [5].
+
+At the HTTP layer, RFC 9110 supplies the status-code and field semantics [9].
+PQC handshake studies show that larger authentication objects can affect
+transport behavior and handshake latency [10-12], which motivates but does
+not replace this local x402 measurement. The nginx 8 KiB and Node.js 16 KiB
+values are deployment reference points, not protocol limits [13, 14].
+
+At the settlement layer, ERC-3009 and EIP-712 define the authorization
+payload and typed-data signing path [15, 16]. ERC-1271 defines a contract
+account's signature-validation interface [17]; it does **not** establish that
+every existing token deployment accepts ERC-1271 accounts. In particular,
+this paper makes no blanket claim about production USDC support. The
+MockUSDC testbed and the D2 discussion are therefore illustrative and must
+be checked against the exact token deployment and call path. EIP-7623 and
+EIP-7825 provide the calldata-floor and transaction-gas-limit context [19,
+20]. EIP-4844 provides a blob-transaction context for future bulk-data
+variants [18]. EIP-7976 remains a Last Call proposal and is treated only as
+future sensitivity context [21].
+
+The closest Ethereum PQC gas studies are Sie [26], Virani [27], and Kysil
+et al. [28]. They measure different verifier implementations, data formats,
+and execution boundaries; the comparison with Sie is made explicitly in
+Section 5.3.1 rather than treating the present V1 proxy as a PQC verifier.
+Batch-signature and optimistic/naysayer work motivates the commitment trust
+trade-off in V2/V3 [29, 30]. x402 security and agent-payment studies [32-35]
+address attacks, spending behavior, or authorization policy rather than the
+full signature-size/gas/economics chain measured here. Odlyzko's classic
+micropayment analysis [36] provides the broader adoption context, while
+Ethereum Research discussions [37, 38] motivate account-abstraction
+alternatives without being protocol standards.
 
 ## 3. Cost model
 
@@ -309,6 +369,31 @@ supports an architectural comparison between direct on-chain workload and
 commitment boundaries, but not a claim that the proxy gas is the gas of any
 standardized PQC verifier.
 
+### 5.3.1 Comparison with Sie (2026) and other PQC gas studies
+
+Sie [26] is the closest external comparison, but it measures a different
+application boundary: IoT data authentication and Merkle-root anchoring rather
+than x402 authorization and settlement. Sie reports the following published
+or reproduced verifier rows:
+
+| External study and mode | Scheme | Reported gas | Status in this paper |
+|---|---|---:|---|
+| Sie, optimized branch, KAT | ML-DSA-44 | 1,192,929 | External result, not this repository |
+| Sie, main branch | ML-DSA-44 | 8,128,360 | External result, not this repository |
+| Sie, NIST-compliant Solidity | Falcon-512 | 4,818,843 | External result, not this repository |
+| Sie, EVM-friendly variant | Falcon-512 | 1,547,336 | External result, not this repository |
+| Sie, EIP-8355 precompile assumption | ML-DSA-44 record | 112,490 | Counterfactual external result |
+
+The present V1 values (69,954--92,589 gas, depending on scheme) are
+`proxy_workload` values and are therefore not evidence that PQC verification
+is cheaper than the rows above. The comparison instead has two limited uses:
+it prevents the V1 proxy from being mistaken for a cryptographic verifier, and
+it shows why implementation, encoding, and calldata-floor choices must be
+reported alongside any PQC gas number. Virani's independent measurements
+[27] and the `poqeth` results [28] point to the same comparability warning:
+different verifier constructions and hash choices cannot be collapsed into one
+unqualified “PQC gas” number.
+
 ### 5.4 Economics and break-even
 
 The principal economics scenario is the base row at `p_gas=0.01` gwei and
@@ -396,12 +481,14 @@ observed attempts. A body or fallback path restores successful requests in the
 local experiment. This finding is independent of the unresolved question of
 how an EVM would implement PQC verification.
 
-The second conclusion is architectural. EIP-3009-style settlement is bounded
-by an ECDSA recovery interface, while PQC signatures require a different
+The second conclusion is architectural. ERC-3009-style settlement is bounded
+by an ECDSA recovery interface [15], while PQC signatures require a different
 authorization boundary. The measured V2/V3 paths show the cost of committing
 to a leaf or root after off-chain verification. They also make the trust
 assumption visible: the facilitator, or a future dispute mechanism, becomes
-part of the design.
+part of the design. This is consistent with batch-signature and naysayer
+approaches that exchange repeated on-chain verification for an auditable
+commitment and an adjudication path [29, 30].
 
 ### 7.2 Direct verification versus commitment
 
@@ -424,11 +511,13 @@ The measured evidence suggests a staged migration:
 
 1. keep ECDSA as the baseline for existing EIP-3009 paths;
 2. negotiate or select a body-capable transport for signatures whose measured
-   headers exceed the deployment limit;
+   headers exceed the deployment limit, using the v1 names in this experiment
+   or the v2 names in the current HTTP transport [31];
 3. use a verified off-chain PQC implementation and commit only an auditable
    leaf or root on-chain;
 4. treat a precompile as a future sensitivity case, not as an available
-   implementation;
+   implementation; the candidate EIPs [22-25] are drafts, not activated
+   protocol facilities;
 5. repeat the gas experiment when a verified on-chain PQC implementation
    becomes available.
 
@@ -454,7 +543,13 @@ does not claim that the local facilitator is production-ready.
 7. **Infrastructure limit:** the 8,192-byte header boundary is the configured
    experiment limit. Other proxies may use other limits.
 8. **External validity:** L2 data fees, production HSMs, network variability,
-   and facilitator availability are outside the measured artifact set.
+   and facilitator availability are outside the measured artifact set. PQC
+   TLS studies [11, 12] show why production network conditions may matter.
+9. **Account/token interface:** ERC-1271 is a contract-account validation
+   standard [17], not proof that a particular USDC deployment accepts a
+   contract authorization. The D2 discussion is consequently deployment-
+   specific; this paper does not assert a blanket “USDC supports” or “USDC
+   does not support” result.
 
 ## 9. Reproducibility and artifact map
 
@@ -494,6 +589,9 @@ workload. It does not measure a real Solidity ML-DSA or Falcon verifier.
 Within those boundaries, the base economics artifact reaches the 1% target for
 a `$0.01` payment at `N=50` through V3 for all four PQC schemes. V4 suggests
 how a future precompile could be evaluated, but its values remain assumptions.
+The external Sie comparison [26] reinforces the need to keep verifier
+implementations and data boundaries separate; it does not convert this
+repository's V1 proxy into a PQC verification measurement.
 
 The resulting design choice is a trust-versus-gas trade-off. Direct PQC
 verification would reduce facilitator trust if implemented and verified, but
@@ -501,6 +599,52 @@ its actual EVM cost remains an open measurement in this repository. Off-chain
 verification plus commitment is measurable today in the local testbed, but it
 must be paired with facilitator governance, auditability, and a dispute
 mechanism.
+
+## References
+
+The entries below are the 38 references verified in
+`paper/references_verified.md` (2026-12-05). Reference-reported gas and
+performance values are labelled as external results in the text; they are not
+added to the repository's measurement artifacts.
+
+1. National Institute of Standards and Technology. (2024). *Module-Lattice-Based Digital Signature Standard* (FIPS 204). U.S. Department of Commerce. https://doi.org/10.6028/NIST.FIPS.204
+2. National Institute of Standards and Technology. (2024). *Stateless Hash-Based Digital Signature Standard* (FIPS 205). U.S. Department of Commerce. https://doi.org/10.6028/NIST.FIPS.205
+3. National Institute of Standards and Technology. (2024). *Module-Lattice-Based Key-Encapsulation Mechanism Standard* (FIPS 203). U.S. Department of Commerce. https://doi.org/10.6028/NIST.FIPS.203
+4. National Institute of Standards and Technology. (2023). *Digital Signature Standard (DSS)* (FIPS 186-5). U.S. Department of Commerce. https://doi.org/10.6028/NIST.FIPS.186-5
+5. Moody, D., Perlner, R., Regenscheid, A., Robinson, A., & Cooper, D. (2026). *Transition to Post-Quantum Cryptography Standards* (NIST IR 8547, final). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.IR.8547
+6. National Institute of Standards and Technology. (in development). *FIPS 206: FN-DSA (Falcon)*. NIST PQC standardization status page. https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization
+7. Fouque, P.-A., Hoffstein, P., Kirchner, P., Lyubashevsky, V., Pornin, T., Prest, T., Ricosset, T., Seiler, G., Whyte, W., & Zhang, Z. (2018). *Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU — Specifications v1.0*. https://www.falcon-sign.info/
+8. Ducas, L., Kiltz, E., Lepoint, T., Lyubashevsky, V., Schwabe, P., Seiler, G., & Stehlé, D. (2018). CRYSTALS-Dilithium: A Lattice-Based Digital Signature Scheme. *IACR Transactions on Cryptographic Hardware and Embedded Systems*, 2018(1), 238–268. https://doi.org/10.46586/tches.v2018.i1.238-268
+9. Fielding, R., Nottingham, M., & Reschke, J. (Eds.). (2022). *RFC 9110: HTTP Semantics*. IETF. https://www.rfc-editor.org/rfc/rfc9110
+10. Rescorla, E. (2018). *RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3*. IETF. https://www.rfc-editor.org/rfc/rfc8446
+11. Paquin, C., Stebila, D., & Tamvada, G. (2020). Benchmarking Post-Quantum Cryptography in TLS. In *Post-Quantum Cryptography (PQCrypto 2020)*, LNCS 12100, 72–91. Springer. https://doi.org/10.1007/978-3-030-44223-1_5
+12. Sikeridis, D., Kampanakis, P., & Devetsikiotis, M. (2020). Post-Quantum Authentication in TLS 1.3: A Performance Study. *Proceedings of the 2020 Network and Distributed System Security Symposium*. https://doi.org/10.14722/ndss.2020.24203
+13. nginx. *Module ngx_http_core_module — `large_client_header_buffers`*. https://nginx.org/en/docs/http/ngx_http_core_module.html#large_client_header_buffers
+14. Node.js. *CLI options — `--max-http-header-size`*. https://nodejs.org/api/cli.html#--max-http-header-sizesize
+15. Ethereum Improvement Proposals. *ERC-3009: Transfer With Authorization* (Draft). https://eips.ethereum.org/EIPS/eip-3009
+16. Ethereum Improvement Proposals. *EIP-712: Typed structured data hashing and signing* (Final). https://eips.ethereum.org/EIPS/eip-712
+17. Ethereum Improvement Proposals. *ERC-1271: Standard Signature Validation Method for Contracts* (Final). https://eips.ethereum.org/EIPS/eip-1271
+18. Ethereum Improvement Proposals. *EIP-4844: Shard Blob Transactions* (Final). https://eips.ethereum.org/EIPS/eip-4844
+19. Ethereum Improvement Proposals. *EIP-7623: Increase calldata cost* (Final). https://eips.ethereum.org/EIPS/eip-7623
+20. Ethereum Improvement Proposals. *EIP-7825: Transaction Gas Limit Cap* (Final). https://eips.ethereum.org/EIPS/eip-7825
+21. Ethereum Improvement Proposals. *EIP-7976: Increase Calldata Floor Cost* (Last Call). https://eips.ethereum.org/EIPS/eip-7976
+22. Ethereum Improvement Proposals. *EIP-8051: Precompile for ML-DSA signature verification* (Draft). https://eips.ethereum.org/EIPS/eip-8051
+23. Ethereum Improvement Proposals. *EIP-8052: Precompile for Falcon support* (Draft). https://eips.ethereum.org/EIPS/eip-8052
+24. Ethereum Improvement Proposals. *EIP-8355: Precompiles for ML-DSA Verification* (Draft). https://eips.ethereum.org/EIPS/eip-8355
+25. Ethereum Improvement Proposals. *EIP-7619: Precompile Falcon512 generic verifier* (Draft). https://eips.ethereum.org/EIPS/eip-7619
+26. Sie, M.-F. (2026). *Post-Quantum Authentication of IoT Data on Ethereum: Signatures, the Calldata Floor, and Device-Signed Merkle Roots*. arXiv:2611.08108. https://arxiv.org/abs/2611.08108
+27. Virani, A. (2026). *PQSigAbstract: A Modular Post-Quantum Signature Verification Architecture for Ethereum* (v1.0). Zenodo. https://doi.org/10.5281/zenodo.20506933
+28. Kysil, R., Seres, I. A., Kutas, P., & Kelecsényi, N. (2025). *poqeth: Efficient, post-quantum signature verification on Ethereum*. IACR Cryptology ePrint Archive 2025/091; ACM ASIA CCS '25, 327–343. https://doi.org/10.1145/3708821.3736193
+29. Aguilar-Melchor, C., Albrecht, M. R., Bailleux, T., Bindel, N., Howe, J., Hülsing, A., Joseph, D., & Manzano, M. (2024). Batch Signatures, Revisited. In *Topics in Cryptology — CT-RSA 2024*, LNCS, 163–186. Springer. https://doi.org/10.1007/978-3-031-58868-6_7
+30. Seres, I. A., Glaeser, N., & Bonneau, J. (2024). Short Paper: Naysayer Proofs. In *Financial Cryptography and Data Security (FC 2024)*, LNCS, 22–32. Springer. https://doi.org/10.1007/978-3-031-78679-2_2
+31. Coinbase. (2025–2026). *x402 Protocol Specification (v1)* and *Transport: HTTP (v2)*. GitHub, `coinbase/x402`. https://github.com/coinbase/x402
+32. Li, Z., Wang, Q., & Wang, Z. (2026). *Five Attacks on x402 Agentic Payment Protocol*. arXiv:2605.11781. https://arxiv.org/abs/2605.11781
+33. Xiang, Y., Perešíni, M., Lei, Y., Li, Y., Zhang, Y., Deppeler, A., Yuen, T. H., Chen, S., Wang, Q., & Stiller, B. (2026). *AgentBank: Banking on Blockchain Agentic Payments*. arXiv:2611.32389. https://arxiv.org/abs/2611.32389
+34. Chen, Z., Hsieh, E., & Fu, V. (2026). *Agent Money Benchmark: Can AI Agents Be Trusted to Spend Money?* arXiv:2611.28610. https://arxiv.org/abs/2611.28610
+35. x402spendguard. (2026). *x402-spendguard — a spend firewall for AI agents that pay via x402*. GitHub. https://github.com/x402spendguard/x402-spendguard
+36. Odlyzko, A. (2003). The Case Against Micropayments. In *Financial Cryptography (FC 2003)*, LNCS 2742, 77–83. Springer. https://doi.org/10.1007/978-3-540-45126-6_6
+37. WizardOfMenlo. (2024-12-19). *Tasklist for post-quantum ETH*. Ethereum Research. https://ethresear.ch/t/tasklist-for-post-quantum-eth/21296
+38. asanso (Nomadu27). (2025-02-18). *The road to Post-Quantum Ethereum transaction is paved with Account Abstraction (AA)*. Ethereum Research. https://ethresear.ch/t/the-road-to-post-quantum-ethereum-transaction-is-paved-with-account-abstraction-aa/21783
 
 ## Appendix A. Claims that remain unresolved
 
@@ -512,6 +656,13 @@ mechanism.
 - Public-chain or L2 fee behavior:
   `TODO(measure)`; current economics are local-EVM gas converted with the
   supplied model parameters.
-- External references and standards bibliography:
-  `TO-VERIFY` according to `PLAN.md` Appendix A. No DOI, arXiv identifier,
-  author list, or publication year is invented in this draft.
+- The external reference audit is **resolved for this draft**: all 38 entries
+  are listed above and cross-checked against `paper/references_verified.md`.
+  No external unverified-reference item remains in the manuscript. This does not turn
+  the remaining experimental TODOs into completed measurements.
+- x402 header scope is resolved: the artifacts measure v1-style
+  `X-PAYMENT`/`X-PAYMENT-RESPONSE`; v2 names are documented in [31] but were
+  not measured.
+- ERC-1271/USDC compatibility remains deployment-specific and is not asserted:
+  [17] defines the interface, while acceptance by a particular token contract
+  must be verified from that deployment's source and call path.
