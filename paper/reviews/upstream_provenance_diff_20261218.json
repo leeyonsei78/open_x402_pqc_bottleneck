@@ -1,0 +1,301 @@
+{
+  "generated_on": "2026-12-18",
+  "method": "Downloaded GitHub archive tarballs at the pinned commits, matched each vendored .sol file by its relative path under src/, normalized line endings/BOM, and diffed. SHA-256 is over the raw file bytes.",
+  "groups": [
+    {
+      "scheme_dir": "veripq",
+      "upstream_repository": "https://github.com/itzmeanjan/veripq",
+      "upstream_commit": "453ffd627435f5bf5a47d77319d6fc6b39a44897",
+      "files": 22,
+      "identical": 0,
+      "pragma_only_change": 22,
+      "other_difference": 0
+    },
+    {
+      "scheme_dir": "zknox-ethdilithium",
+      "upstream_repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+      "upstream_commit": "f9f4fe1d84e68304b425e054c273c276fe44ba11",
+      "files": 8,
+      "identical": 2,
+      "pragma_only_change": 6,
+      "other_difference": 0
+    },
+    {
+      "scheme_dir": "zknox-ethfalcon",
+      "upstream_repository": "https://github.com/ZKNoxHQ/ETHFALCON",
+      "upstream_commit": "5d60fa17f98fc1ca5f1791d9145c5d81a18b6152",
+      "files": 8,
+      "identical": 0,
+      "pragma_only_change": 8,
+      "other_difference": 0
+    }
+  ],
+  "files": [
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/Keccak.sol",
+      "upstream_path": "veripq/src/crypto/Keccak.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "a7e393567a5c4f728dcb791b8a6d9c34f061db14b77dc2fed6b074dc891db073",
+      "upstream_sha256": "78159bc30f0d80fd799464008d04c58a9f7625f9e7ff75e7db8192b5827934cc"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/Keccak256XofCtr.sol",
+      "upstream_path": "veripq/src/crypto/Keccak256XofCtr.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "0a1b99d8b579128144f6f294168003bc736a0a22dd29e646fe8eeea44d094f98",
+      "upstream_sha256": "b73e2ce417a08a896eae66d4670469db8f0cd47eb76afd10cc4e3ad931392cb4"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/Keccak4.sol",
+      "upstream_path": "veripq/src/crypto/Keccak4.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "280d79a3bdf94e4189b0693b7b147a8be95becec9a2e2a49e202e3fb2b0c977a",
+      "upstream_sha256": "4de4f9d8539c5d582a22ac06084e04d0e719c5067437bb64731c095f7ac6472d"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/SHAKE128.sol",
+      "upstream_path": "veripq/src/crypto/SHAKE128.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "1cfcc418ff90a7a3b3f8f868b211cdb1e08a75da19ea3f26d85a2d393e7d6bff",
+      "upstream_sha256": "9487bcdb6bf65368502510142b3a7e5b5aba481a90d8e44d86ed177399e3c815"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/SHAKE128x4.sol",
+      "upstream_path": "veripq/src/crypto/SHAKE128x4.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "ceb1b8b97e7bd43749b391db99cf780f2601a8158ec75fba7d515ee7f1143801",
+      "upstream_sha256": "c2d6e17a8867c9a61eda9dae20ec1f6da87c0626ca3ebcaedf011dc20b376f7a"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/SHAKE256.sol",
+      "upstream_path": "veripq/src/crypto/SHAKE256.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "bb29267a04749ff57f7e23cd13c18bf83982bfa9a63b2e7d2e5a6c3a2a7de3de",
+      "upstream_sha256": "d8afe4161c5dd5fbf60f6dae6330d2d28dece970751c3bb013b4eb42f5248a2f"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/Sponge.sol",
+      "upstream_path": "veripq/src/crypto/Sponge.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "9ba4e5441717608e0774d29ed029dcc51b5ccd302a04af7cbfd97bb2fe7260f1",
+      "upstream_sha256": "9406336e7e0aca7a7462ca9f9f24874782ac7893db158abd8205fc36c324ea84"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/Sponge4.sol",
+      "upstream_path": "veripq/src/crypto/Sponge4.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "9139607e0fac8dab1aa8bad008c28efd197d82bb6f377ae9be138107449ed366",
+      "upstream_sha256": "161560191842cce719f22b3a73802e8049ff0d9265f369fba4125da7629ae22d"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/TurboSHAKE128.sol",
+      "upstream_path": "veripq/src/crypto/TurboSHAKE128.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "9234f1da8b1f96f416bebc2fe1366c4b170e5d1f45d8c5fceed86c91d0ac4536",
+      "upstream_sha256": "9dd7f0973a5eaaf215075e603cb48b7aee02f3f5966175aa281056cd9f47302f"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/TurboSHAKE128x4.sol",
+      "upstream_path": "veripq/src/crypto/TurboSHAKE128x4.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "796851681c3873f17231d329a57dd435ea78383eb7f5a22bf8197436a30f8306",
+      "upstream_sha256": "7ae66a3175d998efedc1e370f309d5069ba58cf8186750104b76ab4c33112541"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/crypto/TurboSHAKE256.sol",
+      "upstream_path": "veripq/src/crypto/TurboSHAKE256.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "42597eb4287321b5fedb9ec5e46558f99359db1dccfb3672f23dde6e2ddf8de6",
+      "upstream_sha256": "8b66331c5df81f2f17d609a1cd12c7b9ad05804fb7c17ef54e967e20824b53d4"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/Keccak256XofCtrMLDSA65.sol",
+      "upstream_path": "veripq/src/mldsa/Keccak256XofCtrMLDSA65.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "afe94d46877c29eccbe66e45aaafd595b97f7aa108d659efb15a8247d2095bbc",
+      "upstream_sha256": "1f2d171b27a981748b748bae051433ab09ac5410c342390d1672d7b38ed39f78"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/MLDSA65.sol",
+      "upstream_path": "veripq/src/mldsa/MLDSA65.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "2278fe00d1b208fdda0e9738711cdcac07924bd1340efe9f2aa62c9462dbfc72",
+      "upstream_sha256": "5ba3683bc96d7977b7cbc0a1023cd3b1593c000b377d0e992bbcb51fbc0d452c"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/MLDSA65Core.sol",
+      "upstream_path": "veripq/src/mldsa/MLDSA65Core.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "e1a94aa5b506751f64f14f6d9cf61fbe0da0871e4fdde88f4b392aa3cd5a4135",
+      "upstream_sha256": "ab8232671bf59ac530078f2b818a0038b5273b1813482a626536fbe895244367"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/TurboMLDSA65.sol",
+      "upstream_path": "veripq/src/mldsa/TurboMLDSA65.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "1a79ade9d9688d10d32abd424e138ee8cf6e448f5efb6cd04219a3431d94365a",
+      "upstream_sha256": "6038eb9626ebf3cd63195714f994530f41ea1afa6984ae4bb8e1c9e5ee12fa49"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/math/Field.sol",
+      "upstream_path": "veripq/src/mldsa/math/Field.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "137685a32ec2681239385d0102ac7ca0f183739299c79f01ed1d5bf6cd72edaa",
+      "upstream_sha256": "040053fb0860f5258cd03658ea8cc265743d3c73e65c3d117d231165585a830a"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/math/Rounding.sol",
+      "upstream_path": "veripq/src/mldsa/math/Rounding.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "7a152994ba78b13d671e42ce611a3cf118e4b9b00b639a56ded99fb6d2fcbcd3",
+      "upstream_sha256": "51e1999585431b7e037f93b367aaa1ae08bca731f00ea10c71a87ecf075f49a6"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/poly/BitPacking.sol",
+      "upstream_path": "veripq/src/mldsa/poly/BitPacking.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "e60d355a9ef1c46457b53112edc855f5d3ffb8c4b09e8ecb3fa84ae909490197",
+      "upstream_sha256": "ab5fe9e57770a85d360abf0c980245d3cdebcf9aa15d0cc9d0c655d1a20f8859"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/poly/Keccak256XofCtrSampling.sol",
+      "upstream_path": "veripq/src/mldsa/poly/Keccak256XofCtrSampling.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "55b005c517677a427056ae0db383350ffd45b55ea481c923e5b51291ebc815c6",
+      "upstream_sha256": "edaaa380dfd9ddb7b08b0a756fd820d46d4867ca60b3df4aa4ba08d21d7f7619"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/poly/NTT.sol",
+      "upstream_path": "veripq/src/mldsa/poly/NTT.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "ac13ea461b621f06317bc02cd23487fb0977dd27bee3309591eb025d356448d7",
+      "upstream_sha256": "b5d85f1b248846b64a9121c6bfe3a68d5c247f725ca31b78e542a76cf3c1df06"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/poly/PolyVec.sol",
+      "upstream_path": "veripq/src/mldsa/poly/PolyVec.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "ad14c59f6ce85a11885ecb6f26dbb5f931614df9c3ba58f6c3682e9f2624b842",
+      "upstream_sha256": "3a62cedbdb9113e2e0a2d38a765b492dac0a0b0f7e4acd74063b811ad43ae7eb"
+    },
+    {
+      "vendored_path": "contracts/lib/veripq/src/mldsa/poly/Sampling.sol",
+      "upstream_path": "veripq/src/mldsa/poly/Sampling.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "8a6f80de98a6bd3beeec58cce5cfb69174316be798c40b45a36ea2bbfce04a57",
+      "upstream_sha256": "90ffc1517509278bf3c033952a61f315a8b3fdc416a481a3b6db38ec6f2cf107"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethdilithium/src/ZKNOX_NTT_dilithium.sol",
+      "upstream_path": "ethdilithium/src/ZKNOX_NTT_dilithium.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "8eca6106962e5014da4baab4847d98dbc0937073ed6fc34344bed93f8235d180",
+      "upstream_sha256": "d855beced9e702ad790a96ff5f32af2419c4f4facd6e0772de6b07cb5c414b9d"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethdilithium/src/ZKNOX_SampleInBall.sol",
+      "upstream_path": "ethdilithium/src/ZKNOX_SampleInBall.sol",
+      "status": "identical",
+      "vendored_sha256": "b844f705f9beb0f94bc5c6bb33b2a3249442d5288f04ff4b87fe1c52f096bc32",
+      "upstream_sha256": "b844f705f9beb0f94bc5c6bb33b2a3249442d5288f04ff4b87fe1c52f096bc32"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethdilithium/src/ZKNOX_dilithium.sol",
+      "upstream_path": "ethdilithium/src/ZKNOX_dilithium.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "208652c55a1cabbe0e82b3c3b8cb0323bf71935d1ad19462d81bd67c619a12cc",
+      "upstream_sha256": "2b8707eaa03e9da4b4a521b6fd7e08f5ac528069e5186cfa45c9e00d7d29b1ac"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethdilithium/src/ZKNOX_dilithium_core.sol",
+      "upstream_path": "ethdilithium/src/ZKNOX_dilithium_core.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "d8977d9e3634c36ea0cf0b971a696e1dbe271dbbb663c8f797364aeddc97b90a",
+      "upstream_sha256": "5e00400b1f6acb8e09ead6422a977cf6c9355f85f5ad66553878bd7925ac0e2c"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethdilithium/src/ZKNOX_dilithium_utils.sol",
+      "upstream_path": "ethdilithium/src/ZKNOX_dilithium_utils.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "5385791a9ad106a5e1724c963d25977ebc3b3e8e27b47c909488eee0083a73e5",
+      "upstream_sha256": "f0448bafc0e93c45441789cfe1f28eae7f747b818c0fe5b157d779806eced20f"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethdilithium/src/ZKNOX_hint.sol",
+      "upstream_path": "ethdilithium/src/ZKNOX_hint.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "88afc28a079b8f1e25c950edc93eb18a6e9263a182f540baf65f20f66a9b77d8",
+      "upstream_sha256": "13dd13711c3b7136d4f65a2ec887fede47ffa93cefd8ede1c3ae6ef04f91d07c"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethdilithium/src/ZKNOX_keccak_prng.sol",
+      "upstream_path": "ethdilithium/src/ZKNOX_keccak_prng.sol",
+      "status": "identical",
+      "vendored_sha256": "992bc13327b896eed264ece19483a16dcd7b47192fcac4abdb12dc9587f9a2c3",
+      "upstream_sha256": "992bc13327b896eed264ece19483a16dcd7b47192fcac4abdb12dc9587f9a2c3"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethdilithium/src/ZKNOX_shake.sol",
+      "upstream_path": "ethdilithium/src/ZKNOX_shake.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "32e28c33cb904d669d0743dce0292bcb3f8be722144650a7c918117fba13ee4c",
+      "upstream_sha256": "0ce3709f4ee15d29d91b69d8fa0673dd5215e5e6e1cc9e8466999e69574705d2"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethfalcon/src/ZKNOX_HashToPoint.sol",
+      "upstream_path": "ethfalcon/src/ZKNOX_HashToPoint.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "cc068af0215416f9a6debde5b557fc5278889a84af7739db2f0d7f1ce53ddb7b",
+      "upstream_sha256": "ff1245a7588ba45a390bb6eec7bd140127dfb5e674829a43673d5097ad73430f"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethfalcon/src/ZKNOX_NTT_falcon.sol",
+      "upstream_path": "ethfalcon/src/ZKNOX_NTT_falcon.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "21be50bb643395efb435be1bc67a5900594481da70f7b2ea2ef0c1774fa6825c",
+      "upstream_sha256": "1d5193f1d114fd9e05b5517d9c586c221f65c583fd041c72c3f5bc1763b5d506"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethfalcon/src/ZKNOX_common.sol",
+      "upstream_path": "ethfalcon/src/ZKNOX_common.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "5469b185f01b9df9617c70e12cde56b7e449f4f008105549feb71d7518c2ee05",
+      "upstream_sha256": "b5dd7df872d1be53c8762410553208f036895bb103f980bc32f5b0648f77ee28"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethfalcon/src/ZKNOX_falcon.sol",
+      "upstream_path": "ethfalcon/src/ZKNOX_falcon.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "c4587f99a32f85c8a6e3a576c4aa7a9fffd017b7608f535353008deb0cfe0ab3",
+      "upstream_sha256": "f1acb0c96fc77c6f79535d7a88ddeb5f9e64890ebee5e839d428618dda0b2ef0"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethfalcon/src/ZKNOX_falcon_core.sol",
+      "upstream_path": "ethfalcon/src/ZKNOX_falcon_core.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "5f3a483f6b35deb14bc1bdf5e0bd0f234cd428396cbd366d9e8e0b25bbeff83b",
+      "upstream_sha256": "53b7a482f5ff01c84726b0d82c004687e56657c772cd29f0d8b4286bec05bb46"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethfalcon/src/ZKNOX_falcon_encodings.sol",
+      "upstream_path": "ethfalcon/src/ZKNOX_falcon_encodings.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "d2a51ddb26295925afe16d92e5b4b4c2e222f19656954f15c461afe8dc619037",
+      "upstream_sha256": "7edd3262497a147e97acaf461b0f510b20f770507b57f23e2e51205857329ca9"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethfalcon/src/ZKNOX_falcon_utils.sol",
+      "upstream_path": "ethfalcon/src/ZKNOX_falcon_utils.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "e4e6c0e73c23ef54ae3e888b226e6b04688a865e74c883f84d851cb9f254ddb1",
+      "upstream_sha256": "b1fdf647044b132d64bf8deae59c8770e659ec73183e5c4b545d7cddabddbcf9"
+    },
+    {
+      "vendored_path": "contracts/lib/zknox-ethfalcon/src/ZKNOX_shake.sol",
+      "upstream_path": "ethfalcon/src/ZKNOX_shake.sol",
+      "status": "pragma_only_change",
+      "vendored_sha256": "521adc497c76c791dd2d032504cf80a55178efa3f1c3bfb4b7afcbf65a462def",
+      "upstream_sha256": "f132cd30cafd67104c459939972666440d0574cf54bcebc2568ae089a2eeb097"
+    }
+  ]
+}

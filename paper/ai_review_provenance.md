@@ -68,3 +68,14 @@ The reviews strengthen the submission package but do not constitute an
 external human expert audit, formal verification, or proof of cryptographic
 correctness. The unresolved findings must be fixed or explicitly bounded in
 the manuscript before claiming a fully reproducible submission package.
+
+## Resolution status (2026-12-18)
+
+- Finding-by-finding status and verification commands:
+  [`paper/reviews/review_resolution_20261218.md`](reviews/review_resolution_20261218.md)
+- Upstream per-file byte comparison for the vendored sources:
+  [`paper/reviews/upstream_provenance_diff_20261218.md`](reviews/upstream_provenance_diff_20261218.md)
+- Full Claude review report:
+  [`paper/reviews/claude_pqc_review_b2bca23.md`](reviews/claude_pqc_review_b2bca23.md)
+- Codex experiment review reference:
+  [`paper/experiment_review_reference.md`](experiment_review_reference.md)
