@@ -24,8 +24,16 @@ commitment 비교 경로를 확인)를 통과한 외부 구현 포트에서
 ML-DSA-44 검증 호출은 8,330,558 gas, 독립 VeriPQ ML-DSA-65 포트는
 31,050,059 gas, Falcon-512는 3,896,364 gas였다. ML-DSA-65 포트는
 추가로 `ml_dsa_65_verify.json`의 ACVP 벡터 15개를 `expected` 플래그와
-대조(유효 3개 수락, 음성 12개 거부)해 hint·z-norm·commitment 거부 경로와
-길이·`ctx > 255` 경계 거부까지 확인한다. 이 gas 수치는 인라인된 internal
+대조(유효 3개 수락, 음성 12개 거부)해 hint·z-norm·commitment 거부 경로를
+확인한다. 별도 경계 테스트 스위트(6개 테스트, 48개 경계 검사)는 길이·
+`ctx > 255` 거부, 최대 허용 길이 `ctx = 255`의 유효 서명 수락(4인자 API)과
+`ctx = 256` 거부, 3인자(빈 context) API, 내부 `verifyInternal`·`verifyCore`
+진입점, 서명·공개키·메시지의 trailing byte 거부, 비정규 hint 인코딩과
+범위를 벗어난 z 계수 거부, 첫 바이트 밖 변조 거부까지 확인한다. `ctx =
+255`와 빈 context 유효 벡터 2개는 외부 ML-DSA-65 참조 구현(`cryptography`
+50.0.2)으로 서명해 `ml_dsa_65_boundary_vectors.json`에 고정했고, 기존
+15개 벡터 파일과 가스 측정용 테스트 컨트랙트는 변경하지 않아 보고된 가스
+값이 그대로 재현된다. 이 gas 수치는 인라인된 internal
 library 호출의 인메모리 검증 연산량으로, 거래 기본 비용·공개키/서명 calldata
 비용·외부 호출 오버헤드를 제외하므로 온체인 검증 거래의 하한값이다. 또한
 감사 완료·표준화·운영 준비가 된 검증기의 보편적 수치는 아니다. 경제성 표의 V1은 여전히
@@ -451,9 +459,10 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
 CSV/JSON/SVG artifact에서 재현할 수 있다. 실험은 합성 결제 요청, 로컬
 Anvil, 로컬 mock token만 사용하며 운영 키·실자금·고객 기록·사람 대상
 자료를 사용하지 않았다. 따라서 이 연구는 사람 대상 연구가 아니며 별도
-윤리 승인이 필요하지 않다. 프로젝트 저장소
-(`leeyonsei78/open_x402_pqc_bottleneck`)는 교신 저자에게 요청할 수 있고,
-게재 시 공개로 전환할 예정이다.
+윤리 승인이 필요하지 않다. 프로젝트 저장소는 GitHub에 공개되어 있으며
+(`https://github.com/leeyonsei78/open_x402_pqc_bottleneck`, 브랜치
+`paper/comnet-submission`), 모든 코드·아티팩트·검증 스크립트를 즉시 이용할 수
+있다.
 
 ## 검증 문헌 색인
 

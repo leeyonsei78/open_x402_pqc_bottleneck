@@ -6,7 +6,7 @@ x402 초소액 결제의 양자내성 서명·가스·지연 병목
 | 항목 | 값 |
 | --- | --- |
 | 저자 | Jongjae Lee (Independent Researcher, Seoul, Republic of Korea; ORCID 0009-0001-2693-1482) |
-| 저장소 | `leeyonsei78/open_x402_pqc_bottleneck` (private) |
+| 저장소 | `leeyonsei78/open_x402_pqc_bottleneck` (public; https://github.com/leeyonsei78/open_x402_pqc_bottleneck) |
 | 버전 | v0.10 (post-M12 submission follow-up plan, 2026-12-05) |
 | 상태 | **M0–M12 측정 완료** · M13–M16 투고 전 보완 대기 · Windows fresh-checkout evidence gate 미통과 |
 | 선행편 | `leeyonsei78/open_x402_insurance_guard` (commit `549f927`) — 보험 업무 상태 기반 x402 결제 보안 |
@@ -433,7 +433,7 @@ paper/artifacts/
 - [x] gas price·ETH/USD 파라미터와 민감도 3수준 병기
 - [ ] 저자·소속·ORCID·CRediT·funding·competing interests 기입
 - [x] 실데이터·실자금·개인정보·사람 대상 자료 미사용 범위 명시(기관 선언은 투고 시 최종 확인)
-- [ ] 저장소 공개 여부 결정(private → public 전환 시점)
+- [x] 저장소 공개 여부 결정 — 2026-12-18 public 전환·확인 (`private=false`), Data availability 문구 갱신
 
 ---
 

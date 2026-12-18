@@ -532,8 +532,18 @@ first-byte flips of the message, signature, and public key and therefore
 exercise the challenge/commitment comparison. The ML-DSA-65 suite additionally
 drives all 15 ACVP-style vectors in `ml_dsa_65_verify.json` against their
 `expected` flag (3 accept, 12 reject), covering the hint, z-norm, and
-commitment rejection paths named in each vector's `reason`, plus explicit
-wrong-length and `ctx > 255` boundary rejections. This direct result is
+commitment rejection paths named in each vector's `reason`. A separate boundary
+suite adds six tests with 48 boundary checks: explicit wrong-length and
+`ctx > 255` rejections; a valid maximum-length `ctx = 255` signature accepted by
+the 4-argument API and rejected at `ctx = 256`; acceptance and rejection through
+the 3-argument (empty-context) API; the internal `verifyInternal` and
+`verifyCore` entry points; trailing-byte rejection on signature, public key, and
+message; non-canonical hint encodings and out-of-range `z` coefficients; and
+mutations outside byte 0. The two additional valid fixtures (`ctx = 255` and
+empty context) were signed by an external ML-DSA-65 reference implementation
+(`cryptography` 50.0.2) and are committed in `ml_dsa_65_boundary_vectors.json`;
+the curated 15-vector file is unchanged, and the boundary suite is a separate
+test contract so the reported gas values are unaffected. This direct result is
 separate from the V1 proxy rows; its economic effect is modelled in a labelled `V1-direct` arm
 below rather than silently replacing the proxy workload.
 
@@ -850,9 +860,10 @@ listed above, with their generating scripts and run metadata. The repository
 uses synthetic payment requests, a local Anvil chain, a local mock token, and
 no production keys, real funds, customer records, or human-participant data.
 On that stated scope, the experiment does not involve human-subject research
-and required no ethics approval. The project repository
-(`leeyonsei78/open_x402_pqc_bottleneck`) is available from the corresponding
-author and is planned for public release upon publication.
+and required no ethics approval. The project repository is public on GitHub at
+`https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch
+`paper/comnet-submission`), where all code, benchmark scripts, measurement
+artifacts, and verification scripts can be used immediately.
 
 ## 10. Conclusion
 
@@ -900,10 +911,10 @@ public, commercial, or not-for-profit sectors.
 ## Data availability
 
 All synthetic testbed code, benchmark scripts, raw measurement artifacts, and
-run manifests are stored in the project repository
-(`leeyonsei78/open_x402_pqc_bottleneck`, `paper/artifacts/`) and are available
-from the corresponding author; the repository is planned for public release
-upon publication.
+run manifests are publicly available in the GitHub repository
+`https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch
+`paper/comnet-submission`; artifacts under `paper/artifacts/`). All code,
+artifacts, and verification scripts can be used immediately.
 
 ## Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
 

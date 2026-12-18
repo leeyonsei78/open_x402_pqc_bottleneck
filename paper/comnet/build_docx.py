@@ -10,12 +10,15 @@ Usage (from the repository root):
 Inputs:  paper/draft_en.md (canonical manuscript),
          paper/comnet/highlights.md,
          paper/comnet/cover_letter_comnet.md,
+         paper/comnet/vitae_comnet.md,
+         paper/comnet/author_photo.jpg,
          paper/artifacts/fig_latency.svg,
          paper/artifacts/fig_fee_to_value.svg
 Outputs: paper/comnet/manuscript_comnet.md (derived copy of draft_en.md),
          paper/comnet/manuscript_comnet.docx,
          paper/comnet/highlights.docx,
          paper/comnet/cover_letter_comnet.docx,
+         paper/comnet/vitae_comnet.docx,
          paper/comnet/Figure_1.png, paper/comnet/Figure_2.png
 
 Requirements: pandoc (tested with 3.1.3) and python-docx; PyMuPDF (`pymupdf`)
@@ -30,7 +33,8 @@ What the script does, and nothing more:
    the PNG files beside it.
 3. Runs pandoc on the Markdown text. Implicit figure captions are disabled,
    because the manuscript already has its own "**Figure N.**" caption
-   paragraph below each image.
+   paragraph below each image. The author photograph in `vitae_comnet.md` is
+   embedded from `author_photo.jpg` and sized to 3.5 cm wide.
 4. Formats the Word files for review: Times New Roman 12 pt body, black
    headings, A4 page with 2.5 cm margins, continuous line numbers on the
    manuscript, and tables with horizontal rules only and 9 pt text so that
@@ -57,6 +61,8 @@ DRAFT_MD = PAPER / "draft_en.md"
 MANUSCRIPT_MD = HERE / "manuscript_comnet.md"
 HIGHLIGHTS_MD = HERE / "highlights.md"
 COVER_MD = HERE / "cover_letter_comnet.md"
+VITAE_MD = HERE / "vitae_comnet.md"
+AUTHOR_PHOTO_CM = 3.5  # passport-type photograph, 3.5 x 4.8 cm (1326 x 1824 px)
 ARTIFACTS = PAPER / "artifacts"
 FIGURES = (
     (ARTIFACTS / "fig_latency.svg", HERE / "Figure_1.png"),
@@ -65,6 +71,7 @@ FIGURES = (
 MANUSCRIPT_DOCX = HERE / "manuscript_comnet.docx"
 HIGHLIGHTS_DOCX = HERE / "highlights.docx"
 COVER_DOCX = HERE / "cover_letter_comnet.docx"
+VITAE_DOCX = HERE / "vitae_comnet.docx"
 
 FONT = "Times New Roman"
 BODY_PT = 12
@@ -276,7 +283,24 @@ def main() -> None:
         title="Cover letter - Computer Networks submission",
     )
 
-    for out in (*[png for _, png in FIGURES], MANUSCRIPT_MD, MANUSCRIPT_DOCX, HIGHLIGHTS_DOCX, COVER_DOCX):
+    # Author biography with passport-type photograph (journal asks for a vitae
+    # of at most 100 words plus a separate photograph).
+    pandoc(pandoc_bin, VITAE_MD.read_text(encoding="utf-8"), VITAE_DOCX)
+    format_document(
+        VITAE_DOCX,
+        line_numbers=False,
+        figure_cm=AUTHOR_PHOTO_CM,
+        title="Author biography - Jongjae Lee",
+    )
+
+    for out in (
+        *[png for _, png in FIGURES],
+        MANUSCRIPT_MD,
+        MANUSCRIPT_DOCX,
+        HIGHLIGHTS_DOCX,
+        COVER_DOCX,
+        VITAE_DOCX,
+    ):
         print(f"wrote {out.relative_to(PAPER.parent)}")
 
 

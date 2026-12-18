@@ -36,9 +36,9 @@
 | Competing interests | Declaration required | "The author declares no known competing financial interests or personal relationships..." |
 | Funding | Standard sentence if no funding | "This research did not receive any specific grant..." |
 | Generative AI | Statement as a new section before the reference list | Included ("Declaration of generative AI and AI-assisted technologies in the manuscript preparation process") |
-| Data availability | Research data Option C: deposit in a relevant repository and link; otherwise a statement explaining why | Data availability statement included; repository still private (see pending items) |
+| Data availability | Research data Option C: deposit in a relevant repository and link; otherwise a statement explaining why | Data availability statement included; points to the public GitHub repository `https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch `paper/comnet-submission`), where all code, artifacts, and verification scripts are immediately available |
 | References | Number in order of appearance with square brackets in text; consistent style at submission | 40 numbered references, cited as [n] |
-| Vitae | Short biography (max 100 words) + passport-type photograph as a separate figure | Not included (no passport photo available) |
+| Vitae | Short biography (max 100 words) + passport-type photograph as a separate figure | `vitae_comnet.docx` (87-word biography with embedded passport-type photograph) and separate `author_photo.jpg` (1326 × 1824 px JPEG) |
 | Supplementary material | Optional | None |
 
 ## Files in this package
@@ -46,25 +46,32 @@
 - `paper/comnet/manuscript_comnet.docx` — main manuscript (331 KB)
 - `paper/comnet/highlights.docx` — Highlights (10 KB)
 - `paper/comnet/cover_letter_comnet.docx` — Cover Letter (12 KB)
+- `paper/comnet/vitae_comnet.docx` — Author biography with passport-type
+  photograph (87 words; photograph 3.5 cm wide)
+- `paper/comnet/author_photo.jpg` — separate passport-type photograph
+  (1326 × 1824 px JPEG)
 - `paper/comnet/manuscript_comnet.md` — Markdown source derived from
   `paper/draft_en.md`
+- `paper/comnet/vitae_comnet.md` — Markdown source of the author biography
 - `paper/comnet/Figure_1.png`, `paper/comnet/Figure_2.png` — 300 dpi PNG
   renderings of `paper/artifacts/fig_latency.svg` and
   `paper/artifacts/fig_fee_to_value.svg`
 - `paper/comnet/build_docx.py` — deterministic build script
-- Copies of the three `.docx` files and the two `.png` figures are also in
-  `documents/comnet-upload-20261218/`.
+- Copies of the four `.docx` files, the two `.png` figures, and
+  `author_photo.jpg` are also in `documents/comnet-upload-20261218/`.
 
 ## Pre-submission actions (author)
 
 - [ ] In Editorial Manager select **Subscription** (no Article Publishing
       Charge).
-- [ ] Decide whether to make `leeyonsei78/open_x402_pqc_bottleneck` public or
-      deposit a snapshot (e.g. Zenodo DOI) before submission; the Data
-      availability statement says the repository is available from the
-      corresponding author and planned for public release upon publication.
-- [ ] (Optional) Provide a 100-word author biography and passport-type photo
-      (journal asks for a vitae).
+- [x] Repository made public (2026-12-18):
+      `leeyonsei78/open_x402_pqc_bottleneck` is public on GitHub; the Data
+      availability statement and cover letter point to
+      `https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch
+      `paper/comnet-submission`).
+- [x] Author biography and passport-type photo provided (journal asks for a
+      vitae): `vitae_comnet.docx` (87 words, photograph embedded) and
+      `author_photo.jpg`.
 - [ ] Open `manuscript_comnet.docx` in Word once to check pagination of the 16
       tables and the two figures; the build was validated programmatically
       (fonts, margins, line numbers, table borders, image widths), but Word
