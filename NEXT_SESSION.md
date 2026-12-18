@@ -1,6 +1,23 @@
 # 다음 세션 이어서 하기
 
-## 현재 상태
+## 2026-12-18 업데이트 — `paper/comnet-submission`
+
+- 대상 저널: Elsevier *Computer Networks* (Subscription, APC $0). 공식 Guide for Authors(2026-12-18 확인): **single anonymized review**, abstract ≤250 words, keywords 1–7, Highlights 3–5 bullets ≤85 chars, Word single-column, 표에 세로선·음영 금지.
+- 브랜치 `paper/comnet-submission` (2026-12-18 생성; `main` `0f69cfd`는 그대로 둠).
+- Claude/Codex 리뷰 blocking 지적 해소:
+  - F-R1: `.gitattributes`의 `*.csv/*.json/*.svg eol=lf` 고정. `core.autocrlf=true` fresh clone에서 `audit_artifacts` PASS로 확인.
+  - F-T1: `test_all_expected_vectors`가 15개 벡터를 `expected`와 대조(3 accept / 12 reject). `forge test` 18 passed. provenance JSON에 `curated_kat_vectors=15`, `curated_kat_valid=3`, `curated_kat_negative=12` 기록.
+  - F-MS1/F-M1: 초록·5.3.1절 문구를 실제 실행 범위와 lower-bound(inlined internal call, tx base/calldata/call overhead 제외)로 정정.
+  - F-P1: falcon-512 `source_repository`를 `ZKNoxHQ/ETHFALCON`으로 정정(GitHub API로 pin 존재 확인).
+  - F-Q6/P-01: 업스트림 pin과의 파일별 diff 기록 → `.sol` 38개 중 36개 pragma 한 줄 변경, 2개 동일, 기타 차이 0.
+  - F-M3: 31,050,059 gas가 EIP-7825 트랜잭션당 상한 16,777,216 gas를 넘음을 5.3.1.1에 추가(리뷰의 "~30M block limit"은 구식; 현재 메인넷 블록 한도는 60M).
+  - F-S1: rejection-sampling으로 인한 입력 의존 gas를 Limitations 10에 추가.
+- 남은 것: F-T2 일부(3-arg API, `verifyInternal`/`verifyCore`, ctx 255 accept, trailing bytes, non-canonical encoding), 네이티브 Windows fresh-checkout에서의 forge 재실행, 저장소 공개 여부/DOI, (선택) 100-word vitae+사진.
+- 제출 패키지: `paper/comnet/manuscript_comnet.docx`, `highlights.docx`, `cover_letter_comnet.docx` (사본: `documents/comnet-upload-20261218/`).
+
+---
+
+## (2026-12-05 기록) 현재 상태
 
 - 저장소: `C:\work\open_x402_pqc_bottleneck`
 - 현재 HEAD: `42b810a085558fa0166bc2d49de11c99f9cad1b1`
