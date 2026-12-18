@@ -1,8 +1,10 @@
 # Quantum-Resistant Signatures in x402 Micropayments: Signature, Gas, and Latency Bottlenecks
 
-**Author:** Jongjae Lee  
-**Affiliation:** Yonsei University, AI FinTech doctoral program  
-**Status:** M12 ML-DSA-65 robustness-tested submission-package draft; repository measurements are copied
+**Author:** Jongjae Lee (corresponding author)  
+**Affiliation:** Independent Researcher, Seoul, Republic of Korea  
+**Email:** privat@naver.com  
+**ORCID:** https://orcid.org/0009-0001-2693-1482  
+**Status:** M12 ML-DSA-65 robustness-tested submission-package draft (Computer Networks submission revision, 2026-12-18); repository measurements are copied
 from `paper/artifacts/`, model values are labelled as assumptions, and the
 40-item bibliography was checked against `paper/references_verified.md` on
 2026-12-05.
@@ -19,39 +21,23 @@ fee-to-value ratios, break-even batches, and latency distributions.
 The measured v1 `X-PAYMENT` header is 577 B for ECDSA-secp256k1, 7,033 B for
 ML-DSA-44, 9,745 B for ML-DSA-65, 3,157 B for Falcon-512, and 9,917 B for the
 hybrid. At the configured 8,192-B boundary, ML-DSA-65 header requests achieved
-0/1,000 successes, whereas the corresponding body path achieved 1,000/1,000.
-In a separate Nginx 1.27 sensitivity run, the observed oversized header-line
-rejection was HTTP 400 under the tested buffer settings, not HTTP 431.
-
-The local EVM baseline records 26,993 gas for an isolated ECDSA verification
-call and 107,194 gas for settlement. Direct KAT calls in three vendored,
+0/1,000 successes while the body path achieved 1,000/1,000; Nginx 1.27
+rejected oversized header lines with HTTP 400 under the tested buffers. The
+local EVM baseline records 26,993 gas for ECDSA verification and 107,194 gas
+for settlement. Direct known-answer-test calls in three vendored,
 experimental, unaudited Solidity ports consume 8,330,558 gas for ML-DSA-44,
-31,050,059 gas for ML-DSA-65, and 3,896,364 gas for Falcon-512. Each suite
-passes three valid KAT vectors and three message, signature, and public-key
-mutation tests; the ML-DSA-65 suite additionally checks all 15 ACVP-style
-vectors against their expected flag (3 accept, 12 reject) and explicit
-length/context boundary rejections. These gas figures are the inlined
-in-memory verification compute and are implementation-specific measurements,
-separate from the V1 proxy workload.
-Across the three valid ML-DSA-65 vectors, the same verifier-call boundary
-measured 31,050,059, 29,081,997, and 28,537,768 gas (vectors 0, 4, and 6),
-with mean 29,556,608.00, population standard deviation 1,079,148.81, and
-p50 29,081,997 gas. This vector-level spread is reported as robustness
-evidence, not as repeated timing uncertainty or a universal verifier cost.
+31,050,059 gas for ML-DSA-65, and 3,896,364 gas for Falcon-512; these inlined
+in-memory figures are lower bounds that exclude transaction, calldata, and
+call overhead. Three valid ML-DSA-65 vectors span 28,537,768–31,050,059 gas.
 The measured V2 leaf commitment costs 46,097 gas; V3 ML-DSA-65 at `N=100`
-costs 81,983 batch gas, or 819.83 modeled gas per payment.
-At `p_gas=0.01` gwei and `P_ETH=$3,000`, V3 reaches the 1% fee-to-value
-target for a `$0.01` payment at `N=50` for all four PQC schemes.
+costs 81,983 batch gas (819.83 gas per payment). At `p_gas=0.01` gwei and
+`P_ETH=$3,000`, V3 reaches the 1% fee-to-value target at `$0.01` and `N=50`
+for all four PQC schemes. Transport fails first; body transport with off-chain
+verification and commitment is a lower-gas path. Direct gas values are not
+standardized claims, and V4 precompile values are assumptions.
 
-The results identify transport as the first measured failure boundary and
-support body transport plus off-chain verification and commitment as a
-lower-gas migration path. Direct gas values are not standardized or
-production-verifier claims; V4 precompile values are counterfactual
-assumptions, and latency is not compared across the native Falcon and Python
-ML-DSA backends.
-
-**Keywords:** x402, post-quantum cryptography, ML-DSA, Falcon, ECDSA,
-micropayments, EVM gas, Merkle commitment, fee-to-value ratio
+**Keywords:** x402, post-quantum cryptography, ML-DSA, Falcon, micropayments,
+EVM gas, fee-to-value ratio
 
 ## 1. Introduction
 
@@ -69,7 +55,7 @@ transport renames these to `PAYMENT-SIGNATURE`, `PAYMENT-REQUIRED`, and
 the v1-shaped envelope used by the committed runner; they are not silently
 presented as v2 measurements.
 
-The study follows the four bottlenecks fixed in `PLAN.md`:
+The study follows four bottlenecks:
 
 1. **Transport:** serialized signature and public-key material in an
    x402 v1 `X-PAYMENT` header or request body; the HTTP status and header
@@ -92,7 +78,7 @@ the bytes and a hash-loop workload; it must not be substituted with the direct
 KAT gas rows. V2 and V3 measure commitment and inclusion boundaries, not the
 cryptographic verification that precedes them off-chain.
 
-The contributions of this draft are:
+The contributions of this paper are:
 
 - a reproducible comparison of measured wire footprints for five schemes;
 - a local HTTP 402 header/body experiment with Wilson intervals for success and
@@ -398,10 +384,19 @@ observations; values are copied without rounding from
 | Hybrid | python | verify | 15,552.797800 | 2,890.228675 | 14,976.200000 | 21,331.970000 |
 
 The Falcon rows use the native backend while the ML-DSA rows use the Python
-backend. In accordance with the experiment protocol, this draft does **not**
+backend. In accordance with the experiment protocol, this paper does **not**
 interpret the much smaller Falcon latency as an algorithm-only effect. The
 latency table reports implementation/backend observations, not a
-cross-backend ranking.
+cross-backend ranking. Figure 1 plots the p50/p95 verification summaries
+together with the M2 HTTP body latency, with the backend labels retained.
+
+![Figure 1. Latency summaries for signature verification and successful HTTP body round trips.](comnet/Figure_1.png)
+
+**Figure 1.** Latency summaries (µs; p50 and p95). Top: M1 signature-verification
+latency with backend labels retained. Bottom: M2 successful HTTP body
+round-trip latency. Generated by `simulator/runner.py` from
+`paper/artifacts/fig_latency.svg`; the figure is descriptive and preserves the
+backend mismatch discussed in Section 4.4.
 
 ### 4.4.1 Matched C-native benchmark
 
@@ -567,7 +562,11 @@ KAT-input sensitivity and does not provide a confidence interval for runtime
 noise. The maximum-to-minimum ratio is approximately 1.09, so the conclusion
 that direct ML-DSA-65 verification is a tens-of-millions-of-gas workload is
 stable across the selected valid vectors. The artifact retains the raw
-vector-level values.
+vector-level values. At 31,050,059 gas for vector 0, one direct verification
+also exceeds the 16,777,216-gas (2^24) per-transaction cap introduced by
+EIP-7825 [20], even before calldata and transaction overhead are included;
+under that rule this direct path could not be submitted as a single mainnet
+transaction.
 
 ### 5.3.2 Comparison with Sie (2026) and other PQC gas studies
 
@@ -650,7 +649,18 @@ measured break-even batch rows.
 The table demonstrates the trade-off rather than a universal price quote.
 The same economics artifact contains low and high gas-price scenarios, and
 the break-even artifact contains `phi=0.001`, `phi=0.01`, and `phi=0.05`.
-Changing those parameters changes the break-even result.
+Changing those parameters changes the break-even result. Figure 2 plots the
+fee-to-value ratio of the best available measured path across payment values
+for batch sizes `N=1`, `N=10`, `N=50`, and `N=100`.
+
+![Figure 2. Fee-to-value ratio (SVR) across payment values for batch sizes N=1, 10, 50, and 100.](comnet/Figure_2.png)
+
+**Figure 2.** Fee-to-value ratio (SVR) of the best available measured path
+across payment values (`$0.01`, `$0.1`, `$1`, `$10`) for `N=1`, `N=10`,
+`N=50`, and `N=100` (base scenario, `p_gas=0.01` gwei, `P_ETH=$3,000`). The
+`N=1` panel uses its own vertical scale because unamortized paths dominate
+it. Generated by `simulator/runner.py` from
+`paper/artifacts/fig_fee_to_value.svg`.
 
 ### 5.5 V4 is a counterfactual sensitivity analysis
 
@@ -772,10 +782,15 @@ does not claim that the local facilitator is production-ready.
    contract authorization. The D2 discussion is consequently deployment-
    specific; this paper does not assert a blanket “USDC supports” or “USDC
    does not support” result.
+10. **Input-dependent verification gas:** the vendored verifiers use
+    rejection-sampling loops whose iteration count depends on the input, so
+    verification gas is not a fixed constant; the three valid ML-DSA-65
+    vectors already span 28,537,768–31,050,059 gas, and other inputs could
+    cost more before rejection.
 
 ## 9. Reproducibility and artifact map
 
-The tables and figures in this draft are not hand-filled inputs. They are
+The tables and figures in this paper are not hand-filled inputs. They are
 copied from the following committed artifacts:
 
 - `paper/artifacts/size_table.csv`
@@ -815,7 +830,12 @@ tables are generated by `benchmarks/size_table.py` and
 `benchmarks/pqc_bench.py`; reviewer-risk repetitions are summarized by
 `paper/scripts/reviewer_risk_analysis.py`. Values in the manuscript are
 rounded only where the source table already supplies a displayed decimal
-representation; the artifact remains authoritative.
+representation; the artifact remains authoritative. An independent per-file
+comparison against the pinned upstream commits (recorded on 2026-12-18 in
+`paper/reviews/upstream_provenance_diff_20261218.md`) shows that every
+vendored Solidity source differs from upstream only by the pragma-version
+lowering to `^0.8.24` (two ZKNOX files are byte-identical), with no other
+line changes.
 
 The clean-run provenance index records SHA-256 hashes over the LF bytes of each
 artifact. A repository `.gitattributes` pins these files to LF on checkout, so
@@ -829,9 +849,10 @@ All numerical results are available in the committed CSV/JSON/SVG artifacts
 listed above, with their generating scripts and run metadata. The repository
 uses synthetic payment requests, a local Anvil chain, a local mock token, and
 no production keys, real funds, customer records, or human-participant data.
-On that stated scope, the experiment does not involve human-subject research;
-the author should confirm the corresponding institutional declaration when
-submitting to a target journal.
+On that stated scope, the experiment does not involve human-subject research
+and required no ethics approval. The project repository
+(`leeyonsei78/open_x402_pqc_bottleneck`) is available from the corresponding
+author and is planned for public release upon publication.
 
 ## 10. Conclusion
 
@@ -858,6 +879,40 @@ measured direct cost is very high in these concrete experimental ports.
 Off-chain verification plus commitment is measurable today in the local
 testbed, but it must be paired with facilitator governance, auditability, and a
 dispute mechanism.
+
+## CRediT authorship contribution statement
+
+**Jongjae Lee:** Conceptualization, Methodology, Software, Validation, Formal
+analysis, Investigation, Data curation, Writing – original draft, Writing –
+review & editing, Visualization.
+
+## Declaration of competing interest
+
+The author declares no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this
+paper.
+
+## Funding
+
+This research did not receive any specific grant from funding agencies in the
+public, commercial, or not-for-profit sectors.
+
+## Data availability
+
+All synthetic testbed code, benchmark scripts, raw measurement artifacts, and
+run manifests are stored in the project repository
+(`leeyonsei78/open_x402_pqc_bottleneck`, `paper/artifacts/`) and are available
+from the corresponding author; the repository is planned for public release
+upon publication.
+
+## Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
+
+During the preparation of this work the author used AI-assisted coding and
+language-editing tools (including Claude Code and Codex CLI for pre-submission
+review) to organize reproducibility scripts, format tables, and polish
+English phrasing. After using these tools, the author reviewed and verified
+all numerical artifacts and manuscript text and takes full responsibility for
+the content of the published article.
 
 ## References
 
@@ -907,23 +962,21 @@ added to the repository's measurement artifacts.
 39. Wang, Q., Yang, Y., Chen, Y., Ji, S., & Payer, M. (2026). When HTTP 402 Meets the Blockchain: Risks on Emerging x402 Payments. In *35th USENIX Security Symposium (USENIX Security 26)*, 653–672. USENIX Association. https://www.usenix.org/conference/usenixsecurity26/presentation/wang-qinying
 40. Mikhaiel, A., & Ghadafi, E. (2026). *Evaluating Post-Quantum and Hybrid Signatures for Blockchains: Performance, Storage and Ledger Growth*. arXiv:2611.34229. https://arxiv.org/abs/2611.34229
 
-## Appendix A. Claims that remain unresolved
+## Appendix A. Open items and scope boundaries
 
 - Direct ML-DSA-44, ML-DSA-65, and Falcon-512 Solidity verification gas is
   measured in `pqc_gas_real.csv` using valid KATs. ML-DSA-65 vector-level
   sensitivity is measured in `pqc_gas_robustness.json`; production-grade
-  audited verification and a direct hybrid verifier measurement remain
-  `TODO(measure)`; V1 economics remains `proxy_workload`.
-- Cross-backend latency comparison:
-  `TODO(measure)` with matched implementations; current H4 explicitly records
-  the backend mismatch.
-- Public-chain or L2 fee behavior:
-  `TODO(measure)`; current economics are local-EVM gas converted with the
-  supplied model parameters.
-- The external reference audit is **resolved for this draft**: all 40 entries
+  audited verification and a direct hybrid verifier measurement remain open
+  measurements; V1 economics remains `proxy_workload`.
+- Cross-backend latency comparison is not measured; it requires matched
+  implementations. Current H4 explicitly records the backend mismatch.
+- Public-chain or L2 fee behavior is not measured; current economics are
+  local-EVM gas converted with the supplied model parameters.
+- The external reference audit is **resolved for this paper**: all 40 entries
   are listed above and cross-checked against `paper/references_verified.md`.
   No external unverified-reference item remains in the manuscript. This does not turn
-  the remaining experimental TODOs into completed measurements.
+  the remaining open measurements into completed measurements.
 - x402 header scope is resolved: the artifacts measure v1-style
   `X-PAYMENT`/`X-PAYMENT-RESPONSE`; v2 names are documented in [31] but were
   not measured.

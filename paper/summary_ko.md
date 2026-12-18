@@ -37,7 +37,10 @@ ML-DSA-65 유효 벡터 0·4·6을 같은 `gasleft` 경계에서 따로 재면
 각각 31,050,059·29,081,997·28,537,768 gas였다. 평균은
 29,556,608.00, 모집단 표준편차는 1,079,148.81, p50은 29,081,997
 gas다. 이는 반복 실행의 신뢰구간이 아니라 KAT 입력별 편차를 보여 주는
-robustness 측정이다.
+robustness 측정이다. 벡터 0의 31,050,059 gas는 calldata·거래 오버헤드를
+넣기 전에도 EIP-7825 [20]의 트랜잭션당 상한 16,777,216 gas(2^24)를
+넘으므로, 그 규칙 아래에서는 이 직접 경로를 단일 메인넷 트랜잭션으로
+제출할 수 없다.
 
 ## 연구 범위와 근거
 
@@ -418,7 +421,8 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
 1. 직접 KAT gas는 valid 3-vector와 변조 음성 테스트를 통과한
    vendored·experimental·unaudited Solidity 포트의 측정이며, V1은 실제
    verifier가 아닌 proxy workload다.
-2. ML-DSA-65와 Hybrid의 직접 Solidity verifier gas는 아직 측정하지 않았다.
+2. ML-DSA-65 직접 Solidity verifier gas는 측정했고, Hybrid의 직접
+   Solidity verifier gas는 아직 측정하지 않았다.
 3. Falcon은 native, ML-DSA는 python이므로 Python 지연과의 직접 비교는
    금지한다. 동일 C 계층 측정은 별도 artifact로 분리했다.
 4. V0의 N>1 economics는 측정이 아니라 `extrapolated`다.
@@ -433,14 +437,23 @@ V4는 `v4_assumptions.json`에서 `assumption_not_measurement`로 표시되어
    원문 대조해 반영했다. 따라서 이 요약과 영문 원고의 문헌
     미확인 표기는 해소되었지만, 감사된 운영용 verifier·동일 백엔드
     Python 지연·public chain/L2 fee라는 **실험 TODO**는 남아 있다.
+10. Vendored verifier는 rejection-sampling 루프를 사용하므로 입력에
+    따라 검증 gas가 달라진다. 세 유효 ML-DSA-65 벡터가 이미
+    28,537,768–31,050,059 gas 범위를 보였고, 다른 입력은 거부 전에 더
+    많은 gas를 쓸 수 있다.
+11. 고정된 upstream commit과 vendored 파일의 파일별 대조는
+    2026-12-18 기록(`paper/reviews/upstream_provenance_diff_20261218.md`)
+    기준으로 pragma 버전(`^0.8.24`) 한 줄 외의 코드 변경이 없다.
 
 ## 데이터 이용 가능성·윤리
 
 수치 결과는 생성 스크립트와 실행 manifest가 함께 커밋된
 CSV/JSON/SVG artifact에서 재현할 수 있다. 실험은 합성 결제 요청, 로컬
 Anvil, 로컬 mock token만 사용하며 운영 키·실자금·고객 기록·사람 대상
-자료를 사용하지 않았다. 투고 시 기관의 연구윤리 선언 문구는 저자가
-최종 확인한다.
+자료를 사용하지 않았다. 따라서 이 연구는 사람 대상 연구가 아니며 별도
+윤리 승인이 필요하지 않다. 프로젝트 저장소
+(`leeyonsei78/open_x402_pqc_bottleneck`)는 교신 저자에게 요청할 수 있고,
+게재 시 공개로 전환할 예정이다.
 
 ## 검증 문헌 색인
 

@@ -12,7 +12,7 @@
 > 오프체인 검증 + 온체인 배치 커밋이 어느 지점에서 경제성을 회복하는지 계산한다.
 
 - 논문 주제: *Quantum-Resistant Signatures in x402 Micropayments: Signature, Gas, and Latency Bottlenecks*
-- 저자: 이종재 (연세대 AI 핀테크 박사과정) · 저장소: `leeyonsei78/open_x402_pqc_bottleneck` (private)
+- 저자: Jongjae Lee (Independent Researcher, Seoul, Republic of Korea) · 저장소: `leeyonsei78/open_x402_pqc_bottleneck` (private)
 - 선행편: `leeyonsei78/open_x402_insurance_guard` (commit `549f927`) — 컨트랙트·시뮬레이터 형태를 그대로 이어받는다
 - 시리즈 위치: ① 순환담보 → ② 보험 업무 상태 기반 x402 → ③ **본 논문(PQC 병목)**
 

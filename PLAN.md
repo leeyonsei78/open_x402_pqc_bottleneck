@@ -5,7 +5,7 @@ x402 초소액 결제의 양자내성 서명·가스·지연 병목
 
 | 항목 | 값 |
 | --- | --- |
-| 저자 | 이종재 (연세대 정보대학원 AI 핀테크 계약학과 박사과정) |
+| 저자 | Jongjae Lee (Independent Researcher, Seoul, Republic of Korea; ORCID 0009-0001-2693-1482) |
 | 저장소 | `leeyonsei78/open_x402_pqc_bottleneck` (private) |
 | 버전 | v0.10 (post-M12 submission follow-up plan, 2026-12-05) |
 | 상태 | **M0–M12 측정 완료** · M13–M16 투고 전 보완 대기 · Windows fresh-checkout evidence gate 미통과 |
