@@ -24,6 +24,11 @@ EXPECTED_VECTOR_INDICES = {
     "ml-dsa-65": [0, 4, 6],
     "falcon-512": [0, 1, 2],
 }
+EXPECTED_SOURCE_REPOSITORIES = {
+    "ml-dsa-44": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+    "ml-dsa-65": "https://github.com/itzmeanjan/veripq",
+    "falcon-512": "https://github.com/ZKNoxHQ/ETHFALCON",
+}
 EXPECTED_MEASUREMENT_CONFIG = {
     "foundry_config": "contracts/foundry.toml",
     "solc_version": "0.8.24",
@@ -157,9 +162,18 @@ def audit_repository(repo_root: Path) -> list[str]:
             errors.append(f"{verifier['scheme']}: provenance negative count drifted")
         if verifier.get("negative_test_status") != "passed":
             errors.append(f"{verifier['scheme']}: provenance negatives did not pass")
+        expected_repo = EXPECTED_SOURCE_REPOSITORIES.get(verifier["scheme"])
+        if verifier.get("source_repository") != expected_repo:
+            errors.append(
+                f"{verifier['scheme']}: provenance source repository drifted"
+            )
         if verifier["scheme"] == "ml-dsa-65":
-            if verifier.get("source_repository") != "https://github.com/itzmeanjan/veripq":
-                errors.append("ml-dsa-65 provenance source repository drifted")
+            if verifier.get("curated_kat_vectors") != 15:
+                errors.append("ml-dsa-65 curated KAT vector count drifted")
+            if verifier.get("curated_kat_valid") != 3:
+                errors.append("ml-dsa-65 curated valid KAT count drifted")
+            if verifier.get("curated_kat_negative") != 12:
+                errors.append("ml-dsa-65 curated negative KAT count drifted")
             if verifier.get("upstream_status") != "experimental_unaudited":
                 errors.append("ml-dsa-65 provenance status drifted")
 

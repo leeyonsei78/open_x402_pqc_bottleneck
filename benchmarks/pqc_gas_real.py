@@ -58,6 +58,20 @@ FIELDNAMES = (
     "negative_test_status",
     "status",
 )
+ML_DSA_65_VECTOR_FILE = Path("contracts/test/vectors/ml_dsa_65_verify.json")
+
+
+def _curated_vector_counts(repo_root: Path) -> dict[str, int]:
+    """Count valid and expected-false curated vectors in the ML-DSA-65 file."""
+
+    vectors = json.loads((repo_root / ML_DSA_65_VECTOR_FILE).read_text(encoding="utf-8"))
+    valid = sum(1 for vector in vectors if vector.get("expected") is True)
+    negative = sum(1 for vector in vectors if vector.get("expected") is False)
+    return {
+        "curated_kat_vectors": len(vectors),
+        "curated_kat_valid": valid,
+        "curated_kat_negative": negative,
+    }
 
 
 def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
@@ -126,6 +140,7 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
         writer = csv.DictWriter(handle, fieldnames=FIELDNAMES, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+    curated_vector_counts = _curated_vector_counts(repo_root)
     provenance_path = output.with_name("pqc_verifier_provenance.json")
     provenance_path.write_text(
         json.dumps(
@@ -153,11 +168,16 @@ def run(repo_root: Path, output: Path) -> list[dict[str, object]]:
                         "valid_kat_vector_indices": list(valid_vector_indices),
                         "negative_tests": EXPECTED_NEGATIVE_TESTS,
                         "negative_test_status": "passed",
+                        **(curated_vector_counts if scheme == "ml-dsa-65" else {}),
                         "gas_scope": "gasleft_delta_inside_verify_call",
                         "source_repository": (
                             "https://github.com/itzmeanjan/veripq"
                             if scheme == "ml-dsa-65"
-                            else "https://github.com/ZKNoxHQ/ETHDILITHIUM"
+                            else (
+                                "https://github.com/ZKNoxHQ/ETHFALCON"
+                                if scheme == "falcon-512"
+                                else "https://github.com/ZKNoxHQ/ETHDILITHIUM"
+                            )
                         ),
                         "upstream_status": (
                             "experimental_unaudited"

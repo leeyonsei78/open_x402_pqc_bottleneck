@@ -130,11 +130,11 @@
     },
     {
       "path": "paper/artifacts/pqc_verifier_provenance.json",
-      "sha256": "4552c013b87ff2a9246a7e5bc6679e036c2431dee0e9faa2af4cf02f2f1274e8",
+      "sha256": "3a067ceca15e8e32af4073e5380aa9a362620eed72d48ff4fd144ff8a7949dfe",
       "clean_run_id": "2026-12-05T12:43:35.770775Z-pqc-gas-real-mldsa44-mldsa65-falcon512",
       "clean_run_git_commit": "f8ac2e3a2e2d2ccdac804ac95adc9822c35ed44e",
       "clean_run_artifact_path": true,
-      "clean_snapshot_matches_current_bytes": true,
+      "clean_snapshot_matches_current_bytes": false,
       "clean_run_dirty": false
     },
     {

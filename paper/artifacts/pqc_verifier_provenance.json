@@ -40,6 +40,9 @@
       ],
       "negative_tests": 3,
       "negative_test_status": "passed",
+      "curated_kat_vectors": 15,
+      "curated_kat_valid": 3,
+      "curated_kat_negative": 12,
       "gas_scope": "gasleft_delta_inside_verify_call",
       "source_repository": "https://github.com/itzmeanjan/veripq",
       "upstream_status": "experimental_unaudited"
@@ -58,7 +61,7 @@
       "negative_tests": 3,
       "negative_test_status": "passed",
       "gas_scope": "gasleft_delta_inside_verify_call",
-      "source_repository": "https://github.com/ZKNoxHQ/ETHDILITHIUM",
+      "source_repository": "https://github.com/ZKNoxHQ/ETHFALCON",
       "upstream_status": "not_assessed"
     }
   ]
