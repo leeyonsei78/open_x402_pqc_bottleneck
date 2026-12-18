@@ -19,11 +19,16 @@ Hybrid도 헤더는 0/1,000, 본문은 1,000/1,000이었다.
 않는다. `402 Payment Required`와 HTTP 필드 의미의 일반 근거는 [9]다.
 
 직접 검증 경계도 별도로 측정했다. 유효 KAT 3개와 message·signature·
-public-key 변조 음성 테스트 3개를 통과한 외부 구현 포트에서
+public-key 변조 음성 테스트 3개(각각 첫 바이트 1개를 뒤집어 challenge/
+commitment 비교 경로를 확인)를 통과한 외부 구현 포트에서
 ML-DSA-44 검증 호출은 8,330,558 gas, 독립 VeriPQ ML-DSA-65 포트는
-31,050,059 gas, Falcon-512는 3,896,364 gas였다. 이는 구체적인 Solidity
-구현의 `gasleft` 차이이며 감사 완료·표준화·운영 준비가 된 검증기의
-보편적 수치는 아니다. 경제성 표의 V1은 여전히
+31,050,059 gas, Falcon-512는 3,896,364 gas였다. ML-DSA-65 포트는
+추가로 `ml_dsa_65_verify.json`의 ACVP 벡터 15개를 `expected` 플래그와
+대조(유효 3개 수락, 음성 12개 거부)해 hint·z-norm·commitment 거부 경로와
+길이·`ctx > 255` 경계 거부까지 확인한다. 이 gas 수치는 인라인된 internal
+library 호출의 인메모리 검증 연산량으로, 거래 기본 비용·공개키/서명 calldata
+비용·외부 호출 오버헤드를 제외하므로 온체인 검증 거래의 하한값이다. 또한
+감사 완료·표준화·운영 준비가 된 검증기의 보편적 수치는 아니다. 경제성 표의 V1은 여전히
 `proxy_workload`이고, 직접 검증의 경제성은 `V1-direct` 별도 행으로
 V0의 비검증 정산 꼬리를 더해 모델링했다. V2와 V3는 오프체인 검증 이후의
 leaf·Merkle commitment 경계를 실측한 것이다.

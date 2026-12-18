@@ -1,0 +1,13 @@
+# Keep measurement artifacts byte-stable across platforms.
+#
+# The clean-run provenance index (paper/artifacts/artifact_provenance.json)
+# stores SHA-256 hashes computed over the LF bytes of each artifact. Without
+# this, a fresh checkout on Windows with git's default core.autocrlf=true
+# materializes CRLF working files, so paper/scripts/audit_artifacts.py (and its
+# pytest gate) reports a provenance-hash drift for every artifact even though
+# the content is identical. Forcing eol=lf on the artifact file types keeps the
+# audit stable on every platform, Windows included. Source files keep the
+# repository's existing line-ending handling.
+*.csv  text eol=lf
+*.json text eol=lf
+*.svg  text eol=lf

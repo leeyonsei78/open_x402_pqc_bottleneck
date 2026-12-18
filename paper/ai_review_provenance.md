@@ -20,6 +20,9 @@ formal verification result, or measurement artifact.
 - Workspace: `C:\Users\user\AppData\Local\Temp\x402-pqc-claude-review`
 - Dynamic execution: completed
 - Reported verdict: `NEEDS_FIXES`
+- Full report: [`paper/reviews/claude_pqc_review_b2bca23.md`](reviews/claude_pqc_review_b2bca23.md)
+  (review questions, per-finding detail, verdicts, recommended tests, and raw
+  observed results)
 
 ## Codex review
 
