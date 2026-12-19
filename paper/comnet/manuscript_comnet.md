@@ -14,7 +14,7 @@ Falcon-512, and an ECDSA+ML-DSA-65 hybrid. The measurements cover serialized
 wire objects, HTTP 402 transport, local EVM gas, commitment architectures,
 fee-to-value ratios, break-even batches, and latency distributions.
 
-The measured v1 `X-PAYMENT` header is 577 B for ECDSA-secp256k1, 7,033 B for
+The measured v1 `X-PAYMENT` header occupies 577 B for ECDSA-secp256k1, 7,033 B for
 ML-DSA-44, 9,745 B for ML-DSA-65, 3,157 B for Falcon-512, and 9,917 B for the
 hybrid. At the configured 8,192-B boundary, ML-DSA-65 header requests achieved
 0/1,000 successes while the body path achieved 1,000/1,000; Nginx 1.27
@@ -22,14 +22,14 @@ rejected oversized header lines with HTTP 400 under the tested buffers. The
 local EVM baseline records 26,993 gas for ECDSA verification and 107,194 gas
 for settlement. Direct known-answer-test calls in three vendored,
 experimental, unaudited Solidity ports consume 8,330,558 gas for ML-DSA-44,
-31,050,059 gas for ML-DSA-65, and 3,896,364 gas for Falcon-512; these inlined
+31,050,059 gas for ML-DSA-65, and 3,896,364 gas for Falcon-512. These inlined
 in-memory figures are lower bounds that exclude transaction, calldata, and
-call overhead. Three valid ML-DSA-65 vectors span 28,537,768–31,050,059 gas.
-The measured V2 leaf commitment costs 46,097 gas; V3 ML-DSA-65 at `N=100`
+call overhead, and three valid ML-DSA-65 vectors span 28,537,768–31,050,059 gas.
+The measured V2 leaf commitment costs 46,097 gas, and V3 ML-DSA-65 at `N=100`
 costs 81,983 batch gas (819.83 gas per payment). At `p_gas=0.01` gwei and
 `P_ETH=$3,000`, V3 reaches the 1% fee-to-value target at `$0.01` and `N=50`
-for all four PQC schemes. Transport fails first; body transport with off-chain
-verification and commitment is a lower-gas path. Direct gas values are not
+for all four PQC schemes. Transport fails first, and body transport with off-chain
+verification and commitment is the lower-gas path. Direct gas values are not
 standardized claims, and V4 precompile values are assumptions.
 
 **Keywords:** x402, post-quantum cryptography, ML-DSA, Falcon, micropayments,
@@ -46,46 +46,48 @@ to a post-quantum representation?
 The transport naming requires an explicit scope boundary. The experiment
 implements the x402 v1 convention, in which the payment proof is carried in
 `X-PAYMENT` and the response in `X-PAYMENT-RESPONSE`. The current x402 v2 HTTP
-transport renames these to `PAYMENT-SIGNATURE`, `PAYMENT-REQUIRED`, and
+transport renames these fields to `PAYMENT-SIGNATURE`, `PAYMENT-REQUIRED`, and
 `PAYMENT-RESPONSE` [31]. The byte and failure results below therefore describe
-the v1-shaped envelope used by the committed runner; they are not silently
-presented as v2 measurements.
+the v1-shaped envelope used by the committed runner and are not presented as
+v2 measurements.
 
 The study follows four bottlenecks:
 
 1. **Transport:** serialized signature and public-key material in an
-   x402 v1 `X-PAYMENT` header or request body; the HTTP status and header
+   x402 v1 `X-PAYMENT` header or request body. The HTTP status and header
    semantics follow [9], while the 8,192-byte local boundary is motivated by
-   the nginx default documented in [13] and is not a universal proxy limit;
-2. **Latency:** key generation, signing, verification, and HTTP round trip;
+   the nginx default documented in [13] and is not a universal proxy limit.
+2. **Latency:** key generation, signing, verification, and HTTP round trip.
 3. **Gas:** the ECDSA baseline, KAT-based ML-DSA/Falcon verifier calls, the
    labelled V1 workload boundary, leaf commitment, and Merkle inclusion,
-   interpreted with the calldata-cost context of [19];
+   interpreted with the calldata-cost context of [19].
 4. **Economics:** on-chain cost, settlement-value ratio (SVR), and the
    payment or batch size needed to reach a fee threshold.
 
-The central result is deliberately qualified. The repository now includes
-KAT-based ports of external ZKNOX ML-DSA-44 and Falcon-512 Solidity
-implementations plus the independent VeriPQ ML-DSA-65 Solidity verifier, and
-measures their direct verifier-call gas. They are experimental, unaudited ports
-rather than a claim of a production-ready or standardized verifier. The V1
-economics arm remains a calibrated Solidity **proxy workload** that exposes
-the bytes and a hash-loop workload; it must not be substituted with the direct
-KAT gas rows. V2 and V3 measure commitment and inclusion boundaries, not the
-cryptographic verification that precedes them off-chain.
+The central result is stated within the limits of the measurements. The
+repository includes KAT-based ports of the external ZKNOX ML-DSA-44 and
+Falcon-512 Solidity implementations and the independent VeriPQ ML-DSA-65
+Solidity verifier, and measures their direct verifier-call gas. These are
+experimental, unaudited ports rather than a production-ready or standardized
+verifier. The V1 economics arm remains a calibrated Solidity **proxy workload**
+that exposes the bytes and a hash-loop workload; its rows must not be
+substituted for the direct KAT gas rows. V2 and V3 measure commitment and
+inclusion boundaries, not the cryptographic verification that precedes them
+off-chain.
 
 The contributions of this paper are:
 
-- a reproducible comparison of measured wire footprints for five schemes;
-- a local HTTP 402 header/body experiment with Wilson intervals for success and
-  header exceedance;
-- local Anvil gas measurements for V0, direct KAT-based ML-DSA-44/65 and
-  Falcon verifier calls, V1's explicitly labelled proxy boundary, V2, and V3;
-- an economics model that preserves measured rows, adds a separately labelled
-  `V1-direct` verifier scenario, and marks unmeasured batching as
+- **Wire footprint and HTTP transport:** a reproducible comparison of measured
+  wire footprints for five schemes, and a local HTTP 402 header/body experiment
+  with Wilson intervals for success and header exceedance;
+- **On-chain gas:** local Anvil gas measurements for V0, direct KAT-based
+  ML-DSA-44/65 and Falcon verifier calls, V1's explicitly labelled proxy
+  boundary, V2, and V3;
+- **Economics model:** a model that preserves measured rows, adds a separately
+  labelled `V1-direct` verifier scenario, and marks unmeasured batching as
   `extrapolated`;
-- an explicit scope audit that separates measured results, backend-confounded latency,
-  proxy-workload results, and V4 assumptions.
+- **Scope audit:** an explicit audit that separates measured results,
+  backend-confounded latency, proxy-workload results, and V4 assumptions.
 
 ## 2. Research questions and architecture
 
@@ -864,28 +866,28 @@ artifacts, and verification scripts can be used immediately.
 ## 10. Conclusion
 
 Replacing ECDSA authorization with PQC authorization changes the x402 problem
-at multiple boundaries. In the measured testbed, ML-DSA-65 and the hybrid
-cross the configured header boundary, while body transport recovers
+at several boundaries. In the measured testbed, ML-DSA-65 and the hybrid
+cross the configured header boundary, whereas body transport restores
 successful requests. V2 and V3 provide measured commitment boundaries that
 reduce the on-chain payload and amortize the commitment cost across a batch.
 
-The strongest gas conclusion is intentionally limited: the repository
-measures ECDSA, commitment, inclusion, an explicitly labelled V1 proxy
-workload, and direct KAT calls for three concrete vendored Solidity ports. The
-direct rows are not universal or production-verifier claims. Within those
-boundaries, the base economics artifact reaches the 1% target for a `$0.01`
-payment at `N=50` through V3 for all four PQC schemes. V4 suggests how a future
-precompile could be evaluated, but its values remain assumptions.
-The external Sie comparison [26] reinforces the need to keep verifier
-implementations and data boundaries separate; it does not convert this
-repository's V1 proxy into a PQC verification measurement.
+The gas conclusions are limited to what the repository measures: ECDSA,
+commitment, inclusion, an explicitly labelled V1 proxy workload, and direct KAT
+calls for three concrete vendored Solidity ports. The direct rows are not
+universal or production-verifier claims. Within those boundaries, the base
+economics artifact reaches the 1% target for a `$0.01` payment at `N=50`
+through V3 for all four PQC schemes. V4 indicates how a future precompile
+could be evaluated, but its values remain assumptions. The external comparison
+with Sie [26] reinforces the need to keep verifier implementations and data
+boundaries separate; it does not convert this repository's V1 proxy into a PQC
+verification measurement.
 
-The resulting design choice is a trust-versus-gas trade-off. Direct PQC
-verification can reduce facilitator trust if implemented and verified, but the
-measured direct cost is very high in these concrete experimental ports.
-Off-chain verification plus commitment is measurable today in the local
-testbed, but it must be paired with facilitator governance, auditability, and a
-dispute mechanism.
+The resulting design choice is a trade-off between trust and gas. Direct PQC
+verification can reduce reliance on the facilitator if it is implemented and
+verified, but the measured direct cost is very high in these concrete
+experimental ports. Off-chain verification with commitment is measurable today
+in the local testbed, but it must be paired with facilitator governance,
+auditability, and a dispute mechanism.
 
 ## CRediT authorship contribution statement
 
