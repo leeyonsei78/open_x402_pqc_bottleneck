@@ -91,8 +91,8 @@
 | `manuscript_fgcs.docx` | 335,458 | Main manuscript, Word single-column |
 | `Highlights_fgcs.md` | 408 | Highlights source |
 | `Highlights_fgcs.docx` | 10,020 | Highlights, separate editable file ("Highlights" in name) |
-| `cover_letter_fgcs.md` | 5,347 | Cover letter source |
-| `cover_letter_fgcs.docx` | 12,415 | Cover letter |
+| `cover_letter_fgcs.md` | 5,316 | Cover letter source |
+| `cover_letter_fgcs.docx` | 12,413 | Cover letter |
 | `vitae_fgcs.md` | 762 | Biography source |
 | `vitae_fgcs.docx` | 362,697 | Biography (85 words) with passport-type photo |
 | `author_photo.jpg` | 363,042 | Separate passport-type photograph (1326 × 1824 px) |
