@@ -98,7 +98,7 @@
 | `author_photo.jpg` | 363,042 | Separate passport-type photograph (1326 × 1824 px) |
 | `Figure_1.png` | 211,012 | Unchanged 300 dpi PNG of `paper/artifacts/fig_latency.svg` |
 | `Figure_2.png` | 256,008 | Unchanged 300 dpi PNG of `paper/artifacts/fig_fee_to_value.svg` |
-| `build_docx.py` | 8,451 | Deterministic docx build script (pandoc 3.1.3 + python-docx) |
+| `build_docx.py` | 8,451 | docx build script (pandoc 3.1.3 + python-docx) |
 | `verify_submission.py` | 5,683 | Format and citation checks (run from repository root) |
 | `SUBMISSION_CHECKLIST.md` | — | This file |
 
