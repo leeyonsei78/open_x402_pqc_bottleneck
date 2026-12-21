@@ -948,7 +948,7 @@ no production keys, real funds, customer records, or human-participant data.
 On that stated scope, the experiment does not involve human-subject research
 and required no ethics approval. The project repository is public on GitHub at
 `https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch `main`,
-commit `0f69cfd`), where all code, benchmark scripts, measurement artifacts,
+commit `7572703`), where all code, benchmark scripts, measurement artifacts,
 and verification scripts can be used immediately.
 
 ## 10. Conclusion
@@ -999,7 +999,7 @@ public, commercial, or not-for-profit sectors.
 All synthetic testbed code, benchmark scripts, raw measurement artifacts, and
 run manifests are publicly available in the GitHub repository
 `https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch `main`,
-commit `0f69cfd`; artifacts under `paper/artifacts/`). All code, artifacts,
+commit `7572703`; artifacts under `paper/artifacts/`). All code, artifacts,
 and verification scripts can be used immediately.
 
 ## Declaration of generative AI and AI-assisted technologies in the manuscript preparation process

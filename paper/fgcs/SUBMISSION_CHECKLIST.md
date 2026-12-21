@@ -23,7 +23,7 @@
 | Abstract | ≤ 250 words | **249 words** |
 | Keywords | 6–10 keywords; avoid multi-word keywords containing "and"/"of" | **7**: x402, post-quantum cryptography, ML-DSA, Falcon, micropayments, EVM gas, fee-to-value ratio |
 | Highlights | Separate editable file with "highlights" in the file name; 3–5 bullets; **≤ 85 characters including spaces** each | `Highlights_fgcs.docx` (also `.md`); 5 bullets: **78 / 74 / 75 / 69 / 81** characters |
-| Research data | Option C: deposit in a repository and link it in the submission, otherwise a statement | Data availability statement and §9.1 point to the public GitHub repository, branch `main`, commit `0f69cfd` |
+| Research data | Option C: deposit in a repository and link it in the submission, otherwise a statement | Data availability statement and §9.1 point to the public GitHub repository, branch `main`, commit `7572703` |
 | Declaration of competing interests | Submitted through the Elsevier declarations tool at submission; wording also supplied | Declaration in manuscript ("The author declares no known competing financial interests or personal relationships…") |
 | Funding | If no funding, use the exact sentence | Exact sentence present in `## Funding` |
 | Generative AI | Separate section before the references | `## Declaration of generative AI and AI-assisted technologies in the manuscript preparation process` |
@@ -118,21 +118,13 @@ Upload copies are in `documents/fgcs-upload-20261222/`:
       (same wording as the manuscript). Confirm that the Funding and
       generative-AI statements entered in EM match the manuscript.
 - [ ] Research data: choose **Option C** and paste the Data availability
-      statement (GitHub link, branch `main`, commit `0f69cfd`).
+      statement (GitHub link, branch `main`, commit `7572703`).
 - [ ] Upload: `manuscript_fgcs.docx`, `Highlights_fgcs.docx`,
       `cover_letter_fgcs.docx`, `vitae_fgcs.docx`, `Figure_1.png`,
       `Figure_2.png`, `author_photo.jpg`.
 - [ ] Open `manuscript_fgcs.docx` once in Word to check pagination and the 16
       tables (not validated in Word here).
-- [ ] **Main branch state:** Data availability (§9.1 and `## Data availability`)
-      and the cover letter cite branch `main`, commit `0f69cfd` (current
-      `main`, 2026-12-05). Commits after that date (the 2026-12-18 boundary
-      test suite and provenance update, and the 2026-12-20 tone polish) exist
-      only on the paper branches, not on `main`. If `main` is brought up to
-      date before submission, replace the commit hash in both places in
-      `manuscript_fgcs.md` and in `cover_letter_fgcs.md`, then rerun
-      `python paper/fgcs/build_docx.py` (`verify_submission.py` checks the
-      `main` link).
+- [x] **Main branch state:** 2026-12-22 `main`을 `paper/fgcs-submission`으로 fast-forward (`main` HEAD `7572703`; 2026-12-18 경계 테스트·provenance 갱신, 2026-12-20 문체 다듬기, FGCS 패키지 포함). Data availability와 커버레터의 커밋 해시를 `7572703`으로 갱신하고 docx 재빌드.
 - [ ] Check whether the companion x402 manuscript(s) should add a reciprocal
       cross-reference (the cover letter discloses the shared testbed and
       baseline; neither companion file cites this paper yet).
@@ -151,7 +143,7 @@ Upload copies are in `documents/fgcs-upload-20261222/`:
   (Naebalsan-dong, Gangseo-gu, Seoul 07645, Republic of Korea) and a separate
   "Corresponding author" line.
 - **Data availability:** GitHub link now points to branch `main` (commit
-  `0f69cfd`) instead of the earlier submission branch.
+  `7572703`) instead of the earlier submission branch.
 - **Unchanged:** all measured numbers, 16 tables (169 table lines identical to
   the previous submission), both figures and their captions, both PNG files,
   abstract after its first sentence, keywords, funding sentence, competing

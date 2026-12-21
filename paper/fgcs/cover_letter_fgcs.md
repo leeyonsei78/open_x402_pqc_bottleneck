@@ -17,7 +17,7 @@ The main findings are:
 - The measured V2 leaf commitment costs 46,097 gas, and V3 ML-DSA-65 at N=100 costs 81,983 batch gas (819.83 modeled gas per payment), reaching the 1% fee-to-value target for a $0.01 payment at N=50 under the base model parameters.
 - All tables and figures come from committed measurement artifacts with SHA-256 provenance, a run manifest, and an automated evidence audit.
 
-All code, benchmark scripts, measurement artifacts, and verification scripts are publicly available in the GitHub repository https://github.com/leeyonsei78/open_x402_pqc_bottleneck (branch `main`, commit `0f69cfd`), as stated in the manuscript's Data availability section.
+All code, benchmark scripts, measurement artifacts, and verification scripts are publicly available in the GitHub repository https://github.com/leeyonsei78/open_x402_pqc_bottleneck (branch `main`, commit `7572703`), as stated in the manuscript's Data availability section.
 
 I believe the work fits the journal's scope in protocols and emerging standards, security aspects, and scaling and performance theory: it quantifies an HTTP-layer transport boundary of the x402 payment protocol and relates it to its settlement-layer gas cost in a reproducible measurement study of a distributed-systems payment protocol. The manuscript also engages recent work published in this journal on post-quantum TLS performance evaluation, Ethereum layer-2 performance modeling, and quantum-resistant blockchain architectures, and positions its contribution relative to each. The study is local and synthetic, and the manuscript states its limits: the verifiers are unaudited ports, V4 precompile values are assumptions, and latency is not compared across backends.
 
