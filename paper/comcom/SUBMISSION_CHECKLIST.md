@@ -16,6 +16,7 @@
 - It is a **measurement and reproducibility study** of a protocol on the Internet's application/transport path — matching the journal's "protocols, services and applications" and "modeling, measurement, and simulation of computer communication networks" scope.
 - It engages 8 articles published in *Computer Communications* (6 added here + 2 already in the reference set), each with an explicit difference sentence: Rubio García et al. (2024, quantum-resistant TLS), Chamola et al. (2021, post-quantum security for 5G and beyond), Perna et al. (2022, HTTP/3 adoption and performance), Kempf et al. (2024, QUIC on high-rate links), Mercan et al. (2021, cryptocurrency payment channel networks), Aumayr et al. (2025, virtual payment channel establishment), Benedetti et al. (2025, payment channel networks for CBDC), Hwerbi et al. (2025, BFT consensus delay).
 - The cover letter frames the contribution around transport-layer limits and on-chain verification cost (no mention of any previous journal or decision).
+- **Distinctness from companion manuscripts:** the cover letter's "Independent contribution" paragraph identifies the two other manuscripts under review (JNSM v2 on retention-aware post-quantum key re-wrapping and on-chain crypto-shredding; Telecommunication Systems on business-state validation for x402 AI-agent insurance payments) and states the shared x402 v1 local flow, local Anvil chain, MockUSDC token, and 107,194-gas settlement baseline, with non-overlapping data, figures, and results.
 
 ## Guide-for-Authors requirements checked
 
