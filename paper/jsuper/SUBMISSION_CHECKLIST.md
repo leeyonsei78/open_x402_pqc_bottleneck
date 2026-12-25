@@ -58,7 +58,7 @@
 - **Generative AI declaration:** confirm "Yes" and paste the Declaration of generative AI and AI-assisted technologies text (Anthropic Claude Opus 5.5 via Claude Code; OpenAI Codex for pre-submission review); it is in the manuscript inside Statements and Declarations.
 - **Open access:** choose **Subscription — no article publishing charge ($0)**. Do **not** select the open-access (APC) option; confirm the amount shown by the portal.
 - **Suggested reviewers:** optional; none prepared.
-- **Data/code availability URL (commit SHA):** https://github.com/leeyonsei78/open_x402_pqc_bottleneck/tree/paper/jsuper-submission (branch head after the final push — see the final report for the exact commit SHA; artifacts baseline commit `130f7c283dc7f21f67999c035cb6138ed3178cb8`).
+- **Data/code availability URL (commit SHA):** https://github.com/leeyonsei78/open_x402_pqc_bottleneck/tree/paper/jsuper-submission — package commit `8935d1f770f8a2cdb07502fa3badf41a3f1ecad1` (pushed 2026-12-26); artifacts baseline commit `130f7c283dc7f21f67999c035cb6138ed3178cb8` (contained in the branch).
 - **Figures:** upload `Figure_1.png`, `Figure_2.png` at the Figure items (already embedded in the manuscript).
 
 ## 4. Items the user must confirm / do before Submit
