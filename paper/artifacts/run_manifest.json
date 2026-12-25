@@ -2290,5 +2290,31 @@
     "artifacts": [
       "paper/artifacts/pqc_gas_robustness.json"
     ]
+  },
+  {
+    "run_id": "2026-12-25T16:28:29.940477Z-pqc-gas-tx-decompose",
+    "git_commit": "516065dab29bb0b87b5a5144e48fa89ee90b3fff",
+    "dirty": true,
+    "python": "3.12.16",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Linux-6.12.123-guest-1.2-x86_64-with-glibc2.41",
+      "cpu": "unknown",
+      "ram_gb": null
+    },
+    "started_at": "2026-12-25T16:28:29.940477Z",
+    "finished_at": "2026-12-25T16:28:50.493594Z",
+    "backend": "foundry-anvil-e2e-tx",
+    "params": {
+      "foundry_available": true,
+      "skip_foundry": false,
+      "measurement_error": null
+    },
+    "artifacts": [
+      "paper/artifacts/pqc_gas_tx_decompose.csv",
+      "paper/artifacts/pqc_gas_tx_decompose.json",
+      "paper/artifacts/l1_l2_eip7623_sensitivity.csv"
+    ]
   }
 ]

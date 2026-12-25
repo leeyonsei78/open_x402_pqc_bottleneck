@@ -1,0 +1,306 @@
+{
+  "generated_by": "benchmarks/pqc_gas_tx_decompose.py",
+  "git_commit": "516065dab29bb0b87b5a5144e48fa89ee90b3fff",
+  "dirty_before": true,
+  "started_at": "2026-12-25T16:28:29.940477Z",
+  "environment": {
+    "platform": "Linux-6.12.123-guest-1.2-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "foundry_available": true,
+    "foundry_discovery": {
+      "available": true,
+      "bin_dir": "/workspace/.foundry/versions/foundry-rs/foundry/v1.10.1",
+      "forge_version": "forge Version: 1.10.1",
+      "anvil_version": "anvil Version: 1.10.1"
+    },
+    "measurement_node": {
+      "hardfork": "prague",
+      "block_gas_limit": 100000000,
+      "chain_id": 31337,
+      "contracts": {
+        "TxGasHarness": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+        "ZKNOX_dilithium": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+        "ZKNOX_falcon": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+        "ECDSAVerifier": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9"
+      }
+    },
+    "solc_version": "0.8.24",
+    "optimizer": true,
+    "optimizer_runs": 200
+  },
+  "method": {
+    "eip7623_formula": "tx.gasUsed = 21000 + max(STANDARD_TOKEN_COST*tokens + execution_gas, TOTAL_COST_FLOOR_PER_TOKEN*tokens); tokens = zero_bytes + 4*nonzero_bytes",
+    "measured_rows": "With Foundry available, transactions are signed with eth_account and submitted to a local anvil --hardfork prague node (block gas limit 100,000,000). Receipt gasUsed is decomposed with execution_gas = gasUsed - 21000 - 4*tokens, and the EIP-7623 formula is re-applied as a consistency check (formula_matches_receipt).",
+    "modeled_rows": "Without Foundry (or for the wire-calldata comparison), calldata bytes come from committed size_table.csv, zero-byte count is the uniform-distribution expectation (1/256), and the execution gas is the committed KAT verifier delta from pqc_gas_real.csv.",
+    "block_limit_probes": "Fresh Anvil nodes with block gas limits 30,000,000 and 36,000,000 attempt the same ML-DSA-65 verification transaction and record whether the node rejects it, it runs out of gas, or it succeeds. A third probe enables the EIP-7825 transaction gas limit check (--enable-tx-gas-limit, Osaka hardfork) with a 16,777,216 cap.",
+    "sensitivity": "L1 scenarios convert batch_total_gas to USD with scenario gas prices; L2 scenarios are explicit linear models combining an assumed L2 execution gas price with an assumed L1 data fee (4*tokens * L1 gas price * scalar). No L2 value is measured from a live chain."
+  },
+  "foundry_available": true,
+  "measurement_error": null,
+  "constants": {
+    "intrinsic_gas": 21000,
+    "standard_token_cost": 4,
+    "total_cost_floor_per_token": 10,
+    "eip7825_tx_gas_cap": 16777216,
+    "block_gas_limit_30m": 30000000,
+    "block_gas_limit_36m": 36000000
+  },
+  "source_artifacts": [
+    {
+      "path": "paper/artifacts/size_table.csv",
+      "sha256": "e933f484f78f5b782b42283c4a029019c10df59fa6ff5b5ba68b71d75e7ec872"
+    },
+    {
+      "path": "paper/artifacts/pqc_gas_real.csv",
+      "sha256": "c6d0de74cbc43aeeb991ed0168f79fec351b303888a60ac4e3ea93cc2fcdbe20"
+    },
+    {
+      "path": "paper/artifacts/pqc_gas_robustness.json",
+      "sha256": "e571210d90296a9716996dbf6a19f257c963cf10c9471265cd0f683747e99c26"
+    },
+    {
+      "path": "paper/artifacts/gas_table.csv",
+      "sha256": "d6fea38079aa1107cb26f584295e541a2d59e83a6e920d1255eba982020a450a"
+    },
+    {
+      "path": "paper/artifacts/http402.csv",
+      "sha256": "837ded6e45674f952cfa2bdb6826c43c2cb927380ebb4be811557f27fdbe536f"
+    }
+  ],
+  "assumptions": [
+    "KAT verifier gas in pqc_gas_real.csv is a gasleft() delta inside an inlined verifier call; it excludes transaction base cost and calldata.",
+    "Modeled rows assume a uniform calldata byte distribution for the zero-byte count (1/256); measured rows use the actual zero/nonzero counts of the submitted transaction input.",
+    "The hybrid execution gas is modeled as ecrecover (26,993 gas, V0 verify) plus VeriPQ ML-DSA-65 (31,050,059 gas); no hybrid Solidity verifier exists in this repository.",
+    "The measured ML-DSA-44 path uses the ZKNOX 4-argument verify(pk, m, signature, ctx) overload whose public key is an SSTORE2 pointer registered by a separate one-time setKey transaction (recorded as its own row).",
+    "The measured Falcon-512 path calls the 4-argument verify(h, salt, s2, ntth) overload (the same overload as the KAT measurement); the ERC-7913-style 3-argument entry point requires a 32-byte digest while the committed KAT message is 33 bytes, so it was not the measured path.",
+    "The measured ML-DSA-65 transaction carries the committed KAT vector 0 message (2,793 bytes) and context (183 bytes); its calldata is therefore larger than a payment-shaped 32-byte-message envelope (see size_table.csv, 5,604 calldata bytes).",
+    "Local Anvil execution is not a public-chain measurement; public-chain inclusion, L1/L2 fee markets, blob DA, and L2 block gas limits are not measured.",
+    "EIP-7623 floor constants: STANDARD_TOKEN_COST=4, TOTAL_COST_FLOOR_PER_TOKEN=10; refunds are not modelled (none of the measured verifier calls produce state refunds).",
+    "L1 gas prices (0.001/0.01/0.1 gwei), ETH price ($3,000), L2 execution gas prices and L1 data fee scalars (1.0) are stated scenario assumptions, not observed market values."
+  ],
+  "sensitivity_assumptions": {
+    "eth_price_usd_assumed": 3000.0,
+    "l1_gas_price_scenarios_gwei": {
+      "l1_low": 0.001,
+      "l1_base": 0.01,
+      "l1_high": 0.1
+    },
+    "l1_gas_price_for_l2_gwei_assumed": 0.01,
+    "l1_data_fee_scalar_assumed": 1.0,
+    "l2_assumed_scenarios": [
+      {
+        "environment": "base",
+        "scenario": "l2_base_assumed",
+        "l2_gas_price_gwei_assumed": 0.001
+      },
+      {
+        "environment": "optimism",
+        "scenario": "l2_base_assumed",
+        "l2_gas_price_gwei_assumed": 0.001
+      },
+      {
+        "environment": "arbitrum",
+        "scenario": "l2_base_assumed",
+        "l2_gas_price_gwei_assumed": 0.01
+      }
+    ],
+    "payment_values_usd": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "l1_cost_formula": "batch_total_gas * l1_gas_price_gwei * 1e-9 * eth_price_usd",
+    "l2_cost_formula": "batch_total_gas * l2_gas_price_gwei * 1e-9 * eth_price_usd + 4 * tokens_total * l1_gas_price_gwei * scalar * 1e-9 * eth_price_usd",
+    "zero_byte_assumption": "expected zeros = round(calldata_bytes / 256) unless measured_tx_input",
+    "v3_batch_convention": "V3 batch_total_gas follows simulator/cost_model.py effective_gas: (g_verify + g_settle) for the batch, divided by N per payment; one batch-root commit plus one inclusion verification are shared across N payments (modeling convention).",
+    "labels": {
+      "assumed": [
+        "all gas prices",
+        "ETH price",
+        "L1 data fee scalar",
+        "zero-byte counts for modeled rows",
+        "L2 execution/data-fee model structure"
+      ],
+      "measured_or_modeled_gas": [
+        "V0 settle gas (gas_table.csv)",
+        "V1 direct verify tx gas (this script, Anvil receipt)",
+        "V2 leaf commitment gas (gas_table.csv)",
+        "V3 N=10/50/100 batch gas (gas_table.csv)",
+        "V3 N=500/1000 (linear Merkle-depth extrapolation)"
+      ]
+    }
+  },
+  "wire_reference": {
+    "ecdsa-secp256k1": {
+      "size_table_calldata_bytes": 292,
+      "size_table_header_bytes": 577,
+      "http402_header_bytes": 377,
+      "note": "HTTP header bytes (transport layer) are not transaction calldata and are not added to tx gas."
+    },
+    "ml-dsa-44": {
+      "size_table_calldata_bytes": 4068,
+      "size_table_header_bytes": 7033,
+      "http402_header_bytes": 6821,
+      "note": "HTTP header bytes (transport layer) are not transaction calldata and are not added to tx gas."
+    },
+    "ml-dsa-65": {
+      "size_table_calldata_bytes": 5604,
+      "size_table_header_bytes": 9745,
+      "http402_header_bytes": 9537,
+      "note": "HTTP header bytes (transport layer) are not transaction calldata and are not added to tx gas."
+    },
+    "falcon-512": {
+      "size_table_calldata_bytes": 1924,
+      "size_table_header_bytes": 3157,
+      "http402_header_bytes": 2949,
+      "note": "HTTP header bytes (transport layer) are not transaction calldata and are not added to tx gas."
+    },
+    "hybrid": {
+      "size_table_calldata_bytes": 5732,
+      "size_table_header_bytes": 9917,
+      "http402_header_bytes": 9701,
+      "note": "HTTP header bytes (transport layer) are not transaction calldata and are not added to tx gas."
+    }
+  },
+  "measured_transactions": {
+    "ecdsa-secp256k1": {
+      "tx_hash": "0x081c8fb523f11d0e16343c29c46b90bef298c4de11960a68ed30d7640ec54bb5",
+      "status": "success",
+      "receipt_status": 1,
+      "gas_used": 26993,
+      "gas_requested": 200000,
+      "tx_input_bytes": 164,
+      "zero_bytes": 43,
+      "nonzero_bytes": 121,
+      "tokens_in_calldata": 527,
+      "legacy_calldata_gas": 2108,
+      "eip7623_floor_gas": 5270,
+      "execution_gas_implied": 3885,
+      "formula_total_tx_gas": 26993,
+      "floor_binds": false,
+      "formula_matches_receipt": true
+    },
+    "ml-dsa-44": {
+      "tx_hash": "0xaf3db70f1ef1dcf816da570a9a457c8553bf650c853759ee6ae69c5bea99e758",
+      "status": "success",
+      "receipt_status": 1,
+      "gas_used": 8384643,
+      "gas_requested": 60000000,
+      "tx_input_bytes": 2756,
+      "zero_bytes": 284,
+      "nonzero_bytes": 2472,
+      "tokens_in_calldata": 10172,
+      "legacy_calldata_gas": 40688,
+      "eip7623_floor_gas": 101720,
+      "execution_gas_implied": 8322955,
+      "formula_total_tx_gas": 8384643,
+      "floor_binds": false,
+      "formula_matches_receipt": true,
+      "preflight_returns_true": true,
+      "signature_bytes": 2420,
+      "message_bytes": 33,
+      "public_key_pointer_bytes": 20
+    },
+    "ml-dsa-65": {
+      "tx_hash": "0xfe3015a64653411dd795925fefea9ff26c37fa0fae16413259da3f99ec3b856d",
+      "status": "success",
+      "receipt_status": 1,
+      "gas_used": 31319143,
+      "gas_requested": 60000000,
+      "tx_input_bytes": 8548,
+      "zero_bytes": 354,
+      "nonzero_bytes": 8194,
+      "tokens_in_calldata": 33130,
+      "legacy_calldata_gas": 132520,
+      "eip7623_floor_gas": 331300,
+      "execution_gas_implied": 31165623,
+      "formula_total_tx_gas": 31319143,
+      "floor_binds": false,
+      "formula_matches_receipt": true,
+      "preflight_returns_true": true,
+      "public_key_bytes": 1952,
+      "signature_bytes": 3309,
+      "message_bytes": 2793,
+      "ctx_bytes": 183
+    },
+    "falcon-512": {
+      "tx_hash": "0x538710d02a7fb749914dc681b3a0e86ed0646c5eb93acb58a4b4683635e5c384",
+      "status": "success",
+      "receipt_status": 1,
+      "gas_used": 3935714,
+      "gas_requested": 20000000,
+      "tx_input_bytes": 2436,
+      "zero_bytes": 538,
+      "nonzero_bytes": 1898,
+      "tokens_in_calldata": 8130,
+      "legacy_calldata_gas": 32520,
+      "eip7623_floor_gas": 81300,
+      "execution_gas_implied": 3882194,
+      "formula_total_tx_gas": 3935714,
+      "floor_binds": false,
+      "formula_matches_receipt": true,
+      "preflight_returns_true": true,
+      "compressed_public_key_bytes": 897,
+      "compressed_signature_sm_bytes": 691,
+      "compact_ntth_words": 32,
+      "compact_cs2_words": 32,
+      "salt_bytes": 40,
+      "message_bytes": 33
+    }
+  },
+  "auxiliary_measured": {
+    "ml-dsa-44_key_registration": {
+      "tx_hash": "0x1f22ef0ef1463d0bf25cbe4a0b69f778398a01b61d445c9d516862c1c7f88cae",
+      "status": "success",
+      "receipt_status": 1,
+      "gas_used": 4927663,
+      "gas_requested": 10000000,
+      "tx_input_bytes": 22468,
+      "zero_bytes": 7030,
+      "nonzero_bytes": 15438,
+      "tokens_in_calldata": 68782,
+      "legacy_calldata_gas": 275128,
+      "eip7623_floor_gas": 687820,
+      "execution_gas_implied": 4631535,
+      "formula_total_tx_gas": 4927663,
+      "floor_binds": false,
+      "formula_matches_receipt": true,
+      "public_key_data_bytes": 22400
+    }
+  },
+  "block_limit_probes": {
+    "block_limit_30m": {
+      "block_gas_limit": 30000000,
+      "hardfork": "prague",
+      "enable_tx_gas_limit": false,
+      "outcome": "out_of_gas",
+      "above_block_limit_send": "rejected",
+      "above_block_limit_error": "eth_sendRawTransaction: intrinsic gas too high -- tx.gas_limit > env.block.gas_limit",
+      "tx_hash": "0xc6eb0e390a9831f315d9519d1861eeb3aa45f453f3eb7f4fef6a47e39a737e4c",
+      "gas_requested": 29900000,
+      "gas_used": 29900000
+    },
+    "block_limit_36m": {
+      "block_gas_limit": 36000000,
+      "hardfork": "prague",
+      "enable_tx_gas_limit": false,
+      "outcome": "success",
+      "above_block_limit_send": "rejected",
+      "above_block_limit_error": "eth_sendRawTransaction: intrinsic gas too high -- tx.gas_limit > env.block.gas_limit",
+      "tx_hash": "0xf3740606eb26d549f310954306c373dc8bb9757d40c414eff3aba797a3572a15",
+      "gas_requested": 35900000,
+      "gas_used": 31319143
+    },
+    "eip7825_tx_gas_cap_osaka": {
+      "block_gas_limit": 100000000,
+      "hardfork": "osaka",
+      "enable_tx_gas_limit": true,
+      "outcome": "out_of_gas",
+      "above_block_limit_send": "rejected",
+      "above_block_limit_error": "eth_sendRawTransaction: intrinsic gas too high -- tx.gas_limit > env.block.gas_limit",
+      "tx_hash": "0x13ed3d05988b7214fed4be0fdcf6b2d9c0576dd59d9a35258791148c6bf7bb59",
+      "gas_requested": 16777216,
+      "gas_used": 16777216
+    }
+  }
+}
