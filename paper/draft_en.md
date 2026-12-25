@@ -1,22 +1,24 @@
-# Quantum-Resistant Signatures in x402 Micropayments: Signature, Gas, and Latency Bottlenecks
+# Measuring the Post-Quantum Bottleneck in x402 Payments: HTTP Transport Limits, Transaction-Level EVM Gas Decomposition, and Commitment-Based Batching
 
 **Author:** Jongjae Lee (corresponding author)  
 **Affiliation:** Independent Researcher, Seoul, Republic of Korea  
 **Email:** privat@naver.com  
 **ORCID:** https://orcid.org/0009-0001-2693-1482  
-**Status:** M12 ML-DSA-65 robustness-tested submission-package draft (Computer Networks submission revision, 2026-12-18); repository measurements are copied
-from `paper/artifacts/`, model values are labelled as assumptions, and the
-40-item bibliography was checked against `paper/references_verified.md` on
-2026-12-05.
+**Status:** The Journal of Supercomputing submission draft (2026-12-26); repository measurements are copied
+from `paper/artifacts/`, and model values are labelled as assumptions. This
+40-reference working draft carries the revised text; the submission source
+with the 57-reference bibliography is `paper/jsuper/manuscript_jsuper.md`.
 
 ## Abstract
 
-This paper quantifies the migration cost of x402 payment authorization from
-ECDSA-secp256k1 to post-quantum signatures in a reproducible local testbed.
+This paper quantifies the transport-layer and settlement-layer performance
+boundaries of the x402 HTTP payment protocol when ECDSA-secp256k1 authorization
+is replaced by post-quantum signatures in a reproducible testbed.
 Five schemes are evaluated: ECDSA-secp256k1, ML-DSA-44, ML-DSA-65,
 Falcon-512, and an ECDSA+ML-DSA-65 hybrid. The measurements cover serialized
-wire objects, HTTP 402 transport, local EVM gas, commitment architectures,
-fee-to-value ratios, break-even batches, and latency distributions.
+wire objects, HTTP 402 header and body transport, EVM gas, commitment
+architectures, fee-to-value ratios, break-even batches, and latency
+distributions.
 
 The measured v1 `X-PAYMENT` header occupies 577 B for ECDSA-secp256k1, 7,033 B for
 ML-DSA-44, 9,745 B for ML-DSA-65, 3,157 B for Falcon-512, and 9,917 B for the
@@ -36,8 +38,16 @@ for all four PQC schemes. Transport fails first, and body transport with off-cha
 verification and commitment is the lower-gas path. Direct gas values are not
 standardized claims, and V4 precompile values are assumptions.
 
-**Keywords:** x402, post-quantum cryptography, ML-DSA, Falcon, micropayments,
-EVM gas, fee-to-value ratio
+Complete verification transactions measured on local Anvil (Prague, EIP-7623)
+consume 26,993 gas for ECDSA, 3,935,714 for Falcon-512, 8,384,643 for ML-DSA-44
+and 31,319,143 for ML-DSA-65; the ML-DSA-65 transaction exceeds both the
+30,000,000-gas block limit and the 16,777,216-gas EIP-7825 cap, so a
+single-transaction fraud proof for an ML-DSA-65 commitment leaf is impossible
+(the challenge-gas paradox). Optimistic commitment batching with a single-leaf
+PQC dispute resolves it through a challengeable-pool restriction to Falcon-512
+and ML-DSA-44, or an accompanying dispute-bond signature.
+
+**Keywords:** x402 payment protocol, post-quantum cryptography, HTTP transport, EVM gas, transaction gas decomposition, commitment batching
 
 ## 1. Introduction
 
@@ -63,8 +73,10 @@ The study follows four bottlenecks:
    the nginx default documented in [13] and is not a universal proxy limit.
 2. **Latency:** key generation, signing, verification, and HTTP round trip.
 3. **Gas:** the ECDSA baseline, KAT-based ML-DSA/Falcon verifier calls, the
-   labelled V1 workload boundary, leaf commitment, and Merkle inclusion,
-   interpreted with the calldata-cost context of [19].
+   labelled V1 workload boundary, measured end-to-end verification
+   transactions decomposed under EIP-7623, leaf commitment, and Merkle
+   inclusion, interpreted with the calldata-cost context of [19] and the
+   transaction-gas cap of [20].
 4. **Economics:** on-chain cost, settlement-value ratio (SVR), and the
    payment or batch size needed to reach a fee threshold.
 
@@ -79,19 +91,39 @@ substituted for the direct KAT gas rows. V2 and V3 measure commitment and
 inclusion boundaries, not the cryptographic verification that precedes them
 off-chain.
 
+At the transaction level, the measured receipts close the loop with the EVM's own accounting rules. On a local Anvil node at the Prague hard fork, the measured end-to-end receipt is 26,993 gas for ECDSA, 3,935,714 gas for Falcon-512, 8,384,643 gas for ML-DSA-44 (plus a one-time 4,927,663-gas key-registration transaction) and 31,319,143 gas for ML-DSA-65; the EIP-7623 formula reproduces every receipt exactly. The ML-DSA-65 transaction exceeds both the 30,000,000-gas block limit and the 16,777,216-gas EIP-7825 transaction cap: a 30M-gas node runs out of gas, a 36M-gas node succeeds, and an Osaka node with EIP-7825 enabled runs out of gas at the cap. This produces the ML-DSA-65 challenge-gas paradox: in an optimistic commitment architecture the on-chain fraud proof for a committed ML-DSA-65 leaf cannot fit in a single transaction, so an “optimistic” batch over ML-DSA-65 leaves would be unrefutable and therefore trust-based. The protocol must choose an explicit remedy: restrict the challengeable pool to schemes that fit a bounded transaction (Falcon-512, ML-DSA-44), require an accompanying dispute-bond signature from a challengeable scheme, or verify interactively by bisection or a split state machine.
+
 The contributions of this paper are:
 
-- **Wire footprint and HTTP transport:** a reproducible comparison of measured
-  wire footprints for five schemes, and a local HTTP 402 header/body experiment
+- **Joint performance measurement:** a reproducible comparison of measured
+  wire footprints, HTTP 402 header/body transport, latency, EVM gas, and
+  fee-to-value economics for five signature schemes in one local testbed,
   with Wilson intervals for success and header exceedance;
-- **On-chain gas:** local Anvil gas measurements for V0, direct KAT-based
-  ML-DSA-44/65 and Falcon verifier calls, V1's explicitly labelled proxy
-  boundary, V2, and V3;
-- **Economics model:** a model that preserves measured rows, adds a separately
-  labelled `V1-direct` verifier scenario, and marks unmeasured batching as
-  `extrapolated`;
-- **Scope audit:** an explicit audit that separates measured results,
-  backend-confounded latency, proxy-workload results, and V4 assumptions.
+- **Transaction-level gas decomposition:** measured Anvil (Prague)
+  end-to-end transaction receipts for ECDSA, Falcon-512, ML-DSA-44
+  (including a one-time key-registration transaction) and ML-DSA-65,
+  verified against the EIP-7623 formula, together with modeled
+  wire-calldata rows for all five schemes;
+- **Gas-bound analysis and probes:** block-limit (30M / 36M) and EIP-7825
+  (16,777,216-gas cap) probes of the ML-DSA-65 transaction, and the
+  resulting ML-DSA-65 challenge-gas paradox with three explicit protocol
+  fallbacks;
+- **Threat model and protocol specification:** actors, adversary model and
+  trust assumptions; Optimistic Commitment Batching (Algorithm 1) and the
+  Single-Leaf PQC Dispute (Algorithm 2); and a 12-row attack–defence matrix
+  classifying each defence as contract-enforced, economic assumption, or
+  out of scope;
+- **Economics and sensitivity:** a model that preserves measured rows, adds a
+  separately labelled `V1-direct` verifier scenario and the measured
+  transaction arm, marks unmeasured batching as `extrapolated`, and reports
+  L1 (0.001 / 0.01 / 0.1 gwei) and explicitly assumed L2 (Base, Optimism,
+  Arbitrum) fee-to-value sensitivity;
+- **Quantitative comparison and scope audit:** a metric-by-metric comparison
+  with five related studies (unreported metrics marked NR) and an explicit
+  audit that separates measured results, backend-confounded latency,
+  proxy-workload results, and V4 assumptions.
+
+The rest of the paper is organised as follows. Section 2 states the research questions, the measured arms and the related work, compares reported numbers with ours, and specifies the threat model and protocol. Section 3 gives the cost model and the EIP-7623/EIP-7825 accounting rules. Section 4 describes the experimental method. Section 5 reports results, Section 6 audits the hypotheses, Section 7 discusses the implications, Section 8 lists limitations, Section 9 maps the reproducibility artifacts, and Section 10 concludes.
 
 ## 2. Research questions and architecture
 
@@ -104,16 +136,27 @@ The questions are:
   reach the target?
 - **RQ5:** What trust and engineering trade-off follows from direct verification
   versus off-chain verification and on-chain commitment?
+- **RQ6:** Under a 30-million gas block limit and the 16,777,216-gas EIP-7825
+  transaction cap, which signature schemes admit a single-transaction on-chain
+  fraud proof for a committed leaf, and what protocol fallback follows when
+  they do not?
 
-The measured arms are:
+The measured and modeled arms are listed in Table 1.
+
+**Table 1.** Measured and modeled arms, with the interpretation of each on-chain boundary.
 
 | Arm | Authorization | On-chain boundary | Interpretation |
 |---|---|---|---|
 | V0 | ECDSA-secp256k1 | `ecrecover` plus local settlement | Baseline |
 | V1 | Four PQC/hybrid formats | Hash-loop proxy workload | Gas boundary only; not PQC verification |
+| V1-direct | ML-DSA-44/65, Falcon-512 | Measured KAT verifier gas plus measured settlement tail | Modeled direct-verification economics |
+| V1-tx | ECDSA, ML-DSA-44/65, Falcon-512 | Measured end-to-end verification transaction (Anvil, Prague) | Receipt-level transaction gas under EIP-7623 |
+| V1-tx-wire | Five schemes | Modeled wire-calldata transaction (EIP-7623) | Payment-shaped calldata, modeled |
 | V2 | Four PQC/hybrid formats | One leaf commitment | Off-chain verification plus leaf commitment |
 | V3 | Four PQC/hybrid formats | Batch root plus inclusion proof | Off-chain verification plus Merkle batch |
 | V4 | Counterfactual | Assumed precompile cost | Assumption only |
+
+V1 is a proxy workload and is never used as a PQC verification measurement. V1-direct, V1-tx and V1-tx-wire are three distinct direct-verification views: a modeled economics arm, a measured receipt, and a modeled payment-shaped transaction.
 
 The architecture makes an important trust trade-off. V1 would make the
 on-chain verifier self-contained if a verified cryptographic implementation
@@ -157,7 +200,7 @@ future sensitivity context [21].
 The closest Ethereum PQC gas studies are Sie [26], Virani [27], and Kysil
 et al. [28]. They measure different verifier implementations, data formats,
 and execution boundaries; the comparison with Sie is made explicitly in
-Section 5.3.1 rather than treating the present V1 proxy as a PQC verifier.
+Section 5.3.4 rather than treating the present V1 proxy as a PQC verifier.
 Batch-signature and optimistic/naysayer work motivates the commitment trust
 trade-off in V2/V3 [29, 30]. x402 security and agent-payment studies [32-35, 39]
 address attacks, spending behavior, facilitator correctness, or authorization
@@ -168,12 +211,431 @@ Odlyzko's classic micropayment analysis [36] provides the broader adoption
 context, while Ethereum Research discussions [37, 38] motivate
 account-abstraction alternatives without being protocol standards.
 
-## 3. Cost model
+### 2.2 Quantitative comparison with related work
+
+Table 2 and Table 3 condense a 47-row metric-by-metric extraction
+(`paper/artifacts/related_work_quantitative.csv`) into a study-level view and a
+verifier-gas view. Every external number is copied verbatim from
+`paper/references_verified.md`, which records the original source table or
+section; a metric that the source does not report is written NR (not reported
+in the compared source) and is never estimated. A dash (—) marks a quantity
+that does not apply to that study's boundary.
+
+**Table 2.** Study-level comparison of measurement boundaries (NR = not reported in the compared source; — = not applicable).
+
+| Study | Measurement boundary | PQC verifier gas | x402 HTTP transport | Economics | Trust model |
+|---|---|---|---|---|---|
+| Sie [26] | IoT data authentication and Merkle-root anchoring | ML-DSA-44 1,192,929 / 8,128,360 gas; Falcon-512 4,818,843 / 1,547,336 gas; EIP-8355 precompile assumption 112,490 gas | NR | calldata and precompile sensitivity; no numeric fee-to-value value reported | NR |
+| Virani [27] | Modular Ethereum PQC signature verification architecture | ML-DSA-44 1.78–1.84M; Falcon-512 965–990k; SLH-DSA-128f 349–621k gas; precompile projection 18–40× | NR | not x402-specific | NR |
+| Kysil et al. [28] | poqeth on-chain verifier study | W-OTS+ 222,114; XMSS 4.36M; SPHINCS+ 11.6M gas | NR | not x402-specific | optimistic (naysayer) mode is cheapest but adds a trust assumption |
+| Mikhaiel and Ghadafi [40] | Cross-chain PQC and hybrid signature comparison (13 configurations) | NR (scheme-level timing only) | NR | ledger-growth projections | NR |
+| Wang et al. [39] | Facilitator-mediated x402 security (15 facilitators) | — (security study; no PQC verifier gas) | x402 protocol attacks; no byte-level PQC measurement | ecosystem and gas-abuse analysis | NR |
+| This study | x402 authorization and settlement (v1 envelope; v2 names documented, not measured) | measured end-to-end tx 26,993 / 3,935,714 / 8,384,643 / 31,319,143 gas (ECDSA / Falcon-512 / ML-DSA-44 / ML-DSA-65) | measured headers 577–9,917 B; 0/1,000 header vs 1,000/1,000 body at the 8,192-B limit; Nginx 1.27 sensitivity | measured commitment plus SVR / break-even; L1 and assumed-L2 sensitivity | contract-enforced checks plus bond assumption |
+
+**Table 3.** Reported on-chain post-quantum verifier gas and ECDSA baseline (external rows as reported by the cited study; "this study" rows are measured or explicitly labeled).
+
+| Study | Scheme / construction | Verifier gas | Basis | ECDSA baseline / ratio |
+|---|---|---|---|---|
+| Sie [26] | ML-DSA-44 | 1,192,929 (optimized branch) / 8,128,360 (main branch) | external, reported | NR |
+| Sie [26] | Falcon-512 | 4,818,843 (NIST-compliant) / 1,547,336 (EVM-friendly) | external, reported | NR |
+| Sie [26] | ML-DSA-44 record, EIP-8355 precompile | 112,490 | external, assumption | 8.7× ECDSA (as reported) |
+| Virani [27] | ML-DSA-44 | 1,780,000–1,840,000 | external, reported | 307× ECDSA; 3,000-gas precompile |
+| Virani [27] | Falcon-512 | 965,000–990,000 | external, reported | 165× ECDSA |
+| Virani [27] | SLH-DSA-128f | 349,000–621,000 | external, reported | 104× ECDSA |
+| Kysil et al. [28] | W-OTS+ | 222,114 | external, reported | NR |
+| Kysil et al. [28] | XMSS | 4.36M | external, reported | NR |
+| Kysil et al. [28] | SPHINCS+ | 11.6M | external, reported | NR |
+| Mikhaiel and Ghadafi [40] | 13 PQC/hybrid configurations | NR (scheme-level timing only) | — | NR |
+| This study | ECDSA-secp256k1 (V0 verify) | 26,993 (measured tx receipt) | measured | baseline |
+| This study | Falcon-512 (ZKNOX KAT verifier) | 3,896,364 (gasleft delta) / 3,935,714 (tx) | measured | 144.35× (KAT); 145.80× (tx) |
+| This study | ML-DSA-44 (ZKNOX KAT verifier) | 8,330,558 (gasleft delta) / 8,384,643 (tx; one-time setKey 4,927,663) | measured | 308.62× (KAT) |
+| This study | ML-DSA-65 (VeriPQ SHAKE verifier) | 31,050,059 (gasleft delta) / 31,319,143 (tx) | measured | 1,150.30× (KAT) |
+| This study | Hybrid ECDSA + ML-DSA-65 | 31,189,500 (modeled wire tx) | modeled | — |
+
+Ratios shown for this study are derived from the two measured values listed in
+the same row (the KAT ratios 308.62× and 1,150.30× are quoted in Section
+5.3.1; the transaction ratios are computed against the 26,993-gas ECDSA
+receipt); external ratios are as reported by the cited source.
+
+Reading note. The lowest absolute verifier number in the literature (Kysil et
+al. [28]: W-OTS+ 222,114 gas) comes from a different hash construction and a
+different trust model (naysayer), and none of the external studies measures
+the x402 round trip, the HTTP 402 byte boundary, or a fee-to-value ratio.
+Conversely, this study does not claim the lowest verifier gas: its V1-proxy
+rows are explicitly not a verifier, and its V4 precompile rows are assumptions.
+
+### 2.3 Three-layer failure and system actors
+
+The measured result of this paper is that replacing ECDSA-secp256k1 with a
+post-quantum signature breaks the x402 payment flow at three layers at once:
+the HTTP 402 header boundary (`measured`: ML-DSA-65 header 9,745 B > 8,192 B
+local limit; 0/1,000 header success), the EVM gas boundary (`measured`: direct
+verifier call 8,330,558 / 31,050,059 / 3,896,364 gas vs 26,993 gas
+`ecrecover`), and the settlement interface (ERC-3009
+`transferWithAuthorization` is an `ecrecover` interface [15]). The cheaper
+architectures (V2 leaf commitment, V3 Merkle batch) remove PQC verification
+from the on-chain hot path and therefore introduce a new trust surface: the
+parties that verify signatures off-chain and the commitment they post
+on-chain. A payment protocol that simply says "commit a root" without saying
+what happens when the committer lies, disappears, equivocates, withholds data,
+or faces a quantum adversary is incomplete. This section specifies that missing
+part: the actors (Table 4), the adversary (Table 5), the trust assumptions
+(Table 6), the protocol (Algorithms 1–2), the scenario analysis, and the
+attack–defence matrix (Table 7).
+
+The central design claim, restated formally in Section 2.9, is:
+
+> Under a public block gas limit of 30,000,000 gas and the EIP-7825 transaction
+> gas cap of 16,777,216 gas, an optimistic commitment architecture is only
+> *enforceable* for signature schemes whose on-chain verification fits in a
+> single bounded transaction. `measured`: Falcon-512 (3,935,714 gas) and
+> ML-DSA-44 (8,384,643 gas) fit; ML-DSA-65 as implemented by the vendored
+> VeriPQ verifier (31,319,143 gas) does not. The ML-DSA-65 challenge-gas
+> paradox therefore turns "just use ML-DSA-65 with optimistic commitments"
+> into a protocol-design problem: restrict the challengeable pool, or build an
+> interactive (bisection) verifier game, or split verification into a
+> multi-transaction state machine.
+
+**Table 4.** Actors, roles, and trust assumptions in the commitment-based x402 protocol.
+
+| Actor | Role | Holds | Trust assumption |
+|---|---|---|---|
+| Client Agent | Payer; answers the 402 challenge with an x402 payment authorization (v1 `X-PAYMENT`; v2 `PAYMENT-SIGNATURE` [31]) carrying a PQC signature over the authorization digest | Long-term PQC signing key; wallet funds | Honest-but-curious; a malicious client is an adversary (Table 5) |
+| Merchant (resource server) | Issues the 402 challenge, validates the payment proof, serves the resource, optionally records the inclusion receipt | Merchant identity key; claim of payment | Honest for liveness; may be greedy and accept an unfinalised payment (policy rule, not a cryptographic guarantee) |
+| Facilitator | Verifies PQC signatures off-chain, batches authorizations into epoch e, builds Merkle root R_e, submits `commitBatch(root, count, totalValue)` and collects the fee | Bond B; operational keys | Untrusted: must be unable to steal, double-spend, or finalise an invalid leaf without losing more than it gains |
+| Watcher / challenger | Permissionless party (another facilitator, a merchant, an agent, or a bounty hunter) that monitors committed roots and calls the dispute entry point within the challenge window χ | Challenge deposit | Incentivised by challenger reward plus slashed bond; needs at least one honest watcher (T-LIVENESS) |
+| L1 settlement contract | Holds `batches[e]`, challenge status, the nullifier/spent set, the bond ledger and the bounded verifier entry points; executes Algorithms 1–2 | Immutable code; no trusted owner over user funds | Keccak-256 collision resistance and correctness of the deployed verifier code |
+| Key registry (optional) | Maps `(client, schemeId, keyVersion)` to `pkHash` (or an SSTORE2 pointer such as the ZKNOX `setKey` upload) | — | Rotation governed by the client; not a trusted issuer of validity |
+
+An authorization A carries (scheme, from, to, token, value, validAfter,
+validBefore, nonce, publicKey, signature). M(A) is the canonical authorization
+digest (EIP-712-style typed data [16]; for an ERC-3009-style authorization the
+existing `transferWithAuthorization` typed data [15]). e is the epoch (batch
+index), χ the challenge window in blocks, σ and pk the PQC signature and public
+key, and H(·) Keccak-256. Merkle leaves and internal nodes are
+domain-separated with the prefix bytes `0x00` and `0x01`.
+
+### 2.4 Adversary model
+
+**Table 5.** Adversary classes, capabilities, and exclusions.
+
+| Class | Capability | Not capable of |
+|---|---|---|
+| A_net (network) | Drop, delay, reorder or duplicate HTTP messages; record (and later decrypt) TLS transcripts | Forging a PQC signature; breaking Keccak-256; breaking the PQC scheme at the stated NIST parameter set |
+| A_client (malicious payer) | Create arbitrary well-formed authorizations from its own key; replay its own authorizations; race two merchants with the same nonce; use an expired `validBefore` | Spending another client's funds without a valid signature |
+| A_fac (malicious facilitator) | Verify selectively; build arbitrary roots; equivocate (show a merchant a leaf not in the committed root, or vice versa); withhold leaf payloads; censor leaves; front-run epochs; submit a root containing an invalid signature | Escaping the bond/slashing ledger; altering a committed root after the challenge window |
+| A_grief (griefing) | Flood the merchant or facilitator with oversized headers or signature payloads; spam batches to push challenge verification cost onto watchers; submit malformed proofs | Draining funds beyond the deposit and bond rules |
+| A_q (quantum) | Store today's ECDSA-signed authorizations and TLS records and later, at a cryptographically relevant quantum computer (CRQC), forge ECDSA signatures or decrypt stored traffic (harvest-now-decrypt-later, HNDL) | Forging ML-DSA/Falcon/SLH-DSA signatures at the stated parameter sets |
+
+The signature-level security game is standard EUF-CMA for each scheme; this
+paper does not re-prove it. What it specifies is how the deployment preserves
+those guarantees across the off-chain/on-chain split.
+
+### 2.5 Trust assumptions
+
+**Table 6.** Explicit trust assumptions of the commitment-based protocol.
+
+| ID | Assumption | Consequence if violated |
+|---|---|---|
+| T-HASH | Keccak-256 is collision-resistant, and the PQ scheme's internal hash is secure | Merkle/leaf binding and domain separation collapse |
+| T-PQSIG | The `schemeId` verifier is EUF-CMA-secure at its NIST parameter set (FIPS 204 [1], Falcon specification [7]) | Forgery becomes possible at the cryptography layer, outside this protocol |
+| T-LIVENESS | At least one honest watcher is online and the L1 confirms a challenge within χ blocks | Invalid leaves can be finalised without dispute (safety reduces to T-BOND) |
+| T-BOND | Bond B ≥ max(extractable gain, challenge cost) + challenger reward | A rational facilitator can profit from equivocation; challenge griefing |
+| T-DA | Leaf preimages remain retrievable during an availability window χ_DA (by the committer or a data-availability layer); otherwise the availability challenge succeeds | A root whose leaves nobody can open is unchallengeable (Algorithm 2, step 7) |
+| T-TRANSPORT | HTTP/TLS retry and TCP reliability are outside scope; a payload whose header exceeds the deployment limit is carried by body transport (`measured`: 1,000/1,000 body success vs 0/1,000 header success for ML-DSA-65) | Payment stall, not double-spend |
+
+### 2.6 Protocol parameters and canonical encodings
+
+```
+LEAF_TYPEHASH   = keccak256("X402PQCLeaf(uint256 epoch,bytes32 nonce,address from,address to,address token,uint256 value,uint256 validAfter,uint256 validBefore,bytes32 schemeId,bytes32 pkHash,bytes32 msgDigest,bytes32 sigHash)")
+BATCH_TYPEHASH  = keccak256("X402PQCBatch(bytes32 domainSeparator,uint256 epoch,bytes32 root,uint256 count,uint256 totalValue)")
+DOMAIN_SEPARATOR = keccak256(abi.encode(BATCH_TYPEHASH, block.chainid, address(this), version))
+
+leaf_i = keccak256(0x00 || abi.encode(
+            LEAF_TYPEHASH, DOMAIN_SEPARATOR, epoch,
+            nonce_i, from_i, to_i, token_i, value_i,
+            validAfter_i, validBefore_i,
+            schemeId_i, pkHash_i, msgDigest_i, sigHash_i))
+
+node = keccak256(0x01 || left || right)          // ordered, position-aware pair hash
+```
+
+with `pkHash_i = H(pk_i)`, `msgDigest_i = M(A_i)` (the canonical authorization
+digest), and `sigHash_i = H(σ_i)`, which binds the exact PQC signature bytes to
+the leaf so that a challenge can reveal exactly one signature. The Merkle tree
+is binary and ordered: `node = keccak256(0x01 || left || right)`, padded to the
+next power of two by repeating the last leaf, identical to
+`contracts/src/BatchCommitment.sol`, whose measured cost is reported in
+Section 5.3. Root R_e = root(leaf_0 … leaf_{n-1}) with count n. Registry state:
+
+```
+struct Batch { address committer; bytes32 root; uint256 count; uint256 totalValue;
+               uint256 submittedAt; uint8 status; }   // status: 0 Open, 1 Final, 2 Rejected
+mapping(uint256 => Batch) batches;          // epoch -> batch
+mapping(bytes32 => bool) spent;             // nullifier -> spent
+mapping(address => uint256) bond;           // committer bond
+mapping(bytes32 => bool) allowedScheme;     // governance whitelist of schemeId
+```
+
+### 2.7 Algorithm 1 — Optimistic Commitment Batching
+
+```
+Algorithm 1  OptimisticCommit(committer F, epoch e, leaves L[0..n-1], root R_e, V_e)
+Input : committer F, epoch e (batches[e] empty), batch size n >= 1, canonical
+        leaves L[0..n-1], Merkle root R_e, total value V_e
+Output: batch record in state Open, event BatchCommitted
+
+ 1. require batches[e].root == 0                                 // one batch per epoch
+ 2. require e == lastEpoch + 1 or e <= lastEpoch + EPOCH_GRACE    // monotone epoch, grace period
+ 3. require 1 <= n <= MAX_LEAVES_PER_ROOT                        // gas-bound, e.g. n <= 1,000
+ 4. require R_e == MerkleRoot(L[0..n-1])                         // recomputed off-chain, bound in calldata
+ 5. require bond[F] >= B_min or msg.value >= B_min               // commit stake
+ 6. for each leaf i: leaf_i = LeafHash(epoch=e, fields of L[i])   // root binds all
+ 7. batches[e] = Batch(F, R_e, n, V_e, block.number, Open)
+ 8. emit BatchCommitted(e, F, R_e, n, V_e, block.number)
+
+function finalise(e):                                            // permissionless, after the challenge window
+ 9. require batches[e].status == Open
+10. require block.number > batches[e].submittedAt + chi
+11. require !availabilityFailure(e)                               // see Algorithm 2, step 7
+12. batches[e].status = Final; emit BatchFinalised(e, R_e)
+```
+
+**Gas anchoring (`measured`).** `commitBatchForScheme` costs 47,045 gas at
+N=10, 47,057 at N=50, and 47,033 at N=100 (p50 from `gas_table.csv`);
+`verifyAndRecordForScheme`, the on-demand inclusion check, costs 31,080 /
+33,700 / 34,950 gas at N=10 / 50 / 100. With the paper's V3 convention,
+`effective_gas = (g_verify + g_settle)/N`, this is 819.83 gas per payment at
+N=100 for ML-DSA-65. The commit transaction calldata is 132 B and the inclusion
+proof is 324 / 388 / 420 B at N=10 / 50 / 100, all far below any EIP-7623 floor
+regime (`floor_binds = false`; the floor is a few hundred gas). At N=500 and
+N=1000 the sensitivity artifact extrapolates linearly in Merkle depth (depth 9
+and 10 give a batch total of 84,555 and 85,841 gas for ML-DSA-65;
+`gas_basis_status = modeled_extrapolation_from_measured_N10_50_100`; Section
+5.4.1). Off-chain signature verification is performed by the facilitator before
+batching with a verified PQC implementation; its on-chain cost is what
+Algorithm 2 prices.
+
+**Security property (informal).** *Optimistic consistency*: if every leaf in a
+batch is valid and the batch is not challenged during χ, then finalising the
+batch does not violate double-spend (nullifier rule) and each leaf corresponds
+to exactly one client-authorised payment (the leaf binds `msgDigest_i` and
+`sigHash_i`). The argument relies on T-HASH, T-PQSIG, T-LIVENESS and T-BOND; it
+is an informal property statement, not a mechanised proof.
+
+### 2.8 Algorithm 2 — On-demand single-leaf PQC dispute
+
+```
+Algorithm 2  Challenge(e, i, P_i, sigma_i, pk_i, pi_i)
+Input : epoch e, leaf index i, leaf preimage P_i = (nonce, from, to, token, value,
+        validAfter, validBefore, schemeId, pkHash, msgDigest, sigHash),
+        signature sigma_i, public key pk_i, Merkle proof pi_i (depth d = ceil(log2 n))
+Output: batch rejected (fraud proven) and bond slashed, or challenge rejected
+
+ 1. require batches[e].status == Open
+ 2. require block.number <= batches[e].submittedAt + chi          // inside challenge window
+ 3. require MerkleVerify(batches[e].root, LeafHash(e, P_i), i, pi_i)
+        && H(pk_i) == P_i.pkHash && H(sigma_i) == P_i.sigHash     // inclusion binding
+ 4. require !spent[nullifier(P_i)]                                 // replay guard
+ 5. g = gasleft(); ok = Verify_{schemeId}(pk_i, P_i.msgDigest, sigma_i)
+    g_used = g - gasleft()                                         // bounded verifier call
+ 6. if ok == false:                                                // fraud proven
+        batches[e].status = Rejected
+        slash(batches[e].committer, B)                             // economic assumption T-BOND
+        reward(msg.sender, challenger_reward); emit FraudProven(e, i)
+    else: forfeit(msg.sender, challenge_deposit)                  // invalid challenge
+
+ 7. function challengeAvailability(e, i, P_i, pi_i):
+        if LeafHash(e, P_i) is in the root and the committer fails to answer with
+        (sigma_i, pk_i) within the availability window chi_DA:
+        reject batch; slash bond                                    // data-availability rule
+```
+
+The availability rule (step 7) closes the withholding attack: a committer that
+posts a root but hides the leaf preimages so that no watcher can build a
+challenge fails the availability challenge and loses the bond.
+
+### 2.9 The ML-DSA-65 challenge-gas paradox
+
+`measured` (local Anvil 1.10.1, Prague hard fork, block gas limit 100,000,000;
+Sections 5.3.2–5.3.3): the ML-DSA-65 verification transaction consumes
+31,319,143 gas, compared with 26,993 gas for ECDSA, 3,935,714 for Falcon-512
+and 8,384,643 for ML-DSA-44. It exceeds the EIP-7825 cap of 16,777,216 gas by
+1.87× and the 30,000,000-gas block limit by 1.04×, and fits only a
+36,000,000-gas block (87% of it). The block-limit probes confirm the boundary:
+a 30M-gas node refuses a gas limit above the block limit and runs out of gas at
+29,900,000; a 36M-gas node succeeds at 31,319,143; an Osaka node with the
+EIP-7825 cap enabled runs out of gas at 16,777,216 and refuses 16,777,217
+(Table 19).
+
+Consequence for Algorithm 2: on a 30M-gas block (or under EIP-7825 anywhere),
+a single-transaction fraud proof for an ML-DSA-65 leaf is impossible. An
+optimistic commitment over ML-DSA-65 leaves would therefore be *unrefutable
+on-chain*: the batch could be finalised with invalid signatures, turning an
+"optimistic" architecture into a trusted-facilitator architecture. This is the
+challenge-gas paradox, and it is a structural property of the measured verifier
+rather than an implementation detail: even the `gasleft` delta alone
+(31,050,059 gas) exceeds both limits.
+
+Three design options follow, and the protocol must choose one explicitly:
+
+1. **Challengeable-pool restriction (recommended default).** Only schemes
+   whose verification fits a bounded transaction are admitted to the
+   challengeable commitment pool: Falcon-512 (3,935,714-gas transaction; 23%
+   of the EIP-7825 cap) and ML-DSA-44 (8,384,643 gas; 50% of the cap).
+   ML-DSA-65 authorizations must either (i) settle through the direct V1-tx
+   path where a block gas limit of at least 32M applies and no EIP-7825 cap is
+   active, or (ii) be accompanied by a Falcon-512/ML-DSA-44 dispute-bond
+   signature over the same leaf, i.e. a challengeable inner scheme that proves
+   the commitment (the hybrid construction already measured in this paper:
+   wire calldata 5,732 B; modeled transaction 31,189,500 gas; Table 18). The
+   batch's `allowedScheme` whitelist enforces the rule by contract.
+2. **Interactive verification game (bisection).** Treat the verifier as a
+   deterministic computation with a hash-committed execution trace; challenger
+   and committer alternate single-step challenges in O(log T) rounds. The
+   total gas is comparable to one full verification (about 31M) but spread
+   over several transactions and blocks. This requires a step-decomposable
+   verifier that exposes its NTT and hash rounds as checked steps; the
+   vendored verifier does not, so this is stated as a design option (Section
+   8, item 12) rather than a measured result.
+3. **Split multi-transaction state-machine verification.** Store intermediate
+   verifier state on-chain between transactions (pre-processing, NTT and
+   expansion, polynomial checks), each step within the block gas limit. The
+   total gas is at least 31.3M plus state-write overhead, and the challenge
+   window spans multiple blocks; SSTORE costs make it economically comparable
+   to the interactive game.
+
+**Challenge-cost economics (`modeled`, stated assumptions).** At the base
+scenario (0.01 gwei, ETH $3,000) a 31.3M-gas ML-DSA-65 challenge costs about
+$0.94 (8.38M-gas ML-DSA-44 about $0.25; 3.94M-gas Falcon-512 about $0.12). At
+30 gwei and ETH $3,000 the same ML-DSA-65 challenge costs about $2,819
+(ML-DSA-44 about $755; Falcon-512 about $354), which exceeds the value of a
+typical N=100 batch (100 × $0.10 = $10). Bond sizing (B ≥ challenge cost +
+reward) must therefore be denominated against the worst-case challenge gas
+price, not the base scenario. At 30 gwei a 31M-gas challenge is already
+economically irrational for micro-payments even before the block-limit
+problem, which reinforces option 1. These dollar figures are scenario
+arithmetic, not a market observation.
+
+**Challenge transaction cost with EIP-7623.** For a challenge over a
+challengeable scheme (Falcon-512 or ML-DSA-44), the transaction carries the
+leaf preimage (about 200 B), a Merkle proof (at most 7 × 32 = 224 B at N=100),
+and signature plus public-key data. For ML-DSA-44 the measured verification
+transaction has 2,756 B of input, 10,172 tokens, an EIP-7623 floor of 101,720
+gas and 8,322,955 gas of execution: the floor does not bind (99.3% of the
+total is execution). A fraud proof therefore costs verifier gas, not the
+calldata floor, and no EIP-7623 change rescues the paradox.
+
+### 2.10 Scenario analysis
+
+(a) *Malicious facilitator.* Withholding or censorship: the facilitator accepts
+the client's payment but omits the leaf from R_e. The client or merchant can
+submit the leaf in the next epoch directly, because root submission is
+permissionless (Algorithm 1 allows any committer); if the facilitator has
+already taken the fee, the loss is bounded by the fee and the payment fails to
+settle. Equivocation: the merchant is shown "included" while the committed root
+omits the leaf; the merchant must check the inclusion proof against the
+on-chain `batches[e].root` and wait χ blocks of finality before irreversible
+delivery. Invalid leaf: a watcher opens the leaf and calls Algorithm 2; the
+verifier returns false, the batch is rejected and the bond slashed
+(`enforced_by_contract`, provided the scheme fits the gas bound; Section 2.9).
+Front-running or re-ordering nonces: the leaf binds `nonce` and `epoch`, and the
+`spent` nullifier set rejects a repeated `(token, from, nonce)`
+(`enforced_by_contract`).
+
+(b) *Facilitator offline.* Settlement does not require the facilitator to be
+live: `commitBatch` is permissionless, any account may submit the same
+canonical root during the epoch grace period, and after the grace period the
+client may submit a single-leaf commitment (V2 path, `measured` 46,097 gas). An
+offline facilitator therefore causes liquidity or latency, not loss of funds.
+
+(c) *Client replays an authorization.* Replay is blocked at three levels, each
+bound into the leaf preimage and therefore into R_e: the `DOMAIN_SEPARATOR =
+H(TYPEHASH ‖ chainId ‖ verifyingContract ‖ version)` prevents cross-chain and
+cross-contract replay; `epoch` and `nonce` prevent cross-epoch replay, with
+`spent[nullifier]` where `nullifier = H(DOMAIN_SEPARATOR ‖ token ‖ from ‖
+nonce)`; and `validAfter ≤ block.timestamp ≤ validBefore` bounds temporal
+replay, a short window also capping the HNDL exposure.
+
+(d) *Network drops or mutates payloads.* Integrity is end-to-end: the signature
+covers M(A), which covers amounts, nonce and domain. A dropped payload causes an
+HTTP retry or body-transport fallback (`measured`: ML-DSA-65 body 1,000/1,000
+success), not a silent failure; a mutated payload fails verification. The only
+real network threat is availability under a lossy link, which the transport
+studies [11-12] and the measured body path address; it is not a safety
+violation.
+
+(e) *Quantum adversary emerges (HNDL window).* Two horizons are separated. For
+the signature horizon, today's ECDSA-signed x402 authorizations are
+harvestable now and forgeable once a CRQC exists; if `validBefore` is
+long-lived or nonces are predictable, a post-quantum adversary can forge an
+ECDSA authorization inside its validity window. Mitigation: a short
+`validBefore` (a few minutes at most), `DOMAIN_SEPARATOR`/`chainId`/`epoch`
+binding, nullifier tracking, and migrating the signing key to a PQC scheme
+(pure ML-DSA/Falcon, or hybrid during the transition). For the confidentiality
+horizon, the signature layer does not solve the confidentiality of recorded
+payloads; that requires KEM-based re-wrapping (AES-256 body with ML-KEM key
+encapsulation, FIPS 203 [3]) and is explicitly `out_of_scope` here.
+
+### 2.11 Attack–defence matrix
+
+Table 7 maps twelve attack vectors to their defence and to the enforcement
+class that makes the defence credible. **`enforced_by_contract`** means a
+contract check makes the attack revert; **`economic_assumption`** means
+deterrence relies on bond, slashing or cost (a stated assumption);
+**`out_of_scope`** means the vector lies outside this protocol's guarantee and
+is explicitly excluded.
+
+**Table 7.** Attack–defence matrix for the commitment-based PQC x402 protocol.
+
+| # | Attack vector | Threat description | Defence | Enforcement class | Residual risk / limitation |
+|---|---|---|---|---|---|
+| 1 | Double-spend | Same authorization settled twice (same epoch or replay) | Leaf binds `nonce`; `nullifier = H(DOMAIN_SEPARATOR ‖ token ‖ from ‖ nonce)` in `spent`; optimistic finalisation rejects repeated nullifiers | `enforced_by_contract` | Nullifier storage for large N must be aggregated (e.g. per-batch nonce root) to keep V3 O(1); open measurement |
+| 2 | Replay | Cross-chain, cross-contract, cross-epoch or expired replay | `DOMAIN_SEPARATOR` (chainId, verifyingContract, version); `epoch`; `validAfter`/`validBefore`; `schemeId` and `pkHash` binding | `enforced_by_contract` | `validBefore` window still caps exposure to a quantum forger |
+| 3 | Facilitator equivocation | Merchant shown an inclusion receipt that the committed root omits (or vice versa) | Merchant verifies the inclusion proof against on-chain `batches[e].root`; dispute via Algorithm 2 within χ; bond slashing | `enforced_by_contract` (challenge) + `economic_assumption` (bond) | A merchant that serves before finality is outside the guarantee |
+| 4 | Data-availability withholding | Committer posts a root but hides leaf preimages so nobody can build a challenge | Availability challenge (`challengeAvailability`); failure to answer within χ_DA rejects the batch and slashes the bond; body transport or a DA layer as storage | `enforced_by_contract` (window) + `economic_assumption` (bond) | Needs at least one honest watcher (T-LIVENESS) and a DA layer not measured here |
+| 5 | Griefing / payload DoS | Oversized headers or signatures exhaust proxy and server resources; batch spam pushes challenge cost onto watchers | Header limit plus body fallback (`measured`: 0/1,000 header → 1,000/1,000 body); pre-validation before signature verification; `MAX_LEAVES_PER_ROOT`; minimum bond; per-epoch rate limit; challenge deposit | `economic_assumption` + `enforced_by_contract` (limits) | Challenge-gas griefing remains when challenge cost is much larger than the bond (Section 2.9) |
+| 6 | Invalid leaf / forged PQC signature | Facilitator commits a leaf whose signature does not verify (or a quantum forgery) | Algorithm 2 single-leaf challenge: on-chain `Verify_scheme` for Falcon-512 / ML-DSA-44 (fits the cap); ML-DSA-65 requires the restricted pool or bisection/split verification | `enforced_by_contract` (Falcon-512, ML-DSA-44); `out_of_scope` for single-transaction ML-DSA-65 challenge (gas paradox) | An ML-DSA-65 leaf cannot be refuted in one transaction at the 30M block limit or the EIP-7825 cap (measured) |
+| 7 | Key rotation / downgrade | Rollback to ECDSA (downgrade), stale key reuse, algorithm confusion | `allowedScheme` whitelist; `pkHash` and key version bound in the leaf; `DOMAIN_SEPARATOR` version field | `enforced_by_contract` (whitelist and binding) + governance `out_of_scope` | Policy governance of the whitelist is out of scope |
+| 8 | HNDL (harvest-now-decrypt-later) | Recorded ECDSA authorizations forged after a CRQC; recorded payloads decrypted later | Short `validBefore`; epoch and domain binding; migrate signing keys to PQC (hybrid during the transition); confidentiality needs ML-KEM re-wrapping | `economic_assumption` (short window) + `out_of_scope` (confidentiality, ML-KEM re-wrapping [3]) | The signature layer cannot provide confidentiality |
+| 9 | Challenge-cost griefing | A malicious challenger spams challenges when the deposit is below the verification gas | Challenge deposit equal to the expected verification gas (per scheme) plus a fee; an incorrect challenge forfeits the deposit | `economic_assumption` | At L1 congestion (30 gwei) challenge cost is about $354–$2,819 (modeled) |
+| 10 | Network payload drop | Packet loss or a proxy 400/431 drop removes the payment proof | Idempotent retry; body transport; client retry; fallback path | `out_of_scope` (transport reliability) | Latency only, no safety break; measured body/fallback success 1,000/1,000 |
+| 11 | Facilitator offline / censorship | Facilitator not available to include the payment | Permissionless `commitBatch` after the grace period; client single-leaf V2 fallback (46,097 gas, `measured`) | `enforced_by_contract` (permissionless path) + liveness assumption | Service delay |
+| 12 | Merchant accepts unfinalised | Merchant serves the resource on a non-finalised receipt and the batch is later rejected | Finality wait of χ blocks or inclusion-proof check against the on-chain root | `economic_assumption` | Application policy |
+
+### 2.12 Scope boundary with the companion repository
+
+The author maintains a companion repository,
+`leeyonsei78/open_x402_insurance_guard`, whose `MockUSDC` and
+`InsuranceSettlement` contracts are reused as the local testbed here. The two
+works answer different questions and are separate contributions. The companion
+asks whether a payment is legitimate under insurance business state (lapsed
+contract, duplicate claim, waiting period or exclusion, cumulative limit),
+through a deterministic business-state policy gate (measured block rate 0% →
+100%, false-positive rate 0%, gate p95 30 µs). This paper asks what breaks when
+the x402 authorization signature changes from ECDSA-secp256k1 to a post-quantum
+scheme, and what that costs. The adversary axes also differ: business-state
+abuse and prompt injection in the companion, versus signature-suite transition,
+off-chain verification trust, facilitator equivocation and griefing here. The
+business-state policy gate is not claimed in this paper; the shared testbed
+contracts are reused, not re-claimed.
+
+> The business-state policy gate that validates whether an insurer should pay
+> (lapsed-contract, duplicate-claim, waiting-period/exclusion and
+> cumulative-limit predicates) is a separate contribution described in the
+> companion repository `leeyonsei78/open_x402_insurance_guard` and is not
+> claimed here. This paper measures the orthogonal problem of replacing the
+> payment-authorization signature with post-quantum schemes in the same x402
+> testbed, together with the resulting wire, gas and fee-to-value boundaries.
+
+## 3. Cost model and transaction-gas accounting
+
+### 3.1 On-chain cost model
 
 The model uses the following definitions:
 
 ```text
-cost_onchain = effective_gas × p_gas × 10^-9 × P_ETH
+cost_onchain = effective_gas * p_gas * 10^-9 * P_ETH
 SVR          = cost_onchain / payment_value
 V*           = cost_onchain / phi
 ```
@@ -188,11 +650,53 @@ amortization models and are marked `extrapolated=true`; they are not measured
 batched ECDSA transactions. V1 and V2 use their measured `N=1` rows. V3 uses
 the measured batch rows at `N=10`, `N=50`, and `N=100`.
 
+### 3.2 EIP-7623 calldata floor and EIP-7825 transaction-gas cap
+
+From the Prague/Pectra upgrade onward (EIP-7623 [19]), for a transaction with
+z zero bytes and nz non-zero bytes in calldata:
+
+```text
+tokens      = z + 4*nz
+legacy_cost = 4*tokens = 4*z + 16*nz            (STANDARD_TOKEN_COST = 4)
+floor_cost  = 10*tokens                         (TOTAL_COST_FLOOR_PER_TOKEN = 10)
+tx.gasUsed  = 21,000 + max(legacy_cost + execution_gas, floor_cost)
+```
+
+The formula was re-applied to every measured transaction in the present study and
+matches the Anvil receipt exactly (`formula_matches_receipt = true` for all
+five measured rows; Section 5.3.2). For all direct-verification transactions
+`floor_binds = false`, because execution gas exceeds 6·tokens by orders of
+magnitude (ML-DSA-65: a floor of 331,300 gas against 31,165,623 gas of
+execution). EIP-7623 therefore does not rescue the direct path; it governs
+only the small commitment transactions. EIP-7825 [20] caps a single
+transaction at 16,777,216 gas (2^24), and the 30,000,000 / 36,000,000 gas
+block limits are the block-level constraint; all three were probed with the
+measured ML-DSA-65 transaction (Section 5.3.3).
+
+### 3.3 Evidence labels and sensitivity scenarios
+
+Throughout this paper, `measured` denotes a value executed on this machine and
+copied verbatim from a committed artifact in `paper/artifacts/`; `modeled`
+denotes a value derived from a stated formula or constant; and `assumption`
+denotes an input parameter chosen for a scenario and never presented as an
+observation. The L1 scenarios convert batch gas to US dollars at 0.001, 0.01
+and 0.1 gwei with ETH at $3,000 (the same low/base/high scenarios as
+`economics.csv`). The L2 scenarios (Base, Optimism, Arbitrum) are explicit
+linear models that combine an assumed L2 execution gas price (0.001 gwei for
+Base and Optimism, 0.01 gwei for Arbitrum) with an assumed L1 data fee
+(`4 * tokens_total * 0.01 gwei * data-fee scalar 1.0`, at an assumed ETH price
+of $3,000). No L2 value is measured from a live chain; blob data availability
+and compression are not modelled; and every scenario input is recorded in an
+`_assumed` column of `l1_l2_eip7623_sensitivity.csv`.
+
+
 ## 4. Experimental method
 
 ### 4.1 Implementations and artifacts
 
-The numerical evidence is restricted to committed artifacts:
+The numerical evidence comes only from committed artifacts (Table 8).
+
+**Table 8.** Artifact map: committed evidence artifacts and their generating paths.
 
 | Evidence | Artifact | Generating path |
 |---|---|---|
@@ -213,6 +717,10 @@ The numerical evidence is restricted to committed artifacts:
 | Latency summary | `paper/artifacts/latency.csv` | `simulator/runner.py` |
 | Hypothesis audit | `paper/artifacts/hypotheses.json` | `simulator/runner.py` |
 | V4 sensitivity | `paper/artifacts/v4_assumptions.json` | `simulator/runner.py` |
+| End-to-end tx gas decomposition | `paper/artifacts/pqc_gas_tx_decompose.csv` | `benchmarks/pqc_gas_tx_decompose.py` |
+| Tx decomposition metadata, probes, assumptions | `paper/artifacts/pqc_gas_tx_decompose.json` | `benchmarks/pqc_gas_tx_decompose.py` |
+| L1 and assumed-L2 sensitivity | `paper/artifacts/l1_l2_eip7623_sensitivity.csv` | `benchmarks/pqc_gas_tx_decompose.py` |
+| Quantitative related-work comparison | `paper/artifacts/related_work_quantitative.csv` | `paper/scripts/related_work_quantitative.py` |
 
 The M1 and M2 latency artifacts contain 1,000 observations per reported
 combination. The M1 benchmark uses the required warm-up protocol before
@@ -241,7 +749,9 @@ timings.
 
 The size experiment used a fixed-shape x402 JSON envelope and recorded the
 base64-encoded header line and hypothetical bytes-based calldata. The measured
-rows are:
+rows are summarised in Table 9.
+
+**Table 9.** Measured wire footprint per signature scheme (v1 `X-PAYMENT` envelope).
 
 | Scheme | Backend | Signature B | Public key B | Header B | Calldata B | Header exceeds 8,192 B |
 |---|---:|---:|---:|---:|---:|---:|
@@ -258,9 +768,11 @@ also recorded as mean `655.036` B, p50 `655` B, p95 `659` B, and maximum
 
 ### 4.3 HTTP 402 experiment
 
-Each HTTP combination used 1,000 requests. The table below reports the
+Each HTTP combination used 1,000 requests. Table 10 reports the
 transport-level p50 and p95; the full artifact additionally records means,
 standard deviations, Wilson intervals, byte counts, and fallback counts.
+
+**Table 10.** In-process HTTP 402 transport results (1,000 requests per row).
 
 | Scheme | Transport | Backend | Success count / N | HER count / N | p50 µs | p95 µs |
 |---|---|---|---:|---:|---:|---:|
@@ -296,7 +808,9 @@ server with an 8,192-byte parser limit. `T1` is the unauthenticated request
 that returns 402; `T2` is the paid request, including the failed header
 attempt and body retry for `header-fallback`. Each row contains 1,000 samples,
 and the live runner also records the actual 431 count separately from the
-final fallback status.
+final fallback status (Table 11).
+
+**Table 11.** Live-server replication of the HTTP 402 experiment.
 
 | Server | Scheme | Transport | T1 p50/p95 µs | T2 success | Header 431 | T2 p50/p95 µs |
 |---|---|---|---:|---:|---:|---:|
@@ -363,9 +877,11 @@ five additional repetition CSVs listed in the artifact map below.
 
 ### 4.4 Latency
 
-The M1 microbenchmark results are reproduced below. Each row has 1,000
+The M1 microbenchmark results are reproduced in Table 12. Each row has 1,000
 observations; values are copied without rounding from
 `paper/artifacts/microbench.csv`.
+
+**Table 12.** M1 microbenchmark latency per scheme and operation (1,000 observations per row).
 
 | Scheme | Backend | Operation | Mean µs | SD µs | p50 µs | p95 µs |
 |---|---|---|---:|---:|---:|---:|
@@ -405,7 +921,9 @@ backend mismatch discussed in Section 4.4.
 As a backend-control check, a single Linux C executable measured OpenSSL
 secp256k1 ECDSA and liboqs 0.14.0 ML-DSA/Falcon through C APIs in the same
 Docker process. These rows are copied from the separate artifact and are not
-combined with the Python timings above.
+combined with the Python timings above (Table 13).
+
+**Table 13.** Matched C-native benchmark (OpenSSL and liboqs C API, 1,000 observations per row).
 
 | Scheme | C implementation | Operation | Mean µs | SD µs | p50 µs | p95 µs | Verify OK |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -427,6 +945,38 @@ combined with the Python timings above.
 `94b421ebb82405c843dba4e9aa521a56ee5a333d`. Falcon signatures are variable
 length; the artifact records the observed serialized length rather than
 turning it into a fixed parameter.
+
+### 4.5 Transaction-level gas decomposition and block-limit probes
+
+`benchmarks/pqc_gas_tx_decompose.py` measures the complete verifier transaction
+rather than the inlined `gasleft` delta. With Foundry 1.10.1 available, the
+script starts a local `anvil --hardfork prague` node (chain id 31337, block gas
+limit 100,000,000), deploys `TxGasHarness.sol` together with the vendored ZKNOX
+ML-DSA-44, ZKNOX Falcon-512 and VeriPQ ML-DSA-65 verifiers and an
+`ECDSAVerifier`, signs one transaction per scheme with an Anvil development key
+(never a real key) and reads the receipt. Execution gas is implied as
+`receipt.gasUsed - 21,000 - 4 * tokens`, the EIP-7623 formula is re-applied as
+a consistency check (`formula_matches_receipt`), and the zero and non-zero byte
+counts of the submitted input are recorded. ML-DSA-44 is verified through the
+ZKNOX 4-argument overload, whose public key is an SSTORE2 pointer registered by
+a separate one-time `setKey` transaction (recorded as its own row); Falcon-512
+uses the measured 4-argument overload; and ML-DSA-65 carries the committed KAT
+vector-0 message (2,793 B) and context (183 B). The script also writes modeled
+wire-calldata rows for all five schemes from `size_table.csv` (zero-byte count
+= uniform expectation `round(bytes/256)`; execution gas = the committed KAT
+`gasleft` delta; the hybrid is modeled as the sum of the measured ecrecover
+and ML-DSA-65 components, because no hybrid Solidity verifier exists in the
+repository).
+
+Three block-limit probes use fresh nodes: a 30,000,000-gas Prague node, a
+36,000,000-gas Prague node, and an Osaka node with `--enable-tx-gas-limit`
+(EIP-7825, cap 16,777,216 gas). Each probe submits the same ML-DSA-65
+verification transaction and records whether the node refuses it, it runs out
+of gas, or it succeeds. The sensitivity artifact is produced by the same
+script: L1 scenarios price measured or modeled batch gas at the three scenario
+gas prices; L2 scenarios add the assumed linear data fee described in Section
+3.3. All inputs (gas prices, ETH price, data-fee scalar, zero-byte expectation,
+extrapolation labels) are recorded in `pqc_gas_tx_decompose.json`.
 
 ## 5. Results
 
@@ -461,10 +1011,12 @@ the latency comparison is not identified because the backends differ.
 
 ### 5.3 Gas boundary: V0, proxy V1, V2, and V3
 
-The following table reports p50 gas and the p05–p95 interval from
+Table 14 reports p50 gas and the p05–p95 interval from
 `gas_table.csv`. For V1, both columns refer to the transaction recorded by the
 proxy-workload experiment; they must not be read as actual PQC verification and
 token-settlement gas.
+
+**Table 14.** Gas boundary for the V0–V3 architectures (`gas_table.csv`; p50 [p05, p95]).
 
 | Variant | Scheme | N | `G_verify` p50 [p05,p95] | `G_settle` p50 [p05,p95] | Calldata B | Mode |
 |---|---|---:|---:|---:|---:|---|
@@ -514,7 +1066,10 @@ public key and signature, and any external-call and memory-expansion overhead;
 it is therefore a lower bound on an on-chain verification transaction rather
 than a deployable transaction cost. The implementations are experimental and
 unaudited; the rows are therefore evidence about these concrete Solidity
-implementations, not a universal gas constant for ML-DSA or Falcon.
+implementations, not a universal gas constant for ML-DSA or Falcon
+(Table 15).
+
+**Table 15.** Direct KAT verifier gas (gasleft delta inside the inlined verifier call).
 
 | Scheme | Parameter set | Gas used | Verification mode | Valid KAT |
 |---|---|---:|---|---:|
@@ -555,7 +1110,9 @@ To test whether the direct result was an artifact of one KAT input, the three
 valid ML-DSA-65 vectors used by the KAT suite (indices 0, 4, and 6) were
 measured individually. Each measurement uses the same
 `gasleft_delta_inside_verify_call` boundary and the same Solidity compiler
-configuration as the direct-gas table. The results are:
+configuration as the direct-gas table. The results are reported in Table 16.
+
+**Table 16.** ML-DSA-65 valid-vector gas robustness (three valid KAT vectors).
 
 | Vector index | Gas used |
 |---:|---:|
@@ -580,20 +1137,81 @@ EIP-7825 [20], even before calldata and transaction overhead are included;
 under that rule this direct path could not be submitted as a single mainnet
 transaction.
 
-### 5.3.2 Comparison with Sie (2026) and other PQC gas studies
+### 5.3.2 Transaction-level gas decomposition under EIP-7623
+
+Table 17 reports the five measured end-to-end transactions. Every receipt is
+reproduced exactly by the EIP-7623 formula (`formula_matches_receipt = true`),
+and the floor never binds: execution dominates every verifier transaction
+(99.3% of the total for ML-DSA-44, 99.5% for ML-DSA-65). The measured receipts
+agree with the inlined KAT `gasleft` measurements of Section 5.3.1 within
+wrapper and calldata-to-memory overhead: ML-DSA-44 8,384,643 - (21,000 +
+calldata) = 8,322,955 against a KAT gasleft delta of 8,330,558; ML-DSA-65
+31,165,623 against 31,050,059 (about 115k difference from the wrapper and
+copies of the 2,793-B message and 183-B context); Falcon-512 3,882,194 against
+3,896,364.
+
+**Table 17.** Measured end-to-end verifier transactions on local Anvil 1.10.1 (`--hardfork prague`, block gas limit 100,000,000, solc 0.8.24, optimizer 200); `measured` (`evidence_source = local_anvil_receipt`).
+
+| Scheme | Transaction | Input B (zero/non-zero) | Tokens | EIP-7623 floor gas | Execution gas | Receipt gasUsed | Formula matches |
+|---|---|---|---:|---:|---:|---:|---|
+| ECDSA-secp256k1 | verify (`ecrecover`) | 164 (43 / 121) | 527 | 5,270 | 3,885 | 26,993 | true |
+| ML-DSA-44 | verify (ZKNOX 4-arg, SSTORE2 pk pointer) | 2,756 (284 / 2,472) | 10,172 | 101,720 | 8,322,955 | 8,384,643 | true |
+| ML-DSA-44 | one-time `setKey` (22,400-B expanded pk upload) | 22,468 (7,030 / 15,438) | 68,782 | 687,820 | 4,631,535 | 4,927,663 | true |
+| ML-DSA-65 | verify (VeriPQ, KAT vector 0) | 8,548 (354 / 8,194) | 33,130 | 331,300 | 31,165,623 | 31,319,143 | true |
+| Falcon-512 | verify (ZKNOX 4-arg) | 2,436 (538 / 1,898) | 8,130 | 81,300 | 3,882,194 | 3,935,714 | true |
+
+Table 18 gives the modeled wire-calldata rows for payment-shaped calldata
+(calldata bytes from `size_table.csv`; zero bytes = uniform expectation). The
+ML-DSA-65 wire row (31,160,459 gas) and the hybrid (31,189,500 gas) inherit
+the block-limit and EIP-7825 flags of Table 19; the measured ML-DSA-65
+transaction is larger than its wire row because it carries the 2,793-B KAT
+message and 183-B context.
+
+**Table 18.** Modeled wire-calldata verification transactions under EIP-7623 (`modeled`; execution gas from the KAT gasleft delta, hybrid = measured ecrecover + VeriPQ ML-DSA-65).
+
+| Scheme | Calldata B | Execution gas (source) | Modeled tx gas (EIP-7623) | Exceeds EIP-7825 cap | Exceeds 30M block | Exceeds 36M block |
+|---|---:|---|---:|---|---|---|
+| ECDSA-secp256k1 | 292 | 26,993 (V0 verify, measured) | 52,653 | false | false | false |
+| ML-DSA-44 | 4,068 | 8,330,558 (KAT, measured) | 8,416,454 | false | false | false |
+| ML-DSA-65 | 5,604 | 31,050,059 (KAT, measured) | 31,160,459 | true | true | false |
+| Falcon-512 | 1,924 | 3,896,364 (KAT, measured) | 3,948,052 | false | false | false |
+| Hybrid | 5,732 | 31,077,052 (modeled sum) | 31,189,500 | true | true | false |
+
+### 5.3.3 Block-limit and EIP-7825 transaction-cap probes
+
+To test whether the measured ML-DSA-65 transaction could be submitted under
+real block and transaction limits, three fresh nodes were probed with the same
+transaction (Table 19). Relative to the 16,777,216-gas EIP-7825 cap, the
+measured transactions use 0.2% (ECDSA), 23% (Falcon-512), 50% (ML-DSA-44) and
+187% (ML-DSA-65); relative to a 30M-gas block they use 0.1%, 13%, 28% and 104%,
+and relative to a 36M-gas block 0.1%, 11%, 23% and 87%. ML-DSA-44 and
+Falcon-512 fit both the cap and the 30M block; ML-DSA-65 fits neither and
+needs a block of at least about 32M without an EIP-7825 cap.
+
+**Table 19.** Block-limit and EIP-7825 transaction-cap probes of the measured ML-DSA-65 verification transaction.
+
+| Probe node | Block gas limit | Hardfork / rule | Gas requested | Outcome | Receipt gasUsed |
+|---|---:|---|---:|---|---:|
+| Prague node, 30M block | 30,000,000 | Prague | 29,900,000 | out of gas (status 0) | 29,900,000 |
+| Prague node, 36M block | 36,000,000 | Prague | 35,900,000 | success | 31,319,143 |
+| Osaka node, EIP-7825 enabled | 100,000,000 | Osaka; tx gas cap 16,777,216 | 16,777,216 | out of gas (status 0) | 16,777,216 |
+
+In each probe a transaction whose gas limit exceeds the block limit is refused
+by the node (`intrinsic gas too high -- tx.gas_limit > env.block.gas_limit`);
+an EIP-7825 request for 16,777,217 gas is likewise refused (`tx.gas_limit >
+resolved tx gas limit cap`). The boundary is a property of the EVM rules, not
+of the node software: on any chain that enforces the 30M block limit or the
+EIP-7825 cap, the measured ML-DSA-65 verifier cannot execute as one
+transaction. Section 2.9 develops the protocol consequence.
+
+### 5.3.4 Comparison with Sie (2026) and other PQC gas studies
 
 Sie [26] is the closest external comparison, but it measures a different
 application boundary: IoT data authentication and Merkle-root anchoring rather
-than x402 authorization and settlement. Sie reports the following published
-or reproduced verifier rows:
-
-| External study and mode | Scheme | Reported gas | Status in this paper |
-|---|---|---:|---|
-| Sie, optimized branch, KAT | ML-DSA-44 | 1,192,929 | External result, not this repository |
-| Sie, main branch | ML-DSA-44 | 8,128,360 | External result, not this repository |
-| Sie, NIST-compliant Solidity | Falcon-512 | 4,818,843 | External result, not this repository |
-| Sie, EVM-friendly variant | Falcon-512 | 1,547,336 | External result, not this repository |
-| Sie, EIP-8355 precompile assumption | ML-DSA-44 record | 112,490 | Counterfactual external result |
+than x402 authorization and settlement. The Sie rows appear in Table 3: ML-DSA-44 1,192,929 gas (optimized branch, KAT) and 8,128,360 gas (main
+branch); Falcon-512 4,818,843 gas (NIST-compliant Solidity) and 1,547,336
+gas (EVM-friendly variant); and an EIP-8355 precompile assumption of 112,490
+gas (8.7× ECDSA).
 
 The present V1 values (69,954--92,589 gas, depending on scheme) are
 `proxy_workload` values and are therefore not evidence that PQC verification
@@ -608,7 +1226,10 @@ unqualified “PQC gas” number.
 ### 5.4 Economics and break-even
 
 The principal economics scenario is the base row at `p_gas=0.01` gwei and
-`P_ETH=$3,000`. For a `$0.10` payment, the measured and modeled rows are:
+`P_ETH=$3,000`. For a `$0.10` payment, the measured and modeled rows are
+given in Table 20.
+
+**Table 20.** Base economics scenario (`p_gas` = 0.01 gwei, `P_ETH` = $3,000, $0.10 payment).
 
 | Variant | Scheme | N | Cost USD | SVR | SVR % | `V*` at phi=0.01 USD | Extrapolated |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -626,7 +1247,9 @@ interpreted as actual PQC gas.
 
 The separately labelled direct-verifier arm uses the measured KAT verifier plus
 the measured V0 non-verifier settlement tail. At the same base parameters and
-`$0.10` payment, its rows are:
+`$0.10` payment, its rows are given in Table 21.
+
+**Table 21.** Modeled direct-verifier economics arm (V1-direct: measured KAT verifier plus measured settlement tail).
 
 | Variant | Scheme | Effective gas | Cost USD | SVR | `V*` at phi=0.01 USD | Status |
 |---|---|---:|---:|---:|---:|---|
@@ -640,7 +1263,9 @@ cost, SVR, and break-even columns alongside the winner-only measured-path
 columns.
 
 The break-even artifact reports the first available measured or explicitly
-modelled path whose SVR is at most `phi=0.01`:
+modelled path whose SVR is at most `phi=0.01` (Table 22).
+
+**Table 22.** Break-even batch size N by payment value (phi = 0.01, base scenario).
 
 | Scheme | `$0.01`: N / path | `$0.10`: N / path | `$1`: N / path | `$10`: N / path |
 |---|---|---|---|---|
@@ -674,10 +1299,65 @@ across payment values (`$0.01`, `$0.1`, `$1`, `$10`) for `N=1`, `N=10`,
 it. Generated by `simulator/runner.py` from
 `paper/artifacts/fig_fee_to_value.svg`.
 
+### 5.4.1 L1 gas-price and assumed-L2 sensitivity
+
+Table 23 varies the fee environment for the measured V3 commitment batch at
+N=100 for ML-DSA-65 (819.83 gas per payment) and Table 24 for the measured
+V1-tx direct-verification transaction (31,319,143 gas). On Ethereum L1 at the
+base gas price (0.01 gwei, ETH $3,000) the V3 batch reaches SVR 0.246% at a
+$0.01 payment and 0.0246% at $0.10. At the low price (0.001 gwei) these fall
+by a factor of ten to 0.0246% and 0.00246%; at the high price (0.1 gwei) they
+rise to 2.46% and 0.246% (the $0.01 row then misses the 1% target). The
+assumed L2 scenarios shift the cost from execution gas toward an L1 data fee:
+Base and Optimism (assumed L2 gas price 0.001 gwei, L1 data fee 0.01 gwei,
+scalar 1.0) give SVR 0.051% at $0.01 and 0.0051% at $0.10; Arbitrum (assumed
+0.01 gwei L2 gas price) gives 0.272% and 0.0272%. None of these L2 figures is
+a measurement; they are scenario arithmetic on explicitly `_assumed` inputs
+(Section 3.3).
+
+**Table 23.** Fee-to-value ratio (SVR) of the V3 commitment batch at N = 100 (ML-DSA-65, 819.83 gas per payment) across L1 gas-price scenarios and assumed L2 environments.
+
+| Environment | Assumed gas-price inputs | Total cost at $0.01 (USD) | SVR at $0.01 | SVR at $0.10 | SVR at $1.00 |
+|---|---|---:|---:|---:|---:|
+| Ethereum L1, low (measured gas) | L1 0.001 gwei; ETH $3,000 | 0.000245949 | 0.00024595 (0.0246%) | 0.00002459 | 0.00000246 |
+| Ethereum L1, base (measured gas) | L1 0.01 gwei; ETH $3,000 | 0.00245949 | 0.00245949 (0.246%) | 0.00024595 | 0.00002459 |
+| Ethereum L1, high (measured gas) | L1 0.1 gwei; ETH $3,000 | 0.0245949 | 0.0245949 (2.459%) | 0.00245949 | 0.00024595 |
+| Base (assumed) | L2 0.001 gwei; L1 data 0.01 gwei, scalar 1.0 | 0.000510189 | 0.00051019 (0.051%) | 0.00005102 | 0.00000510 |
+| Optimism (assumed) | L2 0.001 gwei; L1 data 0.01 gwei, scalar 1.0 | 0.000510189 | 0.00051019 (0.051%) | 0.00005102 | 0.00000510 |
+| Arbitrum (assumed) | L2 0.01 gwei; L1 data 0.01 gwei, scalar 1.0 | 0.00272373 | 0.00272373 (0.272%) | 0.00027237 | 0.00002724 |
+
+Batch gas rises only slowly with N: the effective gas per payment at $0.01 is
+7,812.5 at N=10 (measured), 1,615.14 at N=50 (measured), 819.83 at N=100
+(measured), 169.11 at N=500 and 85.841 at N=1000 (both
+`modeled_extrapolation_from_measured_N10_50_100`; batch totals 78,125 / 80,757
+/ 81,983 / 84,555 / 85,841 gas), so the SVR at $0.01 falls from 2.34% (N=10)
+to 0.246% (N=100) and 0.026% (N=1000) at the base L1 price.
+
+Direct verification is not rescued by an L2 (Table 24). At the assumed Base
+parameters the ML-DSA-65 V1-tx transaction still has SVR 0.979 at a $0.10
+payment (fee $0.0979), against 9.40 on L1 base; ML-DSA-44 gives 2.52 on L1
+base and 0.264 on Base; Falcon-512 gives 1.18 on L1 base and 0.128 on Base.
+Batching therefore remains necessary at micro-payment values in every scenario
+tested.
+
+**Table 24.** Fee-to-value ratio (SVR) of direct verification (V1-tx, measured transaction gas) at a $0.10 payment across L1 scenarios and assumed L2 environments.
+
+| Scheme | Effective gas | L1 low (0.001 gwei) | L1 base (0.01 gwei) | L1 high (0.1 gwei) | Base (assumed) | Optimism (assumed) | Arbitrum (assumed) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ML-DSA-44 | 8,384,643 | 0.252 | 2.515 | 25.154 | 0.264 | 0.264 | 2.528 |
+| ML-DSA-65 | 31,319,143 | 0.940 | 9.396 | 93.957 | 0.979 | 0.979 | 9.435 |
+| Falcon-512 | 3,935,714 | 0.118 | 1.181 | 11.807 | 0.128 | 0.128 | 1.190 |
+
+L2 columns are `_assumed` linear scenarios (L2 execution gas price 0.001 gwei
+for Base and Optimism, 0.01 gwei for Arbitrum; L1 data fee 0.01 gwei, scalar
+1.0; ETH $3,000); they are not measurements.
+
 ### 5.5 V4 is a counterfactual sensitivity analysis
 
 The V4 artifact is explicitly labelled `assumption_not_measurement`. At the
-base model parameters and `phi=0.01`, its `$0.01` rows are:
+base model parameters and `phi=0.01`, its `$0.01` rows are listed in Table 25.
+
+**Table 25.** V4 counterfactual precompile sensitivity (`assumption_not_measurement`).
 
 | Assumed precompile gas | Cost USD | SVR | Break-even USD |
 |---:|---:|---:|---:|
@@ -693,7 +1373,9 @@ measured, and none of these rows is evidence that an EVM precompile exists.
 ## 6. Hypothesis audit
 
 The hypothesis decisions are copied from
-`paper/artifacts/hypotheses.json`:
+`paper/artifacts/hypotheses.json` (Table 26):
+
+**Table 26.** Hypothesis audit decisions and evidence.
 
 | ID | Artifact verdict | Evidence | Interpretation |
 |---|---|---|---|
@@ -746,7 +1428,31 @@ verification cost for facilitator trust, operational integrity, and the need
 for an inclusion or dispute story. The appropriate choice depends on whether
 the application values self-contained verification or low on-chain cost.
 
-### 7.3 Practical migration sequence
+### 7.3 Enforceable commitment design under the block gas limit and the EIP-7825 cap
+
+The measured transaction receipts change the status of the commitment
+architecture from an optimisation to a conditional design. V2 and V3 are
+cheaper than direct verification only because verification moves off-chain;
+the on-chain fraud proof that keeps the facilitator honest is itself a PQC
+verification transaction. For Falcon-512 (3,935,714 gas) and ML-DSA-44
+(8,384,643 gas) that proof fits a single transaction under both the
+16,777,216-gas EIP-7825 cap and the 30M block limit, so the contract can
+enforce the batch (Table 7, row 6). For ML-DSA-65 (31,319,143 gas) it does
+not: the challenge transaction runs out of gas at both limits (Table 19), and
+the batch is unrefutable in one transaction. Option 1 of Section 2.9, a
+challengeable-pool whitelist for Falcon-512 and ML-DSA-44 (optionally with a
+hybrid dispute-bond signature for ML-DSA-65 leaves), is the only remedy
+backed by measured gas today; bisection and split state-machine verification
+are specified but not implemented (Section 8, item 12).
+
+This result is also a caution for performance evaluation of post-quantum
+settlement in general. A gas figure measured as an inlined `gasleft` delta
+(31,050,059 for ML-DSA-65) understated even the execution component of the
+full transaction (31,165,623), and only a receipt-level decomposition with the
+EIP-7623 rule shows how close the transaction comes to the block and
+transaction caps. Block-level gas budgets, not average gas prices, decide
+whether a cryptographic mechanism is enforceable at all.
+
 
 The measured evidence suggests a staged migration:
 
@@ -756,10 +1462,14 @@ The measured evidence suggests a staged migration:
    or the v2 names in the current HTTP transport [31];
 3. use a verified off-chain PQC implementation and commit only an auditable
    leaf or root on-chain;
-4. treat a precompile as a future sensitivity case, not as an available
+4. admit only schemes that fit a bounded challenge transaction to the
+   challengeable pool (Falcon-512, ML-DSA-44), and require a hybrid
+   dispute-bond signature for leaves whose own verifier exceeds the block or
+   transaction gas limit (ML-DSA-65);
+5. treat a precompile as a future sensitivity case, not as an available
    implementation; the candidate EIPs [22-25] are drafts, not activated
    protocol facilities;
-5. repeat the gas experiment when a verified on-chain PQC implementation
+6. repeat the gas experiment when a verified on-chain PQC implementation
    becomes available.
 
 The sequence is an engineering interpretation of the measured boundaries. It
@@ -799,6 +1509,26 @@ does not claim that the local facilitator is production-ready.
     verification gas is not a fixed constant; the three valid ML-DSA-65
     vectors already span 28,537,768–31,050,059 gas, and other inputs could
     cost more before rejection.
+11. **Single-transaction dispute unavailable for ML-DSA-65:** the measured
+    ML-DSA-65 verification transaction (31,319,143 gas) exceeds the 30M block
+    limit and the 16,777,216-gas EIP-7825 cap, so a single-transaction fraud
+    proof is impossible for an ML-DSA-65 leaf. The challengeable-pool
+    restriction relies on this measurement; bisection verification and split
+    state-machine verification are design options, not measured results.
+12. **Protocol not deployed:** Algorithms 1–2 are a specification, not a
+    deployed contract audit. The measured on-chain costs cover commitment,
+    inclusion and the verifier transactions; no live dispute instance was
+    executed, and the data-availability rule (Algorithm 2, step 7) is not
+    measured.
+13. **Scope of the measured ML-DSA-65 transaction:** the measured transaction
+    carries the committed KAT vector-0 message (2,793 B) and context (183 B),
+    so its calldata (8,548 B) is larger than a payment-shaped 32-byte-digest
+    envelope; the modeled wire row (Table 18, 31,160,459 gas) bounds that
+    case and remains above both the cap and the 30M block limit.
+14. **L2 rows are assumed scenarios:** every L2 dollar figure combines
+    measured or modeled gas with `_assumed` gas prices, an assumed ETH price
+    and a linear data-fee model; no live L2 fee, blob data availability or
+    compression is measured.
 
 ## 9. Reproducibility and artifact map
 
@@ -829,15 +1559,24 @@ copied from the following committed artifacts:
 - `paper/artifacts/fig_fee_to_value.svg`
 - `paper/artifacts/fig_latency.svg`
 - `paper/artifacts/reviewer_risk_summary.json`
+- `paper/artifacts/pqc_gas_tx_decompose.csv`
+- `paper/artifacts/pqc_gas_tx_decompose.json`
+- `paper/artifacts/l1_l2_eip7623_sensitivity.csv`
+- `paper/artifacts/related_work_quantitative.csv`
 
 The figure sources are generated by `simulator/runner.py`. The gas and
 in-process HTTP source tables are generated by `simulator/m2_runner.py`; the
 live HTTP, Nginx sensitivity, native C, and direct KAT gas artifacts are
 generated by `benchmarks/http402_live.py`, `benchmarks/http402_proxy.py`,
 `benchmarks/microbench_native.py`, `benchmarks/pqc_gas_real.py`, and
-`benchmarks/pqc_gas_robustness.py`. The
+`benchmarks/pqc_gas_robustness.py`; the end-to-end transaction
+decomposition, block-limit probes and L1/L2 sensitivity are generated by
+`benchmarks/pqc_gas_tx_decompose.py` from `contracts/src/TxGasHarness.sol`
+and the vendored verifiers. The
 related-work matrix is generated by
-`paper/scripts/related_work_matrix.py`. The size and Python microbenchmark
+`paper/scripts/related_work_matrix.py`, and the quantitative comparison
+tables by `paper/scripts/related_work_quantitative.py`. The size and Python
+microbenchmark
 tables are generated by `benchmarks/size_table.py` and
 `benchmarks/pqc_bench.py`; reviewer-risk repetitions are summarized by
 `paper/scripts/reviewer_risk_analysis.py`. Values in the manuscript are
@@ -864,68 +1603,112 @@ no production keys, real funds, customer records, or human-participant data.
 On that stated scope, the experiment does not involve human-subject research
 and required no ethics approval. The project repository is public on GitHub at
 `https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch
-`paper/comnet-submission`), where all code, benchmark scripts, measurement
+`paper/jsuper-submission`, commit `130f7c2`), where all code, benchmark scripts, measurement
 artifacts, and verification scripts can be used immediately.
 
 ## 10. Conclusion
 
-Replacing ECDSA authorization with PQC authorization changes the x402 problem
-at several boundaries. In the measured testbed, ML-DSA-65 and the hybrid
-cross the configured header boundary, whereas body transport restores
-successful requests. V2 and V3 provide measured commitment boundaries that
-reduce the on-chain payload and amortize the commitment cost across a batch.
+Replacing ECDSA authorization with a post-quantum signature changes the x402
+problem at three system boundaries. In the measured testbed, ML-DSA-65 and the
+hybrid cross the configured HTTP header boundary, whereas body transport
+restores successful requests (1,000/1,000 against 0/1,000). At the EVM layer,
+the measured end-to-end receipts place ECDSA verification at 26,993 gas,
+Falcon-512 at 3,935,714 gas, ML-DSA-44 at 8,384,643 gas and ML-DSA-65 at
+31,319,143 gas; every receipt is reproduced exactly by the EIP-7623 formula
+and the calldata floor never binds. The ML-DSA-65 transaction exceeds both the
+30,000,000-gas block limit and the 16,777,216-gas EIP-7825 cap, which yields
+the challenge-gas paradox: a single-transaction fraud proof cannot refute an
+ML-DSA-65 commitment leaf, so an optimistic commitment over ML-DSA-65 leaves is
+enforceable only through a restricted challengeable pool (Falcon-512,
+ML-DSA-44), an accompanying dispute-bond signature, or verification split over
+several transactions.
 
-The gas conclusions are limited to what the repository measures: ECDSA,
-commitment, inclusion, an explicitly labelled V1 proxy workload, and direct KAT
-calls for three concrete vendored Solidity ports. The direct rows are not
-universal or production-verifier claims. Within those boundaries, the base
-economics artifact reaches the 1% target for a `$0.01` payment at `N=50`
-through V3 for all four PQC schemes. V4 indicates how a future precompile
-could be evaluated, but its values remain assumptions. The external comparison
-with Sie [26] reinforces the need to keep verifier implementations and data
-boundaries separate; it does not convert this repository's V1 proxy into a PQC
-verification measurement.
+The economic result is conditional on that design. V2 and V3 provide measured
+commitment boundaries that reduce the on-chain payload and amortise the
+commitment cost across a batch: at the base scenario the V3 batch reaches a
+1% fee-to-value ratio at a $0.01 payment, with 819.83 gas per ML-DSA-65
+payment at N=100, and the L1 and assumed-L2 sensitivity rows show the same
+result across a tenfold gas-price range and on Base, Optimism and Arbitrum
+(save the high-price L1, $0.01 corner). Direct verification is not rescued by
+an L2: the measured ML-DSA-65 transaction retains an SVR of 0.979 on assumed
+Base parameters at a $0.10 payment. V4 indicates how a future precompile could
+be evaluated, but its values remain assumptions; the comparison with Sie [40]
+and the other studies in Table 3 reinforces that verifier implementations and
+data boundaries must stay separate.
 
-The resulting design choice is a trade-off between trust and gas. Direct PQC
-verification can reduce reliance on the facilitator if it is implemented and
-verified, but the measured direct cost is very high in these concrete
-experimental ports. Off-chain verification with commitment is measurable today
-in the local testbed, but it must be paired with facilitator governance,
-auditability, and a dispute mechanism.
+The resulting design is a performance-engineering trade-off between trust and
+gas. Off-chain verification with on-chain commitment is measurable today in the
+local testbed, but only a commitment whose dispute path itself fits the block
+and transaction gas limits is enforceable. The contribution of the paper is
+the measurement chain that makes this condition explicit, the protocol that
+specifies the missing dispute path, and a reproducible artifact set for
+repeating the experiment when a verified on-chain PQC verifier or a precompile
+becomes available.
 
-## CRediT authorship contribution statement
+## Statements and Declarations
+
+### Funding
+
+This research did not receive any specific grant from funding agencies in the
+public, commercial, or not-for-profit sectors.
+
+### Competing interests
+
+The author declares no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this
+paper. The author has no financial or non-financial interests directly or
+indirectly related to the work submitted for publication.
+
+### Ethics approval
+
+Not applicable. This study did not involve human participants, human data, or
+animals; all measurements ran on a local synthetic testbed and public
+development keys.
+
+### Consent to participate
+
+Not applicable.
+
+### Consent for publication
+
+Not applicable.
+
+### Data availability
+
+All synthetic testbed code, benchmark scripts, raw measurement artifacts,
+probe records and run manifests are publicly available in the GitHub repository
+`https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch
+`paper/jsuper-submission`, commit `130f7c2`; artifacts under `paper/artifacts/`).
+All code, artifacts and verification scripts can be used immediately.
+
+### Code availability
+
+The Solidity contracts, verifier harness (`contracts/src/TxGasHarness.sol`),
+benchmark and simulator scripts, audit scripts and verification scripts are
+available in the same repository
+(`https://github.com/leeyonsei78/open_x402_pqc_bottleneck`, branch
+`paper/jsuper-submission`). The analysis uses only synthetic payment requests, a
+local Anvil chain, a local mock token and public development keys.
+
+### Author contributions
 
 **Jongjae Lee:** Conceptualization, Methodology, Software, Validation, Formal
 analysis, Investigation, Data curation, Writing – original draft, Writing –
 review & editing, Visualization.
 
-## Declaration of competing interest
+### Acknowledgements
 
-The author declares no known competing financial interests or personal
-relationships that could have appeared to influence the work reported in this
-paper.
+Not applicable.
 
-## Funding
+### Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
 
-This research did not receive any specific grant from funding agencies in the
-public, commercial, or not-for-profit sectors.
-
-## Data availability
-
-All synthetic testbed code, benchmark scripts, raw measurement artifacts, and
-run manifests are publicly available in the GitHub repository
-`https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch
-`paper/comnet-submission`; artifacts under `paper/artifacts/`). All code,
-artifacts, and verification scripts can be used immediately.
-
-## Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
-
-During the preparation of this work the author used AI-assisted coding and
-language-editing tools (including Claude Code and Codex CLI for pre-submission
-review) to organize reproducibility scripts, format tables, and polish
-English phrasing. After using these tools, the author reviewed and verified
-all numerical artifacts and manuscript text and takes full responsibility for
-the content of the published article.
+During the preparation of this work the author used Anthropic Claude Opus 5.5,
+accessed through Claude Code (Anthropic), to assist with organizing
+reproducibility scripts, formatting tables and polishing English phrasing, and
+OpenAI Codex for pre-submission review. After using these tools, the author
+reviewed and verified all numerical artifacts and manuscript text and takes
+full responsibility for the content of the published article. No AI tool is
+credited as an author.
 
 ## References
 
@@ -984,12 +1767,21 @@ added to the repository's measurement artifacts.
   measurements; V1 economics remains `proxy_workload`.
 - Cross-backend latency comparison is not measured; it requires matched
   implementations. Current H4 explicitly records the backend mismatch.
-- Public-chain or L2 fee behavior is not measured; current economics are
-  local-EVM gas converted with the supplied model parameters.
+- Public-chain or live L2 fee behavior is not measured; the L1/L2
+  sensitivity rows (Section 5.4.1) combine measured or modeled gas with
+  explicitly assumed gas prices and a linear data-fee model.
+- The measured end-to-end verifier transactions, block-limit probes and the
+  ML-DSA-65 challenge-gas paradox are reported in Sections 5.3.2–5.3.3 and
+  2.9. An interactive bisection verifier and split state-machine verification
+  are specified as design options but not implemented; no live dispute
+  instance was executed; the data-availability rule is not measured.
 - The external reference audit is **resolved for this paper**: all 40 entries
   are listed above and cross-checked against `paper/references_verified.md`.
-  No external unverified-reference item remains in the manuscript. This does not turn
-  the remaining open measurements into completed measurements.
+  The 17 additional references of the 57-item JSuper submission source
+  (`paper/jsuper/manuscript_jsuper.md`) were verified against Crossref metadata
+  in December 2026. No external unverified-reference item remains in the
+  manuscript. This does not turn the remaining open measurements into
+  completed measurements.
 - x402 header scope is resolved: the artifacts measure v1-style
   `X-PAYMENT`/`X-PAYMENT-RESPONSE`; v2 names are documented in [31] but were
   not measured.
