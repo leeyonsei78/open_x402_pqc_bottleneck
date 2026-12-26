@@ -60,7 +60,9 @@ manuscript IDs or editors recorded here (see the trace-check files in
 ## 2.1 P1 performance matrix integrated into `paper/jsuper-submission` (2026-12-26)
 
 Source branch `exp/p1-performance-matrix` (`cb210d5fea5be67cc61c2ab95cc19e9824a91ea6`;
-commits `f4cae5e`, `2ff6eda`, `6574727`, `cb210d5`), protocol
+commits `f4cae5e`, `2ff6eda`, `6574727`, `cb210d5`), merged into
+`paper/jsuper-submission` as commit
+`ff663a659cbc0bc4217df811b3a554e0231f278e`; protocol
 `paper/p1_experiment_protocol.md` (`P1-performance-matrix/v1.0`,
 SHA-256 `33f7ee19dc8c01139387111d059f9b6bf824d30ecade4700b0f476585ac65a3b`),
 manifest `paper/artifacts/p1_run_manifest.json` (Windows 11
