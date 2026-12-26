@@ -20,6 +20,17 @@ once, and the manuscript measures all three in a reproducible local testbed:
 - **HTTP transport.** The x402 header grows from 577 B (ECDSA) to 9,745 B
   (ML-DSA-65); at an 8,192-B proxy limit all 1,000 ML-DSA-65 header requests
   fail, while body transport succeeds 1,000/1,000.
+- **x402 v2 envelope, runtime limits and extended schemes.** In the serialized
+  v2 envelope the three protocol header lines total 8,394 B for ML-DSA-44
+  (7,289 B in v1), crossing the same 8,192-B boundary, while Falcon-512 stays
+  within it at 4,520 B. Local runtime probes reject oversized header lines at
+  16,351 B on Node.js v22.15.1 and 65,537 B on Python http.server (both HTTP
+  431), show no failure up to 1,048,576 B on FastAPI/Uvicorn, and leave five
+  uninstalled runtimes (Go, Nginx, Apache, HAProxy, Envoy) recorded as
+  not_run. Extended schemes ML-DSA-87 and SLH-DSA-SHA2-128s/128f are measured
+  for size and latency (n = 100) through native pqcrypto bindings, with
+  modeled calldata-only EIP-7623 lower bounds of 321,500 / 348,440 / 716,720
+  gas (execution gas excluded).
 - **Transaction-level EVM gas.** Measured end-to-end receipts on local Anvil
   1.10.1 (Prague) give 26,993 gas for ECDSA, 3,935,714 for Falcon-512,
   8,384,643 for ML-DSA-44 and 31,319,143 for ML-DSA-65; every receipt is
@@ -42,12 +53,13 @@ system bottlenecks, quantum computing and post-quantum systems, and
 architectures, systems and hardware security. The study is local and synthetic,
 and the manuscript states its limits explicitly: the direct verifier gas comes
 from unaudited experimental Solidity ports, the V4 precompile values are
-assumptions, and no L2 fee is measured.
+assumptions, the extended-scheme EIP-7623 values are calldata-only lower
+bounds, five runtime proxies are not_run, and no L2 fee is measured.
 
 All code, benchmark scripts, measurement artifacts and verification scripts are
 publicly available at https://github.com/leeyonsei78/open_x402_pqc_bottleneck
-(branch paper/jsuper-submission, commit 130f7c2), as stated in the Data
-availability statement.
+(branch paper/jsuper-submission, artifacts baseline commit 130f7c2 and P1
+measurement commit cb210d5), as stated in the Data availability statement.
 
 I am the sole author and an independent researcher (Independent Researcher,
 Seoul, Republic of Korea). The work received no specific funding and I have no

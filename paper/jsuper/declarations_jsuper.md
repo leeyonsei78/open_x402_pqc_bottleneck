@@ -28,7 +28,7 @@ Not applicable.
 
 ## Data availability
 
-All synthetic testbed code, benchmark scripts, raw measurement artifacts, probe records and run manifests are publicly available in the GitHub repository https://github.com/leeyonsei78/open_x402_pqc_bottleneck (branch paper/jsuper-submission, commit 130f7c2; artifacts under paper/artifacts/). All code, artifacts and verification scripts can be used immediately.
+All synthetic testbed code, benchmark scripts, raw measurement artifacts, probe records and run manifests are publicly available in the GitHub repository https://github.com/leeyonsei78/open_x402_pqc_bottleneck (branch paper/jsuper-submission, artifacts baseline commit 130f7c2 and P1 measurement commit cb210d5; artifacts under paper/artifacts/). All code, artifacts and verification scripts can be used immediately.
 
 ## Code availability
 

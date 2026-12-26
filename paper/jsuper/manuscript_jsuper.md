@@ -8,7 +8,7 @@
 
 ## Abstract
 
-x402 agentic payments authorize an HTTP 402 request with an ECDSA signature that is later settled on-chain. This paper measures the system bottlenecks that arise when that signature is replaced by ML-DSA-44, ML-DSA-65, Falcon-512, or a hybrid. In a reproducible local testbed the x402 header grows from 577 B to 9,745 B; at an 8,192-B limit all 1,000 ML-DSA-65 header requests fail while body transport succeeds 1,000/1,000. Measured Prague-receipt transaction gas is 26,993 for ECDSA, 3,935,714 for Falcon-512, 8,384,643 for ML-DSA-44 and 31,319,143 for ML-DSA-65. The last exceeds both the 30-million gas block limit and the 16,777,216 EIP-7825 cap, so one transaction cannot refute an ML-DSA-65 commitment leaf. Optimistic commitment batching with a single-leaf PQC dispute resolves this through a challengeable-pool restriction, costing 819.83 gas per payment at N=100 and meeting a 1% fee-to-value target at $0.01 payments.
+x402 agentic payments authorize an HTTP 402 request with an ECDSA signature that is later settled on-chain. This paper measures the system bottlenecks when that signature is replaced by ML-DSA-44, ML-DSA-65, Falcon-512, a hybrid, or extended ML-DSA-87 and SLH-DSA schemes. In a reproducible local testbed the x402 v1 header grows from 577 B to 9,745 B; at an 8,192-B limit all 1,000 ML-DSA-65 header requests fail while body transport succeeds 1,000/1,000. The v2 envelope moves ML-DSA-44 over the boundary (7,289 B to 8,394 B), leaving Falcon-512 within it (4,520 B). Measured Prague-receipt transaction gas is 26,993 for ECDSA, 3,935,714 for Falcon-512, 8,384,643 for ML-DSA-44 and 31,319,143 for ML-DSA-65, which exceeds the 30-million gas block limit and the 16,777,216 EIP-7825 cap. Optimistic commitment batching with a single-leaf PQC dispute resolves this through a challengeable-pool restriction, costing 819.83 gas per payment at N=100 and meeting a 1% target at $0.01 payments.
 
 **Keywords:** x402 payment protocol, post-quantum cryptography, HTTP transport, EVM gas, transaction gas decomposition, commitment batching
 
@@ -30,13 +30,16 @@ representation to a post-quantum representation?
 
 Post-quantum migration cost is increasingly being quantified across the computing stack: TLS handshakes [3, 5, 24-26], layered web-stack bottlenecks [6, 7], HTTP/3 and QUIC transport [10, 11], payment channels [12, 13, 34], layer-2 rollups [8], and consensus protocols [35]. Section 2.1 reviews these studies and Section 2.2 compares their reported numbers with ours. Their unit of analysis is the handshake, link, channel, or rollup, not the HTTP payment envelope and its ledger settlement, and none of them measures what happens when the x402 authorization signature itself is replaced. For x402, a larger signature is not merely a longer message: it meets three hard system boundaries at once. First, the HTTP header-size limit of proxies and servers (the nginx 8 KiB and Node.js 16 KiB values are deployment reference points [14, 27]). Second, the EVM transaction-gas budget, where EIP-7623 imposes a calldata floor [15] and EIP-7825 caps a single transaction at 16,777,216 gas (2^24) inside a 30-million-gas block [31]. Third, the settlement interface: ERC-3009 `transferWithAuthorization` is an `ecrecover` path [28], so replacing the signature replaces the verification interface, not only a field.
 
-The transport naming requires an explicit scope boundary. The experiment
-implements the x402 v1 convention, in which the payment proof is carried in
-`X-PAYMENT` and the response in `X-PAYMENT-RESPONSE`. The current x402 v2 HTTP
-transport renames these fields to `PAYMENT-SIGNATURE`, `PAYMENT-REQUIRED`, and
-`PAYMENT-RESPONSE` [2]. The byte and failure results below therefore describe
-the v1-shaped envelope used by the committed runner and are not presented as
-v2 measurements.
+The transport naming requires an explicit scope boundary. The HTTP 402 replay
+experiment implements the x402 v1 convention, in which the payment proof is
+carried in `X-PAYMENT` and the response in `X-PAYMENT-RESPONSE`. The current
+x402 v2 HTTP transport renames these fields to `PAYMENT-SIGNATURE`,
+`PAYMENT-REQUIRED`, and `PAYMENT-RESPONSE` and adds an accepted-requirements
+object [2]. Section 5.6 therefore adds a separate wire-level v1/v2 envelope
+comparison: it measures the serialized protocol header lines of both versions
+(it is not an HTTP replay of v2 requests) and shows that the v2 envelope pushes
+ML-DSA-44 over the same 8,192-byte boundary. The HTTP status and failure results
+below remain v1-shaped.
 
 The study follows four bottlenecks:
 
@@ -81,6 +84,17 @@ The contributions of this paper are:
   (16,777,216-gas cap) probes of the ML-DSA-65 transaction, and the
   resulting ML-DSA-65 challenge-gas paradox with three explicit protocol
   fallbacks;
+- **Transport-version, runtime and extended-scheme matrix (P1):** a serialized
+  x402 v1/v2 envelope comparison for the five schemes (the v2 protocol header
+  lines total 8,394 B for ML-DSA-44, above the 8,192-B boundary, while
+  Falcon-512 stays within it at 4,520 B); measured header-rejection thresholds
+  for three local HTTP runtimes (Node.js v22.15.1 returns HTTP 431 at a
+  16,351-B header line, Python http.server at 65,537 B, and FastAPI/Uvicorn
+  showed no failure up to the 1,048,576-B probe ceiling) with five uninstalled
+  runtimes recorded as `not_run`; and measured sizes and latencies for
+  ML-DSA-87 and SLH-DSA-SHA2-128s/128f (n=100) with `modeled` calldata-only
+  EIP-7623 lower bounds whose execution gas is assumed zero (not transaction
+  measurements);
 - **Threat model and protocol specification:** actors, adversary model and
   trust assumptions; Optimistic Commitment Batching (Algorithm 1) and the
   Single-Leaf PQC Dispute (Algorithm 2); and a 12-row attack–defence matrix
@@ -145,9 +159,10 @@ The cryptographic comparison is anchored in FIPS 204 for ML-DSA [16], FIPS
 186-5 for the ECDSA baseline [17], and the Falcon specification v1.0 [18].
 Falcon is not treated as a finalized FIPS 206 algorithm in this paper:
 NIST's status page records FN-DSA/FIPS 206 as still in development [19].
-FIPS 205 and FIPS 203 are used only to delimit the scope: SLH-DSA and ML-KEM
-are not experimental schemes here, although they matter to hash-based
-alternatives and long-term confidentiality respectively [20, 21]. The
+FIPS 205 [20] is the parameter reference for the extended SLH-DSA signatures
+measured in Section 5.6, and FIPS 203 delimits the remaining scope: ML-KEM is
+not an experimental scheme here, although it matters to long-term
+confidentiality [21]. The
 Dilithium design paper is cited as historical background, not as a substitute
 for the FIPS 204 parameter definitions [22]. NIST IR 8547 (final) supplies the
 post-quantum transition-policy context [23].
@@ -265,7 +280,7 @@ that does not apply to that study's boundary.
 | Kysil et al. [42] | poqeth on-chain verifier study | W-OTS+ 222,114; XMSS 4.36M; SPHINCS+ 11.6M gas | NR | not x402-specific | optimistic (naysayer) mode is cheapest but adds a trust assumption |
 | Mikhaiel and Ghadafi [50] | Cross-chain PQC and hybrid signature comparison (13 configurations) | NR (scheme-level timing only) | NR | ledger-growth projections | NR |
 | Wang et al. [49] | Facilitator-mediated x402 security (15 facilitators) | — (security study; no PQC verifier gas) | x402 protocol attacks; no byte-level PQC measurement | ecosystem and gas-abuse analysis | NR |
-| This study | x402 authorization and settlement (v1 envelope; v2 names documented, not measured) | measured end-to-end tx 26,993 / 3,935,714 / 8,384,643 / 31,319,143 gas (ECDSA / Falcon-512 / ML-DSA-44 / ML-DSA-65) | measured headers 577–9,917 B; 0/1,000 header vs 1,000/1,000 body at the 8,192-B limit; Nginx 1.27 sensitivity | measured commitment plus SVR / break-even; L1 and assumed-L2 sensitivity | contract-enforced checks plus bond assumption |
+| This study | x402 authorization and settlement (v1 HTTP replay; v1/v2 envelope bytes measured) | measured end-to-end tx 26,993 / 3,935,714 / 8,384,643 / 31,319,143 gas (ECDSA / Falcon-512 / ML-DSA-44 / ML-DSA-65); extended ML-DSA-87 and SLH-DSA: modeled calldata-only lower bounds only | measured headers 577–9,917 B (v1) and 836–11,278 B (v2 totals); 0/1,000 header vs 1,000/1,000 body at the 8,192-B limit; runtime thresholds Node.js 16,351 B / Python http.server 65,537 B / FastAPI none to 1,048,576 B; Nginx 1.27 sensitivity | measured commitment plus SVR / break-even; L1 and assumed-L2 sensitivity | contract-enforced checks plus bond assumption |
 
 **Table 3.** Reported on-chain post-quantum verifier gas and ECDSA baseline (external rows as reported by the cited study; "this study" rows are measured or explicitly labeled).
 
@@ -286,11 +301,18 @@ that does not apply to that study's boundary.
 | This study | ML-DSA-44 (ZKNOX KAT verifier) | 8,330,558 (gasleft delta) / 8,384,643 (tx; one-time setKey 4,927,663) | measured | 308.62× (KAT) |
 | This study | ML-DSA-65 (VeriPQ SHAKE verifier) | 31,050,059 (gasleft delta) / 31,319,143 (tx) | measured | 1,150.30× (KAT) |
 | This study | Hybrid ECDSA + ML-DSA-65 | 31,189,500 (modeled wire tx) | modeled | — |
+| This study | ML-DSA-87 (pqcrypto; no Solidity verifier) | 321,500 (calldata-only EIP-7623 lower bound; execution gas 0) | modeled from measured fixture | — |
+| This study | SLH-DSA-SHA2-128s (pqcrypto; no Solidity verifier) | 348,440 (calldata-only EIP-7623 lower bound; execution gas 0) | modeled from measured fixture | — |
+| This study | SLH-DSA-SHA2-128f (pqcrypto; no Solidity verifier) | 716,720 (calldata-only EIP-7623 lower bound; execution gas 0) | modeled from measured fixture | — |
 
 Ratios shown for this study are derived from the two measured values listed in
 the same row (the KAT ratios 308.62× and 1,150.30× are quoted in Section
 5.3.1; the transaction ratios are computed against the 26,993-gas ECDSA
-receipt); external ratios are as reported by the cited source.
+receipt); external ratios are as reported by the cited source. The three
+extended-scheme rows (ML-DSA-87, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-128f) are
+EIP-7623 calldata-only lower bounds computed from measured fixtures with
+execution gas set to zero; they are not verifier gas and exclude all
+cryptographic execution cost.
 
 Reading note. The lowest absolute verifier number in the literature (Kysil et
 al. [42]: W-OTS+ 222,114 gas) comes from a different hash construction and a
@@ -304,7 +326,8 @@ rows are explicitly not a verifier, and its V4 precompile rows are assumptions.
 The measured result of this paper is that replacing ECDSA-secp256k1 with a
 post-quantum signature breaks the x402 payment flow at three layers at once:
 the HTTP 402 header boundary (`measured`: ML-DSA-65 header 9,745 B > 8,192 B
-local limit; 0/1,000 header success), the EVM gas boundary (`measured`: direct
+local limit; 0/1,000 header success; in the serialized v2 envelope ML-DSA-44
+reaches 8,394 B, Section 5.6), the EVM gas boundary (`measured`: direct
 verifier call 8,330,558 / 31,050,059 / 3,896,364 gas vs 26,993 gas
 `ecrecover`), and the settlement interface (ERC-3009
 `transferWithAuthorization` is an `ecrecover` interface [28]). The cheaper
@@ -755,6 +778,10 @@ The numerical evidence comes only from committed artifacts (Table 8).
 | Tx decomposition metadata, probes, assumptions | `paper/artifacts/pqc_gas_tx_decompose.json` | `benchmarks/pqc_gas_tx_decompose.py` |
 | L1 and assumed-L2 sensitivity | `paper/artifacts/l1_l2_eip7623_sensitivity.csv` | `benchmarks/pqc_gas_tx_decompose.py` |
 | Quantitative related-work comparison | `paper/artifacts/related_work_quantitative.csv` | `paper/scripts/related_work_quantitative.py` |
+| x402 v1/v2 wire comparison (P1) | `paper/artifacts/x402_v2_wire_compare.csv` | `benchmarks/x402_v2_wire_compare.py` |
+| Runtime header-threshold matrix (P1) | `paper/artifacts/multi_proxy_matrix.csv` | `benchmarks/multi_proxy_matrix.py` |
+| Extended scheme size/latency and modeled calldata (P1) | `paper/artifacts/pqc_extended_schemes.csv` | `benchmarks/pqc_extended_schemes.py` |
+| P1 protocol and run manifest | `paper/p1_experiment_protocol.md`; `paper/artifacts/p1_run_manifest.json` | committed protocol; appended by the P1 runners |
 
 The M1 and M2 latency artifacts contain 1,000 observations per reported
 combination. The M1 benchmark uses the required warm-up protocol before
@@ -799,6 +826,17 @@ rows are summarised in Table 9.
 hand-filled specification value. Falcon's measured signature distribution is
 also recorded as mean `655.036` B, p50 `655` B, p95 `659` B, and maximum
 `663` B.
+
+Section 5.6 extends the size accounting to the serialized x402 v2 envelope
+(`PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`, `PAYMENT-RESPONSE`), which adds an
+accepted-requirements object to the payment message (`paper/artifacts/x402_v2_wire_compare.csv`;
+n=100 signatures per scheme, 50 warm-up, seed 42). That comparison is a
+serialized-byte measurement on synthetic envelopes with base64url encoding
+without padding; its HPACK column is a local `hpack.Encoder` output over a fresh
+connection context and is labelled separately. The P1 v1 totals in Section 5.6
+sum the request and response header lines and use a slightly different fixture
+from this table (for ML-DSA-44, the P1 `X-PAYMENT` line is 7,032 B plus a
+257-B response line, against 7,033 B for the single header in Table 9).
 
 ### 4.3 HTTP 402 experiment
 
@@ -1012,6 +1050,48 @@ gas prices; L2 scenarios add the assumed linear data fee described in Section
 3.3. All inputs (gas prices, ETH price, data-fee scalar, zero-byte expectation,
 extrapolation labels) are recorded in `pqc_gas_tx_decompose.json`.
 
+### 4.6 P1 performance-matrix measurements
+
+The P1 additions follow a committed protocol (`paper/p1_experiment_protocol.md`,
+protocol ID `P1-performance-matrix/v1.0`; the protocol SHA-256 and each run's
+commit, host, parameters and status are recorded in
+`paper/artifacts/p1_run_manifest.json`) and ran on the same Windows 11 host
+(`Windows-11-10.0.26300-SP0`, Python 3.13.3, Foundry/Anvil 1.10.1). Three
+experiments are reported in Section 5.6.
+
+- **Wire (P1-W):** `benchmarks/x402_v2_wire_compare.py` serializes the x402 v1
+  (`X-PAYMENT`, `X-PAYMENT-RESPONSE`) and v2 (`PAYMENT-REQUIRED`,
+  `PAYMENT-SIGNATURE`, `PAYMENT-RESPONSE`) envelopes for each scheme from 50
+  warm-up and 100 retained signatures (seed 42). It records the
+  base64url-without-padding value lengths, HTTP/1.1 header-line lengths
+  (`Header-Name: value` plus CRLF), the 8,192-B exceedance flags (whole
+  envelope and each line separately), the equivalent JSON body total
+  (`modeled_from_measured_json`) and the local HPACK encoder length (fresh
+  connection context per sample).
+- **Runtime header thresholds (P1-H):** `benchmarks/multi_proxy_matrix.py`
+  starts each installed local runtime on loopback (`127.0.0.1`), sends a GET
+  with an `X-PAYLOAD` header sized by exponential search followed by binary
+  search (maximum probe 1,048,576 payload bytes), and records the configuration
+  limit obtained by runtime introspection alongside the last successful and
+  first failing header sizes and the captured failure response (status line and
+  SHA-256). A runtime that cannot be started is recorded as `not_run` with the
+  raw reason; no estimate replaces a missing measurement. For FastAPI/Uvicorn
+  the introspected h11 default is kept in a separate configuration column from
+  the observed probe outcome.
+- **Extended schemes (P1-S):** `benchmarks/pqc_extended_schemes.py` measures
+  ML-DSA-87 and SLH-DSA-SHA2-128s/128f through native `pqcrypto` bindings
+  (50 warm-up, n=100 per operation, seed 42), recording public-key and signature
+  sizes and keygen/sign/verify mean, standard deviation, p50 and p95, with 100
+  successful verifications per scheme. Its EIP-7623 column is a `modeled`
+  calldata-only lower bound computed from the measured signature and public
+  key padded to ABI words inside a fixed-shape calldata fixture (4-byte
+  selector, ten 32-byte head words, padded bytes): execution gas is assumed
+  zero, so the value is not verifier gas or a transaction receipt.
+
+The manifest retains earlier exploratory entries flagged `artifact_current:
+false`; the manuscript uses only the artifacts whose manifest entries are
+flagged current. The legacy manifest is append-only and was not rewritten.
+
 ## 5. Results
 
 ### 5.1 Transport fails before cryptographic migration is complete
@@ -1029,6 +1109,14 @@ header only when the measured envelope fits the deployment limit, or uses a
 body/negotiated transport for larger authorization objects. It does not imply
 that every production proxy has the same limit; the 8,192-byte value is the
 configured local experiment boundary.
+
+Section 5.6 extends the transport picture to the serialized x402 v2 envelope
+and to runtime-level limits. In v2 the three protocol header lines total 8,394 B
+for ML-DSA-44 (from 7,289 B in v1) and cross the 8,192-B boundary, while
+Falcon-512 remains within it at 4,520 B. The local runtime probes reject an
+oversized header line at 16,351 B on Node.js v22.15.1 and at 65,537 B on
+Python http.server with HTTP 431, and FastAPI/Uvicorn showed no failure up to
+the 1,048,576-B probe ceiling.
 
 ### 5.2 Latency is backend-specific
 
@@ -1404,12 +1492,147 @@ These values answer a sensitivity question only: what would the economics
 look like if a precompile had the assumed cost? No V4 transaction was
 measured, and none of these rows is evidence that an EVM precompile exists.
 
+### 5.6 x402 v2 envelope, runtime header thresholds, and extended schemes (P1)
+
+This subsection reports the P1 performance matrix. The three arms are labelled
+separately: the v1/v2 envelope sizes and the runtime thresholds are `measured`,
+the body-size comparison is `modeled_from_measured_json`, and the EIP-7623 gas
+for the extended schemes is a `modeled` calldata-only lower bound.
+
+**x402 v1 → v2 envelope.** Table 26 reports the measured serialized header
+sizes for both transport versions. The v2 envelope is larger than v1 for every
+scheme: adding the accepted-requirements object (`PAYMENT-REQUIRED`, 582–594 B)
+and repeating the accepted terms inside `PAYMENT-SIGNATURE` makes the three v2
+protocol header lines total 1,101–1,113 B more than the two v1 lines (ECDSA
+836 → 1,949 B; ML-DSA-44 7,289 → 8,394 B; ML-DSA-65 10,006 → 11,111 B;
+Falcon-512 3,414 → 4,520 B; hybrid 10,177 → 11,278 B).
+
+**Table 26.** Measured x402 v1/v2 serialized protocol header sizes per scheme (P1-W; n=100 signatures, 50 warm-up, seed 42; `measured`).
+
+| Scheme | v1 request line B | v1 total B | v1 HPACK B | v2 signature line B | v2 total B | v2 HPACK B | v1 total > 8,192 | v2 total > 8,192 |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| ECDSA-secp256k1 | 579 | 836 | 696 | 1,099 | 1,949 | 1,585 | false | false |
+| ML-DSA-44 | 7,032 | 7,289 | 5,953 | 7,552 | 8,394 | 6,858 | false | true |
+| ML-DSA-65 | 9,749 | 10,006 | 8,172 | 10,269 | 11,111 | 9,069 | true | true |
+| Falcon-512 | 3,157 | 3,414 | 2,793 | 3,677 | 4,520 | 3,692 | false | false |
+| Hybrid | 9,920 | 10,177 | 8,314 | 10,440 | 11,278 | 9,208 | true | true |
+
+**Source:** `paper/artifacts/x402_v2_wire_compare.csv`. v1 total = `X-PAYMENT`
+request line + `X-PAYMENT-RESPONSE` response line; v2 total =
+`PAYMENT-REQUIRED` challenge line + `PAYMENT-SIGNATURE` request line +
+`PAYMENT-RESPONSE` line; each line includes its name, value and CRLF framing.
+The two exceedance columns are the artifact's `v1_over_8192` and `v2_over_8192`
+flags (the summed total against 8,192 B); the per-line flags
+`v1_payment_over_8192`, `v2_required_over_8192`, `v2_signature_over_8192` and
+`v2_response_over_8192` are retained in the artifact. HPACK columns are local
+`hpack.Encoder` output over a fresh connection context per sample. p95 equals
+the p50 value except Falcon-512 (v1 3,420 B; v2 4,526 B). The JSON-body
+comparison (`body_protocol_json_total_bytes`, `modeled_from_measured_json`) is
+600 / 5,440 / 7,478 / 2,535 / 7,606 B for v1 and 1,415 / 6,249 / 8,287 /
+3,345 / 8,412 B for v2 in the scheme order of the table.
+
+With the artifact's total comparison, ML-DSA-44 moves from below the 8,192-B
+boundary in v1 (7,289 B) to above it in v2 (8,394 B). That flag is a property
+of the summed three-line envelope: the v2 `PAYMENT-SIGNATURE` request line
+alone is 7,552 B (below 8,192 B), so `v2_signature_over_8192` is false for
+ML-DSA-44, whereas for ML-DSA-65 (10,269 B) and the hybrid (10,440 B) the
+signature line itself exceeds the boundary. Only ECDSA (1,949 B) and Falcon-512
+(4,520 B; p95 4,526 B) remain below the boundary in v2. Under the local HPACK
+encoder the v2 block is 6,858 B for ML-DSA-44 (below 8,192 B), 9,069 B for
+ML-DSA-65 and 9,208 B for the hybrid; HPACK is a connection-context-dependent
+compression measurement, not a guaranteed wire limit.
+
+**Runtime header thresholds.** Table 27 reports the local runtime probe. For
+Node.js v22.15.1 the introspected `http.maxHeaderSize` is 16,384 B; the last
+successful `X-PAYLOAD` request had a 16,350-B header line (16,388-B header
+block) and the next payload size produced HTTP 431 `Request Header Fields Too
+Large` (first failing header line 16,351 B; payload 16,389 B). For Python
+http.server the introspected `http.client._MAXLINE` is 65,536 B; the last
+successful header line was 65,536 B (block 65,574 B) and the first failure was
+HTTP 431 `Line too long` at 65,537 B (payload 65,575 B). FastAPI/Uvicorn
+(uvicorn 0.51.0, fastapi 0.115.6, Python 3.13.3) reports a 16,384-B limit from
+the h11 0.16.0 default through `uvicorn.Config(None)`, yet the probe returned
+`measured_no_failure`: the last successful header line was 1,048,589 B and no
+400, 413, 431 or connection failure was observed within the 1,048,576-B
+maximum payload probe. The configuration value and the observed outcome are
+therefore kept in separate columns and are not equated. The five unavailable
+runtimes — Go net/http, Nginx, Apache httpd, HAProxy and Envoy — are recorded
+as `not_run` with the reason `runtime executable/module unavailable`, and no
+value is estimated for them. The Dockerized Nginx 1.27 configured-limit
+experiment in Section 4.3.2 remains a separate result and is not pooled with
+these rows.
+
+**Table 27.** Local HTTP runtime header-size thresholds (P1-H; `measured`, `measured_no_failure`, configuration and `not_run` rows as labelled).
+
+| Runtime | Kind | Runtime version | Configuration limit B (source) | Status | Last success header line / block B | First failure header line B | Failure status and response line |
+|---|---|---|---|---|---:|---:|---|
+| FastAPI/Uvicorn | runtime | uvicorn 0.51.0; fastapi 0.115.6; Python 3.13.3 | 16,384 (uvicorn Config(None) → h11 0.16.0 default) | measured_no_failure | 1,048,589 / 1,048,627 | — | no 400/413/431 or connection failure within 1,048,576 B |
+| Node.js http | runtime | v22.15.1 | 16,384 (`http.maxHeaderSize` introspection) | measured | 16,350 / 16,388 | 16,351 | HTTP 431 `Request Header Fields Too Large` |
+| Python http.server | runtime | Python 3.13.3 | 65,536 (`http.client._MAXLINE` introspection) | measured | 65,536 / 65,574 | 65,537 | HTTP 431 `Line too long` |
+| Go net/http | runtime | — | — | not_run | — | — | `runtime executable/module unavailable: go` |
+| Nginx | proxy | — | — | not_run | — | — | `runtime executable/module unavailable: nginx` |
+| Apache httpd | proxy | — | — | not_run | — | — | `runtime executable/module unavailable: httpd` |
+| HAProxy | proxy | — | — | not_run | — | — | `runtime executable/module unavailable: haproxy` |
+| Envoy | proxy | — | — | not_run | — | — | `runtime executable/module unavailable: envoy` |
+
+**Source:** `paper/artifacts/multi_proxy_matrix.csv`; probe header `X-PAYLOAD`
+on loopback `127.0.0.1`, exponential search followed by binary search, maximum
+probe 1,048,576 payload bytes. The captured failure responses are stored with
+their SHA-256 in the artifact (`failure_capture_status = captured_http_error`
+for the two measured failures). `measured_no_failure` means that no 400/413/431
+or connection failure was observed within the probe ceiling, not that no limit
+exists.
+
+**Extended schemes.** Table 28 reports ML-DSA-87 and the two SLH-DSA parameter
+sets measured through native `pqcrypto` bindings (50 warm-up and n=100 per
+operation, 100 successful verifications per scheme). Signatures are 4,627 B
+(ML-DSA-87), 7,856 B (SLH-DSA-SHA2-128s) and 17,088 B (SLH-DSA-SHA2-128f): even
+the smallest is larger than the 3,309-B ML-DSA-65 signature, and the largest is
+about 5.2 times it. Signing latency means are 1,157.635000 µs (ML-DSA-87),
+795,046.330000 µs (SLH-DSA-SHA2-128s) and 38,036.812000 µs
+(SLH-DSA-SHA2-128f), and verification means are 348.764000, 723.982000 and
+2,225.050000 µs. These latencies come from the native `pqcrypto` backend, not
+the pure-Python dilithium-py path behind the ML-DSA-44/65 rows of Table 12 nor
+the Docker C-native liboqs rows of Table 13, so they are backend-specific
+observations and not an algorithm-only ranking.
+
+The EIP-7623 columns are `modeled` calldata-only lower bounds. The fixed-shape
+calldata fixture is 7,556 / 8,228 / 17,444 B for ML-DSA-87 /
+SLH-DSA-SHA2-128s / SLH-DSA-SHA2-128f (30,050 / 32,744 / 69,572 tokens); the
+EIP-7623 floor (10 gas per token) binds in all three rows against the legacy
+4-gas calldata price (legacy 120,200 / 130,976 / 278,288 gas against floor
+300,500 / 327,440 / 695,720 gas). With the 21,000 intrinsic gas, execution gas
+set to zero, the lower bounds are 321,500 / 348,440 / 716,720 gas. They are
+not verifier gas or transaction receipts: no on-chain Solidity verifier exists
+in this repository for these three parameter sets and their verification
+execution gas is unmeasured. They show only the calldata contribution that any
+such transaction must pay, which is comparable to or above the measured direct
+ML-DSA-65 calldata floor (331,300 gas, Table 17).
+
+**Table 28.** Extended signature schemes: measured size and latency (native `pqcrypto`, 50 warm-up, n=100 per operation, seed 42) and `modeled` EIP-7623 calldata-only lower bounds (execution gas = 0).
+
+| Scheme | Parameter set | Public key B | Signature B (p50) | Keygen mean µs | Sign mean [p95] µs | Verify mean [p95] µs | Verify ok / n | Calldata B | EIP-7623 tokens | EIP-7623 floor gas | Calldata-only lower bound (incl. 21,000) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ML-DSA-87 | ML-DSA-87 | 2,592 | 4,627 | 612.587000 | 1,157.635000 [2,128.545000] | 348.764000 [424.700000] | 100 / 100 | 7,556 | 30,050 | 300,500 | 321,500 |
+| SLH-DSA-SHA2-128s | SLH-DSA-SHA2-128s-simple | 32 | 7,856 | 106,386.644000 | 795,046.330000 [900,921.270000] | 723.982000 [1,083.845000] | 100 / 100 | 8,228 | 32,744 | 327,440 | 348,440 |
+| SLH-DSA-SHA2-128f | SLH-DSA-SHA2-128f-simple | 32 | 17,088 | 1,677.148000 | 38,036.812000 [48,379.215000] | 2,225.050000 [3,622.775000] | 100 / 100 | 17,444 | 69,572 | 695,720 | 716,720 |
+
+**Source:** `paper/artifacts/pqc_extended_schemes.csv` (`size_status =
+measured`, `latency_status = measured`, `calldata_status =
+modeled_from_measured_fixture`, `eip7623_status = modeled`). The calldata model
+is a 4-byte selector plus ten 32-byte head words followed by the ABI-padded
+signature and public key; zero and non-zero byte counts are 58/7,498,
+56/8,172 and 68/17,376. Full standard deviations and p50 values are in the
+artifact. The final column adds the 21,000 intrinsic gas to the EIP-7623 floor
+with execution gas assumed zero and is a lower bound only, not a transaction
+measurement.
+
 ## 6. Hypothesis audit
 
 The hypothesis decisions are copied from
-`paper/artifacts/hypotheses.json` (Table 26):
+`paper/artifacts/hypotheses.json` (Table 29):
 
-**Table 26.** Hypothesis audit decisions and evidence.
+**Table 29.** Hypothesis audit decisions and evidence.
 
 | ID | Artifact verdict | Evidence | Interpretation |
 |---|---|---|---|
@@ -1436,6 +1659,27 @@ measured header limit, and the corresponding header requests fail in all
 observed attempts. A body or fallback path restores successful requests in the
 local experiment. This finding is independent of the unresolved question of
 how an EVM would implement PQC verification.
+
+The P1 measurements strengthen this conclusion in two directions. First, the
+v2 envelope is larger than v1 for all five schemes: the added
+`PAYMENT-REQUIRED`/accepted-terms fields total 1,101–1,113 B more protocol
+header bytes, which moves ML-DSA-44 from 7,289 B (v1, below the limit) to
+8,394 B (v2 total, above the 8,192-B limit) while Falcon-512 stays at 4,520 B.
+The transport boundary is therefore not a fixed property of a signature scheme
+but depends on the protocol version and its header accounting; for ML-DSA-44
+the v2 signature line alone (7,552 B) is still below 8,192 B, so the
+whole-envelope flag depends on whether the challenge and response lines are
+counted with the request line. Second, the runtime threshold is not a single
+constant: two local runtimes rejected oversized header lines near their
+introspected limits (Node.js 16,351 B, Python http.server 65,537 B, HTTP 431),
+FastAPI/Uvicorn showed no failure to the 1,048,576-B probe ceiling despite
+reporting a 16,384-B h11 default, and five other runtimes could not be tested
+(`not_run`). A deployment must therefore measure its own server or proxy; the
+8,192-B value in this paper is a configured boundary, not a universal one. The
+extended schemes widen the transport problem further: ML-DSA-87 (4,627 B),
+SLH-DSA-SHA2-128s (7,856 B) and SLH-DSA-SHA2-128f (17,088 B) all have larger
+signatures than ML-DSA-65 (3,309 B), so any x402 transport that cannot carry
+ML-DSA-65 will not carry them either (Section 5.6).
 
 The second conclusion is architectural. ERC-3009-style settlement is bounded
 by an ECDSA recovery interface [28], while PQC signatures require a different
@@ -1504,9 +1748,13 @@ whether a cryptographic mechanism is enforceable at all.
 The measured evidence suggests a staged migration:
 
 1. keep ECDSA as the baseline for existing EIP-3009 paths;
-2. negotiate or select a body-capable transport for signatures whose measured
-   headers exceed the deployment limit, using the v1 names in this experiment
-   or the v2 names in the current HTTP transport [2];
+2. measure the header threshold of the actual server or proxy (Section 5.6
+   shows 16,351 B for Node.js v22.15.1, 65,537 B for Python http.server and
+   no failure to 1,048,576 B for FastAPI/Uvicorn), negotiate or select a
+   body-capable transport for signatures whose measured headers exceed the
+   deployment limit, using the v1 names in this experiment or the v2 names in
+   the current HTTP transport [2], and budget for the v1→v2 envelope overhead
+   (1,101–1,113 B of additional protocol header lines, Section 5.6);
 3. use a verified off-chain PQC implementation and commit only an auditable
    leaf or root on-chain;
 4. admit only schemes that fit a bounded challenge transaction to the
@@ -1580,6 +1828,31 @@ does not claim that the local facilitator is production-ready.
     measured or modeled gas with `_assumed` gas prices, an assumed ETH price
     and a linear data-fee model; no live L2 fee, blob data availability or
     compression is measured.
+15. **x402 v2 is a wire-accounting measurement, not an HTTP replay:** the
+    v1/v2 comparison in Section 5.6 serializes synthetic envelopes and counts
+    header lines on one local fixture; the HTTP 402 request/response experiment
+    still uses v1 `X-PAYMENT`/`X-PAYMENT-RESPONSE` names. The v2 total sums the
+    challenge, signature and response lines, and the 8,192-B exceedance flag
+    therefore describes that sum (for ML-DSA-44 the `PAYMENT-SIGNATURE` line
+    alone is 7,552 B; for ML-DSA-65 and the hybrid the line alone exceeds
+    8,192 B). HPACK values come from a local encoder over a fresh connection
+    context and do not establish compressed sizes in production.
+16. **Runtime threshold coverage is partial:** the local header-threshold probe
+    covers three installed runtimes on one Windows 11 host over loopback. Go
+    net/http, Nginx, Apache httpd, HAProxy and Envoy could not be started and
+    are recorded as `not_run`; no threshold is estimated for them.
+    FastAPI/Uvicorn's introspected 16,384-B h11 default did not coincide with
+    an observed failure up to the 1,048,576-B probe ceiling, so the
+    configuration value is reported separately from the measured outcome. The
+    Dockerized Nginx 1.27 experiment in Section 4.3.2 uses configured limits
+    and is not pooled with these rows.
+17. **Extended-scheme latency and calldata gas are not transaction gas:**
+    ML-DSA-87 and SLH-DSA-SHA2-128s/128f latency is measured through native
+    `pqcrypto` bindings (one backend, one host; n=100), not the pure-Python
+    ML-DSA path of Table 12 or the Docker C-native path of Table 13. Their
+    EIP-7623 values are `modeled` calldata-only lower bounds with execution
+    gas 0 and no on-chain Solidity verifier; actual verification execution gas
+    and receipts for these parameter sets are not measured.
 
 ## 9. Reproducibility and artifact map
 
@@ -1614,6 +1887,10 @@ copied from the following committed artifacts:
 - `paper/artifacts/pqc_gas_tx_decompose.json`
 - `paper/artifacts/l1_l2_eip7623_sensitivity.csv`
 - `paper/artifacts/related_work_quantitative.csv`
+- `paper/artifacts/x402_v2_wire_compare.csv`
+- `paper/artifacts/multi_proxy_matrix.csv`
+- `paper/artifacts/pqc_extended_schemes.csv`
+- `paper/artifacts/p1_run_manifest.json`
 
 The figure sources are generated by `simulator/runner.py`. The gas and
 in-process HTTP source tables are generated by `simulator/m2_runner.py`; the
@@ -1630,7 +1907,11 @@ tables by `paper/scripts/related_work_quantitative.py`. The size and Python
 microbenchmark
 tables are generated by `benchmarks/size_table.py` and
 `benchmarks/pqc_bench.py`; reviewer-risk repetitions are summarized by
-`paper/scripts/reviewer_risk_analysis.py`. Values in the manuscript are
+`paper/scripts/reviewer_risk_analysis.py`. The P1 artifacts are generated by
+`benchmarks/x402_v2_wire_compare.py`, `benchmarks/multi_proxy_matrix.py` and
+`benchmarks/pqc_extended_schemes.py` under the committed protocol
+`paper/p1_experiment_protocol.md` (`P1-performance-matrix/v1.0`), with per-run
+metadata appended to `paper/artifacts/p1_run_manifest.json`. Values in the manuscript are
 rounded only where the source table already supplies a displayed decimal
 representation; the artifact remains authoritative. An independent per-file
 comparison against the pinned upstream commits (recorded on 2026-12-18 in
@@ -1654,7 +1935,8 @@ no production keys, real funds, customer records, or human-participant data.
 On that stated scope, the experiment does not involve human-subject research
 and required no ethics approval. The project repository is public on GitHub at
 `https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch `paper/jsuper-submission`,
-commit `130f7c2`), where all code, benchmark scripts, measurement artifacts,
+artifacts baseline commit `130f7c2` and P1 measurement commit `cb210d5`), where
+all code, benchmark scripts, measurement artifacts,
 and verification scripts can be used immediately.
 
 ## 10. Conclusion
@@ -1673,6 +1955,19 @@ ML-DSA-65 commitment leaf, so an optimistic commitment over ML-DSA-65 leaves is
 enforceable only through a restricted challengeable pool (Falcon-512,
 ML-DSA-44), an accompanying dispute-bond signature, or verification split over
 several transactions.
+
+The wire measurements qualify the transport boundary further. The x402 v2
+envelope, whose three protocol header lines carry the accepted-requirements
+object and repeat the accepted terms, totals 8,394 B for ML-DSA-44 against
+7,289 B in v1, so ML-DSA-44 also exceeds the 8,192-B total boundary in v2 and
+only ECDSA (1,949 B) and Falcon-512 (4,520 B) remain within it. Locally, the
+observed header rejection is runtime-specific (HTTP 431 at a 16,351-B header
+line on Node.js v22.15.1 and at 65,537 B on Python http.server; no failure to
+1,048,576 B on FastAPI/Uvicorn), and five runtimes remain unmeasured
+(`not_run`). The extended schemes measured, ML-DSA-87 and SLH-DSA-SHA2-128s/128f,
+have 4,627–17,088-B signatures and `modeled` calldata-only EIP-7623 lower
+bounds of 321,500–716,720 gas with execution gas excluded; their on-chain
+verification gas is not measured and therefore not claimed.
 
 The economic result is conditional on that design. V2 and V3 provide measured
 commitment boundaries that reduce the on-chain payload and amortise the
@@ -1729,7 +2024,8 @@ Not applicable.
 All synthetic testbed code, benchmark scripts, raw measurement artifacts,
 probe records and run manifests are publicly available in the GitHub repository
 `https://github.com/leeyonsei78/open_x402_pqc_bottleneck` (branch
-`paper/jsuper-submission`, commit `130f7c2`; artifacts under `paper/artifacts/`).
+`paper/jsuper-submission`, artifacts baseline commit `130f7c2` and P1
+measurement commit `cb210d5`; artifacts under `paper/artifacts/`).
 All code, artifacts and verification scripts can be used immediately.
 
 ### Code availability
@@ -1845,9 +2141,22 @@ credited as an author.
   for this version were verified against Crossref metadata in December 2026.
   No external unverified-reference item remains in the manuscript. This does
   not turn the remaining open measurements into completed measurements.
-- x402 header scope is resolved: the artifacts measure v1-style
-  `X-PAYMENT`/`X-PAYMENT-RESPONSE`; v2 names are documented in [2] but were
-  not measured.
+- x402 header scope is resolved for both wire versions: the HTTP 402 replay
+  experiment measures v1-style `X-PAYMENT`/`X-PAYMENT-RESPONSE`; the serialized
+  v1/v2 envelope comparison in Section 5.6 measures the v2
+  `PAYMENT-REQUIRED`/`PAYMENT-SIGNATURE`/`PAYMENT-RESPONSE` lines and reports
+  the whole-envelope 8,192-B exceedance for ML-DSA-44 (8,394 B total; its
+  signature line alone is 7,552 B). No HTTP replay with v2-named headers was
+  run.
+- Runtime header thresholds are measured for three local runtimes only
+  (Node.js http, Python http.server, FastAPI/Uvicorn); Go net/http, Nginx,
+  Apache httpd, HAProxy and Envoy are `not_run` in the P1 matrix (executable
+  unavailable) and remain open measurements. The Nginx 1.27 sensitivity rows in
+  Section 4.3.2 use configured limits.
+- Extended schemes ML-DSA-87 and SLH-DSA-SHA2-128s/128f are measured for size
+  and latency (native `pqcrypto`, n=100); their EIP-7623 gas values are
+  calldata-only lower bounds with execution gas 0 (`modeled`). No on-chain
+  Solidity verifier or transaction receipt exists for them.
 - ERC-1271/USDC compatibility remains deployment-specific and is not asserted:
   [30] defines the interface, while acceptance by a particular token contract
   must be verified from that deployment's source and call path.

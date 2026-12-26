@@ -19,7 +19,7 @@ OUT_TXT = os.path.join(PKG, "jsuper_traces_check.txt")
 TITLE = ("Measuring the Post-Quantum Bottleneck in x402 Payments: HTTP Transport "
          "Limits, Transaction-Level EVM Gas Decomposition, and Commitment-Based "
          "Batching")
-ABSTRACT_WORDS = 138
+ABSTRACT_WORDS = 149
 KEYWORDS = ["x402 payment protocol", "post-quantum cryptography", "HTTP transport",
             "EVM gas", "transaction gas decomposition", "commitment batching"]
 
@@ -46,6 +46,13 @@ KEY_NUMBERS = [
     "52,653", "8,416,454", "3,948,052",
     "47,045", "47,057", "47,033", "31,080", "33,700", "34,950",
     "2.459%", "0.051%", "0.979",
+    # P1 performance matrix (Section 5.6; Tables 26-28)
+    "7,289", "8,394", "3,414", "4,520", "10,006", "11,111", "10,177", "11,278",
+    "1,949", "7,552", "10,269", "10,440", "16,351", "16,350", "16,389",
+    "65,537", "65,536", "65,575", "1,048,576", "1,048,589",
+    "4,627", "7,856", "17,088", "321,500", "348,440", "716,720",
+    "30,050", "32,744", "69,572", "300,500", "327,440", "695,720",
+    "100 / 100",
 ]
 
 DOCX_PARTS = ("word/document.xml", "word/comments.xml", "word/footnotes.xml",
