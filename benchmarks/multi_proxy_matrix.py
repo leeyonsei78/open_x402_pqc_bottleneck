@@ -261,6 +261,20 @@ def _config_limit(runtime: str) -> tuple[int | str, str]:
     return "", ""
 
 
+def _runtime_version(runtime: str) -> str:
+    if runtime == "FastAPI/Uvicorn":
+        import fastapi
+        import uvicorn
+
+        return (
+            f"uvicorn {uvicorn.__version__}; fastapi {fastapi.__version__}; "
+            f"Python {sys.version.split()[0]}"
+        )
+    if runtime == "Node.js http":
+        return _version("node")
+    return f"Python {sys.version.split()[0]}"
+
+
 def _runtime_specs() -> list[tuple[str, str, bool, str]]:
     return [
         (
@@ -395,11 +409,7 @@ def _measure_runtime(
             "runtime": runtime,
             "kind": kind,
             "status": "measured_no_failure",
-            "runtime_version": (
-                _version("node")
-                if runtime == "Node.js http"
-                else sys.version.split()[0]
-            ),
+            "runtime_version": _runtime_version(runtime),
             "configuration_limit_bytes": configured,
             "configuration_limit_source": config_source,
             "configuration_status": "configuration",
@@ -426,9 +436,7 @@ def _measure_runtime(
         "runtime": runtime,
         "kind": kind,
         "status": "measured",
-        "runtime_version": (
-            _version("node") if runtime == "Node.js http" else sys.version.split()[0]
-        ),
+        "runtime_version": _runtime_version(runtime),
         "configuration_limit_bytes": configured,
         "configuration_limit_source": config_source,
         "configuration_status": "configuration",
