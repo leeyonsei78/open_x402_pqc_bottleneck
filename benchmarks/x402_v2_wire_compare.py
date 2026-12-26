@@ -50,6 +50,7 @@ FIELDNAMES = (
     "v1_header_total_bytes_p50",
     "v1_header_total_bytes_p95",
     "v1_over_8192",
+    "v1_payment_over_8192",
     "v2_required_json_bytes",
     "v2_required_b64url_bytes",
     "v2_required_header_line_bytes",
@@ -63,6 +64,9 @@ FIELDNAMES = (
     "v2_header_total_bytes_p50",
     "v2_header_total_bytes_p95",
     "v2_over_8192",
+    "v2_required_over_8192",
+    "v2_signature_over_8192",
+    "v2_response_over_8192",
     "body_payment_json_bytes_v1",
     "body_payment_json_bytes_v2",
     "body_protocol_json_total_bytes_v1",
@@ -137,7 +141,7 @@ def _v1_response() -> dict[str, Any]:
     }
 
 
-def _v2_required() -> dict[str, Any]:
+def _v2_required(scheme: str) -> dict[str, Any]:
     return {
         "accepts": [
             {
@@ -147,7 +151,7 @@ def _v2_required() -> dict[str, Any]:
                 "maxTimeoutSeconds": 60,
                 "network": "eip155:31337",
                 "payTo": "0x" + "33" * 20,
-                "scheme": "exact",
+                "scheme": scheme,
             }
         ],
         "error": "PAYMENT-SIGNATURE header is required",
@@ -215,7 +219,7 @@ def _wire_row(signer: Signer, n: int, warmup: int, seed: int) -> dict[str, objec
         for index in range(warmup + n)
     ][warmup:]
     v1_response = json_bytes(_v1_response())
-    v2_required = json_bytes(_v2_required())
+    v2_required = json_bytes(_v2_required(signer.scheme))
     v2_response = json_bytes(_v2_response())
 
     measurements: list[dict[str, Any]] = []
@@ -327,6 +331,7 @@ def _wire_row(signer: Signer, n: int, warmup: int, seed: int) -> dict[str, objec
         "v1_header_total_bytes_p50": int(v1_total_p50),
         "v1_header_total_bytes_p95": v1_total_p95,
         "v1_over_8192": int(v1_total_p50) > HEADER_LIMIT,
+        "v1_payment_over_8192": int(v1_line_p50) > HEADER_LIMIT,
         "v2_required_json_bytes": len(v2_required),
         "v2_required_b64url_bytes": len(base64url_nopad(v2_required)),
         "v2_required_header_line_bytes": header_line_bytes(
@@ -344,6 +349,15 @@ def _wire_row(signer: Signer, n: int, warmup: int, seed: int) -> dict[str, objec
         "v2_header_total_bytes_p50": int(v2_total_p50),
         "v2_header_total_bytes_p95": v2_total_p95,
         "v2_over_8192": int(v2_total_p50) > HEADER_LIMIT,
+        "v2_required_over_8192": header_line_bytes(
+            "PAYMENT-REQUIRED", base64url_nopad(v2_required)
+        )
+        > HEADER_LIMIT,
+        "v2_signature_over_8192": int(v2_line_p50) > HEADER_LIMIT,
+        "v2_response_over_8192": header_line_bytes(
+            "PAYMENT-RESPONSE", base64url_nopad(v2_response)
+        )
+        > HEADER_LIMIT,
         "body_payment_json_bytes_v1": len(measurements[0]["v1_payment"]),
         "body_payment_json_bytes_v2": len(measurements[0]["v2_signature"]),
         "body_protocol_json_total_bytes_v1": v1_body_total,
