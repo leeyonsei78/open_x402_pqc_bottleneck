@@ -1,0 +1,146 @@
+[
+  {
+    "run_id": "p1-wire-100-s42",
+    "git_commit": "f4cae5e45d80be251f63afabd7b158678f28cf45",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "protocol_id": "P1-performance-matrix/v1.0",
+    "protocol_sha256": "33f7ee19dc8c01139387111d059f9b6bf824d30ecade4700b0f476585ac65a3b",
+    "started_at": "2026-12-26T01:03:14.936783Z",
+    "finished_at": "2026-12-26T01:03:14.936813Z",
+    "experiment": "x402_v2_wire_compare",
+    "backend": "installed-auto",
+    "params": {
+      "n": 100,
+      "warmup": 50,
+      "seed": 42,
+      "header_limit": 8192
+    },
+    "artifact": "paper\\artifacts\\x402_v2_wire_compare.csv",
+    "status": "superseded",
+    "exclusion_reason": "Exploratory output replaced after the recording correction; not used in final summary.",
+    "artifact_current": false
+  },
+  {
+    "run_id": "p1-wire-100-s42",
+    "git_commit": "2ff6eda01a14c6e3e3c042570a5712660e795de4",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "protocol_id": "P1-performance-matrix/v1.0",
+    "protocol_sha256": "33f7ee19dc8c01139387111d059f9b6bf824d30ecade4700b0f476585ac65a3b",
+    "started_at": "2026-12-26T01:04:26.240507Z",
+    "finished_at": "2026-12-26T01:04:26.240524Z",
+    "experiment": "x402_v2_wire_compare",
+    "backend": "installed-auto",
+    "params": {
+      "n": 100,
+      "warmup": 50,
+      "seed": 42,
+      "header_limit": 8192
+    },
+    "artifact": "paper\\artifacts\\x402_v2_wire_compare.csv",
+    "status": "completed",
+    "exclusion_reason": "Exploratory output replaced after the wire-boundary/runtime-version recording correction; not used in final summary.",
+    "artifact_current": true
+  },
+  {
+    "run_id": "p1-proxy-matrix-max1048576",
+    "git_commit": "2ff6eda01a14c6e3e3c042570a5712660e795de4",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "protocol_id": "P1-performance-matrix/v1.0",
+    "protocol_sha256": "33f7ee19dc8c01139387111d059f9b6bf824d30ecade4700b0f476585ac65a3b",
+    "started_at": "2026-12-26T01:04:53.692624Z",
+    "finished_at": "2026-12-26T01:04:53.692636Z",
+    "experiment": "multi_proxy_matrix",
+    "backend": "local-runtime-processes",
+    "params": {
+      "max_probe_bytes": 1048576,
+      "header_name": "X-PAYLOAD"
+    },
+    "artifact": "paper\\artifacts\\multi_proxy_matrix.csv",
+    "status": "superseded",
+    "exclusion_reason": "Exploratory output replaced after the recording correction; not used in final summary.",
+    "artifact_current": false
+  },
+  {
+    "run_id": "p1-extended-schemes-n100-s42",
+    "git_commit": "2ff6eda01a14c6e3e3c042570a5712660e795de4",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "protocol_id": "P1-performance-matrix/v1.0",
+    "protocol_sha256": "33f7ee19dc8c01139387111d059f9b6bf824d30ecade4700b0f476585ac65a3b",
+    "started_at": "2026-12-26T01:07:30.265358Z",
+    "finished_at": "2026-12-26T01:07:30.265388Z",
+    "experiment": "pqc_extended_schemes",
+    "backend": "pqcrypto",
+    "params": {
+      "n": 100,
+      "warmup": 50,
+      "seed": 42,
+      "schemes": [
+        "ML-DSA-87",
+        "SLH-DSA-SHA2-128s",
+        "SLH-DSA-SHA2-128f"
+      ]
+    },
+    "artifact": "paper\\artifacts\\pqc_extended_schemes.csv",
+    "status": "completed",
+    "exclusion_reason": "Exploratory output replaced after the wire-boundary/runtime-version recording correction; not used in final summary.",
+    "artifact_current": true
+  },
+  {
+    "run_id": "p1-proxy-matrix-max1048576",
+    "git_commit": "65747274cc0f88f26b03a736ac72c7eee2d1add8",
+    "dirty": false,
+    "python": "3.13.3",
+    "forge": "forge Version: 1.10.1",
+    "anvil": "anvil Version: 1.10.1",
+    "host": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+      "ram_gb": null
+    },
+    "protocol_id": "P1-performance-matrix/v1.0",
+    "protocol_sha256": "33f7ee19dc8c01139387111d059f9b6bf824d30ecade4700b0f476585ac65a3b",
+    "started_at": "2026-12-26T01:08:28.085137Z",
+    "finished_at": "2026-12-26T01:08:28.085163Z",
+    "experiment": "multi_proxy_matrix",
+    "backend": "local-runtime-processes",
+    "params": {
+      "max_probe_bytes": 1048576,
+      "header_name": "X-PAYLOAD"
+    },
+    "artifact": "paper\\artifacts\\multi_proxy_matrix.csv",
+    "status": "completed",
+    "artifact_current": true
+  }
+]
